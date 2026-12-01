@@ -334,6 +334,7 @@ public:
 	DllExport CvCity* getPlotCity() const;																																					// Exposed to Python
 	void setPlotCity(CvCity* pNewValue);
 
+	CvCity* getIndependentTerritoryCity() const;
 	CvCity* getWorkingCity() const;																																				// Exposed to Python
 	void updateWorkingCity();
 
@@ -593,6 +594,7 @@ protected:
 	CvRiver* m_pRiverSymbol;
 	CvFlagEntity* m_pFlagSymbol;
 	CvFlagEntity* m_pFlagSymbolOffset;
+	bool m_bLandBattleFlags;
 	CvUnit* m_pCenterUnit;
 
 	CvPlotBuilder* m_pPlotBuilder;		// builds bonuses and improvements

@@ -75,7 +75,10 @@ public:
 	CvUnit();
 	virtual ~CvUnit();
 	
-	void reloadEntity();
+	void reloadEntity(CvPlot* pBattleRenderPlot = NULL);
+	void placeLandBattleEntity(CvPlot& kPlot, bool bShow);
+	void notifyLandBattleEntity(CvPlot& kPlot, MissionTypes eMission, bool bRestart = false);
+	void fortifyLandBattleEntity(CvPlot& kPlot);
 	void init(int iID, UnitTypes eUnit, UnitAITypes eUnitAI, PlayerTypes eOwner, int iX, int iY, DirectionTypes eFacingDirection);
 	void uninit();
 	void reset(int iID = 0, UnitTypes eUnit = NO_UNIT, PlayerTypes eOwner = NO_PLAYER, bool bConstructorCall = false);
@@ -83,6 +86,7 @@ public:
 
 	void convert(CvUnit* pUnit);																																	// Exposed to Python
 	void kill(bool bDelay, PlayerTypes ePlayer = NO_PLAYER);														// Exposed to Python
+	void captureCombatSlave(const CvUnit& kDefender) const;
 
 	DllExport void NotifyEntity(MissionTypes eMission);
 
@@ -333,8 +337,9 @@ public:
 
 	void setBaseCombatStr(int iCombat);																																										// Exposed to Python
 	int baseCombatStr() const;																																										// Exposed to Python
-	int maxCombatStr(const CvPlot* pPlot, const CvUnit* pAttacker, CombatDetails* pCombatDetails = NULL) const;		// Exposed to Python
+	int maxCombatStr(const CvPlot* pPlot, const CvUnit* pAttacker, CombatDetails* pCombatDetails = NULL, bool bLandBattle = false, int iBattleFortify = 0) const;		// Exposed to Python
 	int currCombatStr(const CvPlot* pPlot, const CvUnit* pAttacker, CombatDetails* pCombatDetails = NULL) const;	// Exposed to Python
+	static PromotionTypes landBattleWidthPromotion(bool bWooded, int iRank);
 	int currFirepower(const CvPlot* pPlot, const CvUnit* pAttacker) const;																				// Exposed to Python
 	int currEffectiveStr(const CvPlot* pPlot, const CvUnit* pAttacker, CombatDetails* pCombatDetails = NULL) const;
 	DllExport float maxCombatStrFloat(const CvPlot* pPlot, const CvUnit* pAttacker) const;																	// Exposed to Python

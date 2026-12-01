@@ -16,6 +16,7 @@
 #include "CvAdministration.h"
 #include "CvUnitMastery.h"
 #include "CvGameTextMgr.h"
+#include "CvLandBattle.h"
 #include "CvGameCoreUtils.h"
 #include "CvDLLUtilityIFaceBase.h"
 #include "CvDLLInterfaceIFaceBase.h"
@@ -285,6 +286,13 @@ void CvGameTextMgr::setInterfaceTime(CvWString& szString, PlayerTypes ePlayer)
 		szString.clear();
 	}
 
+	if (GET_PLAYER(ePlayer).isRomanGoldenAge())
+	{
+		CvWString szPower = gDLL->getText("TXT_KEY_UP_ROM");
+		szTempBuffer.Format(L"%c %s  ", gDLL->getSymbolID(GOLDEN_AGE_CHAR), szPower.GetCString());
+		szString += szTempBuffer;
+	}
+
 	//Rhye - start
 	//setTimeStr(szTempBuffer, GC.getGameINLINE().getGameTurn(), false);
 	setDateStrPlayer(szTempBuffer, GC.getGameINLINE().getGameTurn(), false, GC.getGameINLINE().getCalendar(), GC.getGameINLINE().getStartYear(), GC.getGameINLINE().getGameSpeedType(), ePlayer);
@@ -502,6 +510,24 @@ void CvGameTextMgr::setEspionageMissionHelp(CvWStringBuffer &szBuffer, const CvU
 }
 
 
+namespace
+{
+	void appendLandCombatStats(CvWStringBuffer& szBuffer, const LandCombatProfile& kProfile)
+	{
+		szBuffer.append(gDLL->getText("TXT_KEY_LAND_BATTLE_STAT_ATTACK", kProfile.attack));
+		if (kProfile.armor != 0)
+		{
+			szBuffer.append(L"  ");
+			szBuffer.append(gDLL->getText("TXT_KEY_LAND_BATTLE_STAT_ARMOUR", kProfile.armor));
+		}
+		if (kProfile.penetration != 0)
+		{
+			szBuffer.append(L"  ");
+			szBuffer.append(gDLL->getText("TXT_KEY_LAND_BATTLE_STAT_PENETRATION", kProfile.penetration));
+		}
+	}
+}
+
 void CvGameTextMgr::setUnitHelp(CvWStringBuffer &szString, const CvUnit* pUnit, bool bOneLine, bool bShort)
 {
 	PROFILE_FUNC();
@@ -519,7 +545,17 @@ void CvGameTextMgr::setUnitHelp(CvWStringBuffer &szString, const CvUnit* pUnit, 
 
 	szString.append(L", ");
 
-	if (pUnit->getDomainType() == DOMAIN_AIR)
+	if (getLandCombatProfile(pUnit->getUnitType()) != NULL)
+	{
+		appendLandCombatStats(szString, getLandCombatProfile(*pUnit));
+		if (pUnit->isHurt())
+		{
+			szString.append(L", ");
+			szString.append(gDLL->getText("TXT_KEY_LAND_BATTLE_PROFILE_HEALTH", pUnit->currHitPoints(), pUnit->maxHitPoints()));
+		}
+		szString.append(L", ");
+	}
+	else if (pUnit->getDomainType() == DOMAIN_AIR)
 	{
 		if (pUnit->airBaseCombatStr() > 0)
 		{
@@ -1637,7 +1673,19 @@ void CvGameTextMgr::setPlotListHelp(CvWStringBuffer &szString, CvPlot* pPlot, bo
 						szString.append(UnitMastery::suffix((UnitTypes)iI, GET_PLAYER((PlayerTypes)iJ).getTeam()));
 						szString.append(CvWString::format(L" (%d)", aiUnitNumbers[iIndex]));
 
-						if (aiUnitMaxStrength[iIndex] > 0)
+						const LandCombatProfile* pLandProfile = getLandCombatProfile((UnitTypes)iI);
+						if (pLandProfile != NULL)
+						{
+							szString.append(L" ");
+							appendLandCombatStats(szString, *pLandProfile);
+							if (aiUnitMaxStrength[iIndex] > aiUnitStrength[iIndex])
+							{
+								szString.append(L", ");
+								szString.append(gDLL->getText("TXT_KEY_LAND_BATTLE_PROFILE_HEALTH",
+									(int)((__int64)100 * aiUnitStrength[iIndex] / aiUnitMaxStrength[iIndex]), 100));
+							}
+						}
+						else if (aiUnitMaxStrength[iIndex] > 0)
 						{
 							int iBase = (aiUnitMaxStrength[iIndex] / aiUnitNumbers[iIndex]) / 100;
 							int iCurrent = (aiUnitStrength[iIndex] / aiUnitNumbers[iIndex]) / 100;
@@ -1687,6 +1735,9 @@ bool CvGameTextMgr::setCombatPlotHelp(CvWStringBuffer &szString, CvPlot* pPlot)
 {
 	PROFILE_FUNC();
 
+	if (GC.getGameINLINE().appendLandBattleHelp(szString, *pPlot))
+		return true;
+
 	CvUnit* pAttacker;
 	CvUnit* pDefender;
 	CvWString szTempBuffer;
@@ -1698,6 +1749,14 @@ bool CvGameTextMgr::setCombatPlotHelp(CvWStringBuffer &szString, CvPlot* pPlot)
 	if (gDLL->getInterfaceIFace()->getLengthSelectionList() == 0)
 	{
 		return false;
+	}
+
+	const int iLandEstimate = GC.getGameINLINE().landBattleEstimate(*gDLL->getInterfaceIFace()->getSelectionList(), *pPlot, false, true);
+	if (iLandEstimate >= 0)
+	{
+		const int iAttackShare = (int)((__int64)100 * iLandEstimate / (100 + iLandEstimate));
+		szString.append(gDLL->getText("TXT_KEY_LAND_BATTLE_STRENGTH", iAttackShare, 100 - iAttackShare));
+		return true;
 	}
 
 	bValid = false;
@@ -2182,6 +2241,9 @@ void createTestFontString(CvWStringBuffer& szString)
 void CvGameTextMgr::setPlotHelp(CvWStringBuffer& szString, CvPlot* pPlot)
 {
 	PROFILE_FUNC();
+
+	if (GC.getGameINLINE().appendLandBattleHelp(szString, *pPlot))
+		szString.append(NEWLINE);
 
 	int iI;
 
@@ -2880,6 +2942,15 @@ void CvGameTextMgr::setPlotHelp(CvWStringBuffer& szString, CvPlot* pPlot)
 		{
 			if (pPlot->isActiveVisible(true))
 			{
+                if (eRevealOwner == INDEPENDENT && pPlot->isActiveVisible(false))
+                {
+                    const CvCity* pTerritoryCity = pPlot->getIndependentTerritoryCity();
+                    if (pTerritoryCity != NULL)
+                    {
+                        szString.append(pTerritoryCity->getName());
+                        szString.append(NEWLINE);
+                    }
+                }
 				szTempBuffer.Format(L"%d%% " SETCOLR L"%s" ENDCOLR, pPlot->calculateCulturePercent(eRevealOwner), GET_PLAYER(eRevealOwner).getPlayerTextColorR(), GET_PLAYER(eRevealOwner).getPlayerTextColorG(), GET_PLAYER(eRevealOwner).getPlayerTextColorB(), GET_PLAYER(eRevealOwner).getPlayerTextColorA(), GET_PLAYER(eRevealOwner).getCivilizationAdjective());
 				szString.append(szTempBuffer);
 				szString.append(NEWLINE);
@@ -4292,6 +4363,23 @@ void CvGameTextMgr::parsePromotionHelp(CvWStringBuffer &szBuffer, PromotionTypes
 		return;
 	}
 
+	const CvWString szTraining = trainingPromotionHelp(ePromotion);
+	if (!szTraining.empty())
+	{
+		szBuffer.append(pcNewline);
+		szBuffer.append(szTraining);
+		return;
+	}
+
+	const bool bWoodsWidth = ePromotion == CvUnit::landBattleWidthPromotion(true, 0) ||
+		ePromotion == CvUnit::landBattleWidthPromotion(true, 1);
+	const bool bHillsWidth = ePromotion == CvUnit::landBattleWidthPromotion(false, 0);
+	if (bWoodsWidth || bHillsWidth)
+	{
+		szBuffer.append(pcNewline);
+		szBuffer.append(gDLL->getText(bWoodsWidth ? "TXT_KEY_LAND_BATTLE_WOODS_WIDTH" : "TXT_KEY_LAND_BATTLE_HILLS_WIDTH"));
+	}
+
 	if (GC.getPromotionInfo(ePromotion).isBlitz())
 	{
 		szBuffer.append(pcNewline);
@@ -4494,7 +4582,7 @@ void CvGameTextMgr::parsePromotionHelp(CvWStringBuffer &szBuffer, PromotionTypes
 		szBuffer.append(gDLL->getText("TXT_KEY_UNIT_HILLS_ATTACK", GC.getPromotionInfo(ePromotion).getHillsAttackPercent()));
 	}
 
-	if (GC.getPromotionInfo(ePromotion).getHillsDefensePercent() != 0)
+	if (!bHillsWidth && GC.getPromotionInfo(ePromotion).getHillsDefensePercent() != 0)
 	{
 		szBuffer.append(pcNewline);
 		szBuffer.append(gDLL->getText("TXT_KEY_PROMOTION_HILLS_DEFENSE_TEXT", GC.getPromotionInfo(ePromotion).getHillsDefensePercent()));
@@ -4567,7 +4655,7 @@ void CvGameTextMgr::parsePromotionHelp(CvWStringBuffer &szBuffer, PromotionTypes
 			szBuffer.append(gDLL->getText("TXT_KEY_PROMOTION_ATTACK_TEXT", GC.getPromotionInfo(ePromotion).getFeatureAttackPercent(iI), GC.getFeatureInfo((FeatureTypes) iI).getTextKeyWide()));
 		}
 
-		if (GC.getPromotionInfo(ePromotion).getFeatureDefensePercent(iI) != 0)
+		if (!bWoodsWidth && GC.getPromotionInfo(ePromotion).getFeatureDefensePercent(iI) != 0)
 		{
 			szBuffer.append(pcNewline);
 			szBuffer.append(gDLL->getText("TXT_KEY_PROMOTION_DEFENSE_TEXT", GC.getPromotionInfo(ePromotion).getFeatureDefensePercent(iI), GC.getFeatureInfo((FeatureTypes) iI).getTextKeyWide()));
@@ -4617,8 +4705,6 @@ void CvGameTextMgr::parseCivicInfoForPlayer(CvWStringBuffer &szHelpText, CivicTy
 
 	const bool bDivineKingship = eCivic != NO_CIVIC && GC.getCivicInfo(eCivic).isDivineKingshipVariant(eCivilization);
 	const bool bPharaonic = eCivic != NO_CIVIC && GC.getCivicInfo(eCivic).isPharaonicVariant(eCivilization);
-	const bool bRomanRepublic = eCivic != NO_CIVIC && GC.getCivicInfo(eCivic).isRomanRepublicVariant(eCivilization);
-	const bool bRomanLegions = eCivic != NO_CIVIC && GC.getCivicInfo(eCivic).isRomanLegionsVariant(eCivilization);
 	const bool bHorde = eCivic != NO_CIVIC && GC.getCivicInfo(eCivic).isHordeVariant(eCivilization);
 	// Widget tooltips omit bPlayerContext, but still show the displayed player's faith.
 	const PlayerTypes eReligionPlayer = ePlayer;
@@ -4665,7 +4751,7 @@ void CvGameTextMgr::parseCivicInfoForPlayer(CvWStringBuffer &szHelpText, CivicTy
 		{
 			if (!bPlayerContext || !(GET_TEAM(GET_PLAYER(ePlayer).getTeam()).isHasTech((TechTypes)(GC.getCivicInfo(eCivic).getTechPrereq()))))
 			{
-				if (!bRomanRepublic && GC.getCivicInfo(eCivic).getTechPrereq() != NO_TECH)
+				if (GC.getCivicInfo(eCivic).getTechPrereq() != NO_TECH)
 				{
 					szHelpText.append(NEWLINE);
 					szHelpText.append(gDLL->getText("TXT_KEY_CIVIC_REQUIRES", GC.getTechInfo((TechTypes)GC.getCivicInfo(eCivic).getTechPrereq()).getTextKeyWide()));
@@ -5233,11 +5319,6 @@ void CvGameTextMgr::parseCivicInfoForPlayer(CvWStringBuffer &szHelpText, CivicTy
 		szHelpText.append(NEWLINE);
 		szHelpText.append(gDLL->getText("TXT_KEY_RFCMP_CIVIC_EFFECT_DIVINE_KINGSHIP"));
 	}
-	else if (bRomanRepublic || bRomanLegions)
-	{
-		szHelpText.append(NEWLINE);
-		szHelpText.append(gDLL->getText(bRomanRepublic ? "TXT_KEY_ROMAN_REPUBLIC_EFFECT" : "TXT_KEY_ROMAN_LEGIONS_EFFECT"));
-	}
 	else if ((eCivic == GC.getInfoTypeForString("CIVIC_GOD_STATE") ||
 		eCivic == GC.getInfoTypeForString("CIVIC_STATE_RELIGION") ||
 		eCivic == GC.getInfoTypeForString("CIVIC_THEOCRATIC_LEGITIMACY")))
@@ -5309,9 +5390,22 @@ void CvGameTextMgr::setTechHelp(CvWStringBuffer &szBuffer, TechTypes eTech, bool
 
 	FAssert(GC.getGameINLINE().getActivePlayer() != NO_PLAYER || !bPlayerContext);
 
+	const bool bMastery = UnitMastery::unitForTech(eTech) != NO_UNIT;
+	if (bMastery)
+	{
+		szBuffer.append(NEWLINE);
+		szBuffer.append(UnitMastery::researchHelp(eTech, GC.getGameINLINE().getActiveTeam()));
+	}
+
 	if (bTreeInfo && (NO_TECH != eFromTech))
 	{
 		buildTechTreeString(szBuffer, eTech, bPlayerContext, eFromTech);
+	}
+
+	if (isLandBattleWidthTech(eTech))
+	{
+		szBuffer.append(NEWLINE);
+		szBuffer.append(gDLL->getText("TXT_KEY_LAND_BATTLE_TECH_WIDTH"));
 	}
 
     const char* aszIntelTechs[] = {"TECH_ALPHABET", "TECH_WRITING", "TECH_CODE_OF_LAWS",
@@ -5651,7 +5745,7 @@ void CvGameTextMgr::setTechHelp(CvWStringBuffer &szBuffer, TechTypes eTech, bool
 		buildSingleLineTechTreeString(szBuffer, eTech, bPlayerContext);
 	}
 
-	if (!CvWString(GC.getTechInfo(eTech).getHelp()).empty())
+	if (!bMastery && !CvWString(GC.getTechInfo(eTech).getHelp()).empty())
 	{
 		szBuffer.append(CvWString::format(L"%s%s", NEWLINE, GC.getTechInfo(eTech).getHelp()).c_str());
 	}
@@ -5663,7 +5757,8 @@ void CvGameTextMgr::setTechHelp(CvWStringBuffer &szBuffer, TechTypes eTech, bool
 			szTempBuffer.Format(L"\n%d%c", GC.getTechInfo(eTech).getResearchCost(), GC.getCommerceInfo(COMMERCE_RESEARCH).getChar());
 			szBuffer.append(szTempBuffer);
 		}
-		else if (GET_TEAM(GC.getGameINLINE().getActiveTeam()).isHasTech(eTech))
+		else if (GET_TEAM(GC.getGameINLINE().getActiveTeam()).isHasTech(eTech) ||
+			(bMastery && GET_TEAM(GC.getGameINLINE().getActiveTeam()).getTechCount(eTech) >= UnitMastery::maxLevel(eTech)))
 		{
 			szTempBuffer.Format(L"\n%d%c", GET_TEAM(GC.getGameINLINE().getActiveTeam()).getResearchCost(eTech), GC.getCommerceInfo(COMMERCE_RESEARCH).getChar());
 			szBuffer.append(szTempBuffer);
@@ -5742,7 +5837,13 @@ void CvGameTextMgr::setBasicUnitHelp(CvWStringBuffer &szBuffer, UnitTypes eUnit,
 	{
 		szBuffer.append(NEWLINE);
 
-		if (GC.getUnitInfo(eUnit).getDomainType() == DOMAIN_AIR)
+		const LandCombatProfile* pLandProfile = getLandCombatProfile(eUnit);
+		if (pLandProfile != NULL)
+		{
+			appendLandCombatStats(szBuffer, *pLandProfile);
+			szBuffer.append(L", ");
+		}
+		else if (GC.getUnitInfo(eUnit).getDomainType() == DOMAIN_AIR)
 		{
 			if (GC.getUnitInfo(eUnit).getAirCombat() > 0)
 			{
@@ -5896,10 +5997,7 @@ void CvGameTextMgr::setBasicUnitHelp(CvWStringBuffer &szBuffer, UnitTypes eUnit,
 	if (GC.getUnitInfo(eUnit).getCargoSpace() > 0)
 	{
 		szBuffer.append(NEWLINE);
-		int iCargoSpace = GC.getUnitInfo(eUnit).getCargoSpace();
-		if (!bCivilopediaText && GC.getGameINLINE().getActivePlayer() != NO_PLAYER)
-			iCargoSpace += GET_PLAYER(GC.getGameINLINE().getActivePlayer()).getRomanCargoBonus(eUnit);
-		szBuffer.append(gDLL->getText("TXT_KEY_UNIT_CARGO_SPACE", iCargoSpace));
+		szBuffer.append(gDLL->getText("TXT_KEY_UNIT_CARGO_SPACE", GC.getUnitInfo(eUnit).getCargoSpace()));
 
 		if (GC.getUnitInfo(eUnit).getSpecialCargo() != NO_SPECIALUNIT)
 		{

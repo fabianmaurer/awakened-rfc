@@ -297,6 +297,9 @@ int CvSelectionGroupAI::AI_attackOdds(const CvPlot* pPlot, bool bPotentialEnemy)
 	CvUnit* pAttacker;
 
 	FAssert(getOwnerINLINE() != NO_PLAYER);
+	const int iLandEstimate = GC.getGameINLINE().landBattleEstimate(*this, *pPlot, bPotentialEnemy, true);
+	if (iLandEstimate >= 0)
+		return range(50 + (iLandEstimate - 100) / 2, 1, 99);
 
 	if (pPlot->getBestDefender(NO_PLAYER, getOwnerINLINE(), NULL, !bPotentialEnemy, bPotentialEnemy) == NULL)
 	{
@@ -452,6 +455,9 @@ CvUnit* CvSelectionGroupAI::AI_getBestGroupSacrifice(const CvPlot* pPlot, bool b
 int CvSelectionGroupAI::AI_compareStacks(const CvPlot* pPlot, bool bPotentialEnemy, bool bCheckCanAttack, bool bCheckCanMove) const
 {
 	FAssert(pPlot != NULL);
+	const int iLandEstimate = GC.getGameINLINE().landBattleEstimate(*this, *pPlot, bPotentialEnemy, bCheckCanMove);
+	if (iLandEstimate >= 0)
+		return iLandEstimate;
 
 	int	compareRatio;
 	DomainTypes eDomainType = getDomainType();

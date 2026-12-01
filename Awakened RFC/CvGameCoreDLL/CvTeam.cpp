@@ -2634,6 +2634,9 @@ int CvTeam::getResearchCost(TechTypes eTech) const
 	iCost *= GC.getGameSpeedInfo(GC.getGameINLINE().getGameSpeedType()).getResearchPercent();
 	iCost /= 100;
 
+	iCost *= GC.getDefineINT("TECH_RESEARCH_COST_PERCENT");
+	iCost /= 100;
+
 	iCost *= GC.getEraInfo(GC.getGameINLINE().getStartEra()).getResearchPercent();
 	iCost /= 100;
 
@@ -5183,7 +5186,7 @@ void CvTeam::setHasTech(TechTypes eIndex, bool bNewValue, PlayerTypes ePlayer, b
 		return;
 	}
 
-	if (bNewValue && UnitMastery::unitForTech(eIndex) != NO_UNIT && getTechCount(eIndex) >= 3)
+	if (bNewValue && UnitMastery::unitForTech(eIndex) != NO_UNIT && getTechCount(eIndex) >= UnitMastery::maxLevel(eIndex))
 		return;
 
 	if (ePlayer == NO_PLAYER)

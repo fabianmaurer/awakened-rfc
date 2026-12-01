@@ -78,9 +78,23 @@ class RFCUtils:
                 scriptDict['tempFlippingCity'] = tNewValue
                 gc.getGame().setScriptData( pickle.dumps(scriptDict) ) 
 
+        def getRomanGoldenAgeStability(self, iCiv):
+                if iCiv == con.iRome and gc.getPlayer(iCiv).isRomanGoldenAge():
+                        return 20
+                return 0
+
+        def getStabilityModifier(self, iCiv):
+                return gc.getPlayer(iCiv).getAdministrationValue(3, -1) + self.getRomanGoldenAgeStability(iCiv)
+
+        def checkRomanGoldenAge(self):
+                rome = gc.getPlayer(con.iRome)
+                if rome.isRomanGoldenAge() and self.getStability(con.iRome) < 0:
+                        rome.setRomanGoldenAge(False)
+                        rome.setIntelligenceStability(self.getStability(con.iRome))
+
         def getStability( self, iCiv ):
                 scriptDict = pickle.loads( gc.getGame().getScriptData() )
-                value = scriptDict['lStability'][iCiv] + gc.getPlayer(iCiv).getAdministrationValue(3, -1)
+                value = scriptDict['lStability'][iCiv] + self.getStabilityModifier(iCiv)
                 if gc.getPlayer(iCiv).getIntelligenceData(-1, 42):
                         return max(0, value)
                 return value
@@ -89,17 +103,19 @@ class RFCUtils:
                 scriptDict = pickle.loads( gc.getGame().getScriptData() )
                 if gc.getPlayer(iCiv).getIntelligenceData(-1, 42):
                         iNewValue = max(0, iNewValue)
-                scriptDict['lStability'][iCiv] = iNewValue - gc.getPlayer(iCiv).getAdministrationValue(3, -1)
+                scriptDict['lStability'][iCiv] = iNewValue - self.getStabilityModifier(iCiv)
                 gc.getPlayer(iCiv).setIntelligenceStability(iNewValue)
                 gc.getGame().setScriptData( pickle.dumps(scriptDict) )
+                if iCiv == con.iRome and iNewValue < 0:
+                        self.checkRomanGoldenAge()
 
         def getBaseStabilityLastTurn( self, iCiv ):
                 scriptDict = pickle.loads( gc.getGame().getScriptData() )
-                return scriptDict['lBaseStabilityLastTurn'][iCiv] + gc.getPlayer(iCiv).getAdministrationValue(3, -1)
+                return scriptDict['lBaseStabilityLastTurn'][iCiv] + self.getStabilityModifier(iCiv)
 
         def setBaseStabilityLastTurn( self, iCiv, iNewValue ):
                 scriptDict = pickle.loads( gc.getGame().getScriptData() )
-                scriptDict['lBaseStabilityLastTurn'][iCiv] = iNewValue - gc.getPlayer(iCiv).getAdministrationValue(3, -1)
+                scriptDict['lBaseStabilityLastTurn'][iCiv] = iNewValue - self.getStabilityModifier(iCiv)
                 gc.getGame().setScriptData( pickle.dumps(scriptDict) )
 
         def getStabilityParameters( self, iParameter ):
@@ -165,7 +181,7 @@ class RFCUtils:
                                 self.setStabilityParameters(i, 0)
 
                 #RFCMP
-                self.setStability(iCiv, 5)
+                self.setStability(iCiv, 5 + self.getRomanGoldenAgeStability(iCiv))
                 self.setParameter(iCiv, con.iParCitiesE, True, 1)
                 self.setParameter(iCiv, con.iParCivicsE, True, 1)
                 self.setParameter(iCiv, con.iParDiplomacyE, True, 1)
@@ -202,13 +218,14 @@ class RFCUtils:
 
                 
         def getParEconomy(self):
-            #print ("ECO", self.getStabilityParameters(con.iParEconomy3), self.getStabilityParameters(con.iParEconomy1), self.getStabilityParameters(con.iParEconomyE))
-            if (self.getStabilityParameters(con.iParEconomyE) > 7):
-                    return self.getStabilityParameters(con.iParEconomy3) + self.getStabilityParameters(con.iParEconomy1) + self.getStabilityParameters(con.iParEconomyE) - gc.getActivePlayer().getCurrentEra()
-            elif (self.getStabilityParameters(con.iParEconomyE) < -7):
-                    return self.getStabilityParameters(con.iParEconomy3) + self.getStabilityParameters(con.iParEconomy1) + self.getStabilityParameters(con.iParEconomyE) + gc.getActivePlayer().getCurrentEra()
-            else:
-                    return self.getStabilityParameters(con.iParEconomy3) + self.getStabilityParameters(con.iParEconomy1) + self.getStabilityParameters(con.iParEconomyE)
+            events = self.getStabilityParameters(con.iParEconomyE)
+            total = self.getStabilityParameters(con.iParEconomy3) + self.getStabilityParameters(con.iParEconomy1) + events
+            total += self.getRomanGoldenAgeStability(gc.getGame().getActivePlayer())
+            if events > 7:
+                    total -= gc.getActivePlayer().getCurrentEra()
+            elif events < -7:
+                    total += gc.getActivePlayer().getCurrentEra()
+            return total
                 
         def getParExpansion(self):
             iAdministration = gc.getActivePlayer().getAdministrationValue(3, -1)
@@ -383,6 +400,12 @@ class RFCUtils:
                                     gc.getTeam(gc.getPlayer(iMinorCiv).getTeam()).setHasTech(t, True, iMinorCiv, False, False)
 
 
+        def grantUnitMastery(self, iPlayer, sUnit):
+                iTech = gc.getInfoTypeForString("TECH_UNIT_MASTERY_" + sUnit)
+                team = gc.getTeam(gc.getPlayer(iPlayer).getTeam())
+                if iTech >= 0 and team.getTechCount(iTech) == 0:
+                        team.setHasTech(iTech, True, iPlayer, False, False)
+
         #RiseAndFall, Religions, Congresses, UniquePowers
         def makeUnit(self, iUnit, iPlayer, tCoords, iNum): #by LOQ
                 'Makes iNum units for player iPlayer of the type iUnit at tCoords.'
@@ -401,6 +424,7 @@ class RFCUtils:
 
         #RiseAndFall
         def flipUnitsInCityBefore(self, tCityPlot, iNewOwner, iOldOwner):
+                if iNewOwner == con.iIndependent2: iNewOwner = con.iIndependent
                 #print ("tCityPlot Before", tCityPlot)
                 plotCity = gc.getMap().plot(tCityPlot[0], tCityPlot[1])
                 city = plotCity.getPlotCity()    
@@ -417,6 +441,7 @@ class RFCUtils:
                                 j += 1
         #RiseAndFall
         def flipUnitsInCityAfter(self, tCityPlot, iCiv):
+                if iCiv == con.iIndependent2: iCiv = con.iIndependent
                 #moves new units back in their place
                 print ("tCityPlot After", tCityPlot)
                 tempPlot = gc.getMap().plot(*geo.value('RFCUtils.plot_1'))
@@ -462,6 +487,7 @@ class RFCUtils:
                 Settlers aren't created.
                 If bSkipPlotCity is True, units in a city won't flip. This is to avoid converting barbarian units that would capture a city before the flip delay.
                 Births use bProtectForts to preserve major-civilization garrisons."""
+                if iNewOwner == con.iIndependent2: iNewOwner = con.iIndependent
                 for x in range(tTopLeft[0], tBottomRight[0]+1):
                         for y in range(tTopLeft[1], tBottomRight[1]+1):
                                 if tPlotBounds is not None and not (tPlotBounds[0] <= x <= tPlotBounds[2] and tPlotBounds[1] <= y <= tPlotBounds[3]):
@@ -531,6 +557,7 @@ class RFCUtils:
                 iRetainCulture will determine the split of the current culture between old and new owner. -1 will skip
                 iOldOwners is a list. Flip happens only if the old owner is in the list.
                 An empty list will cause the flip to always happen."""
+                if iNewOwner == con.iIndependent2: iNewOwner = con.iIndependent
                 pNewOwner = gc.getPlayer(iNewOwner)
                 city = gc.getMap().plot(tCityPlot[0], tCityPlot[1]).getPlotCity()
                 if (gc.getMap().plot(tCityPlot[0], tCityPlot[1]).isCity()):
@@ -565,6 +592,7 @@ class RFCUtils:
                 iCulturePercent determine the percentage that goes to the new owner.
                 If old owner is barbarian, all the culture is converted"""
 
+                if iNewOwner == con.iIndependent2: iNewOwner = con.iIndependent
                 pCity = gc.getMap().plot(tCityPlot[0], tCityPlot[1])
                 city = pCity.getPlotCity()                
 
@@ -793,6 +821,9 @@ class RFCUtils:
                 self.resetUHV(iCiv)
 
         def killAndFragmentCiv(self, iCiv, iNewCiv1, iNewCiv2, iNewCiv3, bAssignOneCity):
+                if iNewCiv1 == con.iIndependent2: iNewCiv1 = con.iIndependent
+                if iNewCiv2 == con.iIndependent2: iNewCiv2 = con.iIndependent
+                if iNewCiv3 == con.iIndependent2: iNewCiv3 = con.iIndependent
                 print("Fragmentation into:", iNewCiv1, iNewCiv2, iNewCiv3)
                 self.clearPlague(iCiv)
                 iNumLoyalCities = 0

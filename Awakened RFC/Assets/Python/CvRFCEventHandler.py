@@ -107,6 +107,7 @@ class CvRFCEventHandler:
                 eventManager.addEventHandler("projectBuilt",self.onProjectBuilt) #Victory
                 eventManager.addEventHandler("BeginPlayerTurn", self.onBeginPlayerTurn) 
                 eventManager.addEventHandler("EndPlayerTurn", self.onEndPlayerTurn)
+                eventManager.addEventHandler("setPlayerAlive", self.onSetPlayerAlive)
                 eventManager.addEventHandler("EndGameTurn", self.onEndGameTurn) #Stability
                 eventManager.addEventHandler("kbdEvent",self.onKbdEvent) 
                 eventManager.addEventHandler("techAcquired",self.onTechAcquired) #Stability
@@ -160,6 +161,11 @@ class CvRFCEventHandler:
                 
                 return 0
 
+
+        def onSetPlayerAlive(self, argsList):
+                iPlayer, bAlive = argsList
+                if iPlayer == con.iPersia and bAlive:
+                        self.rnf.startPersianSpawnWar()
 
         def onCityAcquired(self, argsList):
                 #'City Acquired'
@@ -354,6 +360,9 @@ class CvRFCEventHandler:
                 # Fertility phases use actual turns, independently of the RFC calendar.
                 import Drought
                 Drought.checkTurn(iGameTurn)
+                import RomanEmpire
+                RomanEmpire.checkPartition(iGameTurn)
+                self.barb.checkFrontierCities(iGameTurn)
                 if not geo.historyBoundary(iGameTurn):
                         return 0
 
@@ -451,12 +460,15 @@ class CvRFCEventHandler:
                 # resumes. Expired slaves must not create a stale decision.
                 import Famine
                 self.sta.applyPopulationLossChange(iPlayer, Famine.checkPlayerTurn(iPlayer))
+                if iPlayer == con.iRome:
+                        utils.checkRomanGoldenAge()
                 self.slave.checkPlayerTurn(iPlayer)
 
 
         def onEndGameTurn(self, argsList):
             
                 iGameTurn = argsList[0]
+                utils.checkRomanGoldenAge()
                 self.sta.checkImplosion(iGameTurn)
 
 
@@ -481,6 +493,10 @@ class CvRFCEventHandler:
 
                 #print ("onTechAcquired", argsList)
                 iPlayer = argsList[2]
+                rome = gc.getPlayer(con.iRome)
+                if rome.getTeam() == argsList[1] and gc.getGame().getScriptData():
+                        utils.checkRomanGoldenAge()
+                        rome.setIntelligenceStability(utils.getStability(con.iRome))
                 
                 if (gc.getGame().getStartTurn() != 0 and (gc.getGame().getGameTurn() == geo.turns(181) or gc.getGame().getGameTurn() == geo.turns(87) or (Scenario1453AD.isScenario() and gc.getGame().getGameTurn() == Scenario1453AD.START_TURN) or (Scenario900AD.isScenario() and gc.getGame().getGameTurn() == Scenario900AD.START_TURN))): #late start condition (RFCMP)
                         return

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Civ4GameText xmlns="http://www.firaxis.com">
+    <TEXT>
+        <Tag>TXT_KEY_ROMAN_PARTITION_WARNING</Tag>
+        <English>The eastern court may take these cities in 395 AD: %s1_Cities.</English>
+        <French>La cour d'Orient pourrait prendre en charge ces villes en 395 : %s1_Cities.</French>
+        <German>Der Osthof k&#246;nnte 395 n. Chr. diese St&#228;dte &#252;bernehmen: %s1_Cities.</German>
+        <Italian>La corte orientale potrebbe assumere il governo di queste citt&#224; nel 395 d.C.: %s1_Cities.</Italian>
+        <Spanish>La corte oriental podr&#237;a recibir estas ciudades en el a&#241;o 395: %s1_Cities.</Spanish>
+    </TEXT>
+    <TEXT>
+        <Tag>TXT_KEY_ROMAN_PARTITION_ANNOUNCE</Tag>
+        <English>Rome has divided into two imperial courts. Arcadius rules the East from Constantinople.</English>
+        <French>Rome se divise en deux cours imp&#233;riales. Arcadius r&#232;gne sur l'Orient depuis Constantinople.</French>
+        <German>Rom hat sich in zwei Kaiserh&#246;fe geteilt. Arcadius regiert den Osten von Konstantinopel aus.</German>
+        <Italian>Roma si &#232; divisa in due corti imperiali. Arcadio governa l'Oriente da Costantinopoli.</Italian>
+        <Spanish>Roma se ha dividido en dos cortes imperiales. Arcadio gobierna Oriente desde Constantinopla.</Spanish>
+    </TEXT>
+    <TEXT>
+        <Tag>TXT_KEY_ROMAN_PARTITION_ARCADIUS</Tag>
+        <English>Arcadius</English>
+        <French>Arcadius</French>
+        <German>Arcadius</German>
+        <Italian>Arcadio</Italian>
+        <Spanish>Arcadio</Spanish>
+    </TEXT>
+    <TEXT>
+        <Tag>TXT_KEY_ROMAN_PARTITION_WEST</Tag>
+        <English>Western Roman Empire</English>
+        <French>Empire romain d'Occident</French>
+        <German>Westr&#246;misches Reich</German>
+        <Italian>Impero romano d'Occidente</Italian>
+        <Spanish>Imperio romano de Occidente</Spanish>
+    </TEXT>
+    <TEXT>
+        <Tag>TXT_KEY_ROMAN_PARTITION_EAST</Tag>
+        <English>Eastern Roman Empire</English>
+        <French>Empire romain d'Orient</French>
+        <German>Ostr&#246;misches Reich</German>
+        <Italian>Impero romano d'Oriente</Italian>
+        <Spanish>Imperio romano de Oriente</Spanish>
+    </TEXT>
+</Civ4GameText>

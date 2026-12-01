@@ -1,0 +1,267 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Civ4GameText xmlns="http://www.firaxis.com">
+  <TEXT>
+    <Tag>TXT_KEY_LAND_BATTLE_TECH_WIDTH</Tag>
+    <English>+1 combat width for your armies.</English>
+    <French>+1 en largeur de combat pour vos arm&#233;es.</French>
+    <German>+1 Gefechtsbreite f&#252;r eure Armeen.</German>
+    <Italian>+1 alla larghezza di combattimento delle tue armate.</Italian>
+    <Spanish>+1 a la anchura de combate de tus ej&#233;rcitos.</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_LAND_BATTLE_STARTED</Tag>
+    <English>A land battle has begun.</English>
+    <French>Une bataille terrestre a commenc&#233;.</French>
+    <German>Eine Landschlacht hat begonnen.</German>
+    <Italian>&#200; iniziata una battaglia terrestre.</Italian>
+    <Spanish>Ha comenzado una batalla terrestre.</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_LAND_BATTLE_WON</Tag>
+    <English>Your army won the battle.</English>
+    <French>Votre arm&#233;e a remport&#233; la bataille.</French>
+    <German>Eure Armee hat die Schlacht gewonnen.</German>
+    <Italian>Il tuo esercito ha vinto la battaglia.</Italian>
+    <Spanish>Tu ej&#233;rcito ha ganado la batalla.</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_LAND_BATTLE_LOST</Tag>
+    <English>Your army lost the battle.</English>
+    <French>Votre arm&#233;e a perdu la bataille.</French>
+    <German>Eure Armee hat die Schlacht verloren.</German>
+    <Italian>Il tuo esercito ha perso la battaglia.</Italian>
+    <Spanish>Tu ej&#233;rcito ha perdido la batalla.</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_LAND_BATTLE_STATUS</Tag>
+    <English>Battle round %d1_Round[NEWLINE]Attackers: %d2_Attackers, width %d3_AttackWidth, morale %d4_AttackMorale/100[NEWLINE]Defenders: %d5_Defenders, width %d6_DefenseWidth, morale %d7_DefenseMorale/100</English>
+    <French>Round %d1_Round[NEWLINE]Attaquants : %d2_Attackers, largeur %d3_AttackWidth, moral %d4_AttackMorale/100[NEWLINE]D&#233;fenseurs : %d5_Defenders, largeur %d6_DefenseWidth, moral %d7_DefenseMorale/100</French>
+    <German>Schlachtrunde %d1_Round[NEWLINE]Angreifer: %d2_Attackers, Breite %d3_AttackWidth, Moral %d4_AttackMorale/100[NEWLINE]Verteidiger: %d5_Defenders, Breite %d6_DefenseWidth, Moral %d7_DefenseMorale/100</German>
+    <Italian>Turno di battaglia %d1_Round[NEWLINE]Attaccanti: %d2_Attackers, larghezza %d3_AttackWidth, morale %d4_AttackMorale/100[NEWLINE]Difensori: %d5_Defenders, larghezza %d6_DefenseWidth, morale %d7_DefenseMorale/100</Italian>
+    <Spanish>Ronda %d1_Round[NEWLINE]Atacantes: %d2_Attackers, anchura %d3_AttackWidth, moral %d4_AttackMorale/100[NEWLINE]Defensores: %d5_Defenders, anchura %d6_DefenseWidth, moral %d7_DefenseMorale/100</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_LAND_BATTLE_WOODS_WIDTH</Tag>
+    <English>Can fight in an extra front-line slot in forests and jungles.</English>
+    <French>Peut occuper une place suppl&#233;mentaire au front en for&#234;t et en jungle.</French>
+    <German>Kann in W&#228;ldern und Dschungeln einen zus&#228;tzlichen Frontplatz besetzen.</German>
+    <Italian>Pu&#242; occupare un posto extra al fronte in foreste e giungle.</Italian>
+    <Spanish>Puede ocupar un puesto extra en el frente en bosques y selvas.</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_LAND_BATTLE_HILLS_WIDTH</Tag>
+    <English>Can fight in an extra front-line slot on bare hills.</English>
+    <French>Peut occuper une place suppl&#233;mentaire au front sur les collines d&#233;gag&#233;es.</French>
+    <German>Kann auf unbewaldeten H&#252;geln einen zus&#228;tzlichen Frontplatz besetzen.</German>
+    <Italian>Pu&#242; occupare un posto extra al fronte sulle colline spoglie.</Italian>
+    <Spanish>Puede ocupar un puesto extra en el frente en colinas despejadas.</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_LAND_BATTLE_ESTIMATE</Tag>
+    <English>Estimated army strength %d1_Attacker to 100</English>
+    <French>Force estim&#233;e des arm&#233;es : %d1_Attacker contre 100</French>
+    <German>Gesch&#228;tzte Armeest&#228;rke %d1_Attacker zu 100</German>
+    <Italian>Forza stimata degli eserciti: %d1_Attacker contro 100</Italian>
+    <Spanish>Fuerza estimada de los ej&#233;rcitos: %d1_Attacker contra 100</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_LAND_BATTLE_STRENGTH</Tag>
+    <English>Army strength %d1_Attacker / %d2_Defender</English>
+    <French>Army strength %d1_Attacker / %d2_Defender</French>
+    <German>Army strength %d1_Attacker / %d2_Defender</German>
+    <Italian>Army strength %d1_Attacker / %d2_Defender</Italian>
+    <Spanish>Army strength %d1_Attacker / %d2_Defender</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_LAND_BATTLE_APPROACH</Tag>
+    <English>Approach</English>
+    <French>Approach</French>
+    <German>Approach</German>
+    <Italian>Approach</Italian>
+    <Spanish>Approach</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_LAND_BATTLE_FIRE</Tag>
+    <English>Fire</English>
+    <French>Fire</French>
+    <German>Fire</German>
+    <Italian>Fire</Italian>
+    <Spanish>Fire</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_LAND_BATTLE_SHOCK</Tag>
+    <English>Shock</English>
+    <French>Shock</French>
+    <German>Shock</German>
+    <Italian>Shock</Italian>
+    <Spanish>Shock</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_LAND_BATTLE_ATTACK_WINS</Tag>
+    <English>The attackers win</English>
+    <French>The attackers win</French>
+    <German>The attackers win</German>
+    <Italian>The attackers win</Italian>
+    <Spanish>The attackers win</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_LAND_BATTLE_DEFENSE_WINS</Tag>
+    <English>The defenders win</English>
+    <French>The defenders win</French>
+    <German>The defenders win</German>
+    <Italian>The defenders win</Italian>
+    <Spanish>The defenders win</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_LAND_BATTLE_DISENGAGE</Tag>
+    <English>Both armies disengage</English>
+    <French>Both armies disengage</French>
+    <German>Both armies disengage</German>
+    <Italian>Both armies disengage</Italian>
+    <Spanish>Both armies disengage</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_LAND_BATTLE_SKIP</Tag>
+    <English>Skip</English>
+    <French>Skip</French>
+    <German>Skip</German>
+    <Italian>Skip</Italian>
+    <Spanish>Skip</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_LAND_BATTLE_PLAYBACK_PHASE</Tag>
+    <English>%s1_Phase - Round %d2_Round - HP lost %d3_Attacker / %d4_Defender</English>
+    <French>%s1_Phase - Round %d2_Round - HP lost %d3_Attacker / %d4_Defender</French>
+    <German>%s1_Phase - Round %d2_Round - HP lost %d3_Attacker / %d4_Defender</German>
+    <Italian>%s1_Phase - Round %d2_Round - HP lost %d3_Attacker / %d4_Defender</Italian>
+    <Spanish>%s1_Phase - Round %d2_Round - HP lost %d3_Attacker / %d4_Defender</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_LAND_BATTLE_PLAYBACK_ARMIES</Tag>
+    <English>%s1_Attacker %d2_AttackShare%% / %d3_DefenseShare%% %s4_Defender</English>
+    <French>%s1_Attacker %d2_AttackShare%% / %d3_DefenseShare%% %s4_Defender</French>
+    <German>%s1_Attacker %d2_AttackShare%% / %d3_DefenseShare%% %s4_Defender</German>
+    <Italian>%s1_Attacker %d2_AttackShare%% / %d3_DefenseShare%% %s4_Defender</Italian>
+    <Spanish>%s1_Attacker %d2_AttackShare%% / %d3_DefenseShare%% %s4_Defender</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_LAND_BATTLE_STAT_ATTACK</Tag>
+    <English>%d1_Value[ICON_STRENGTH]</English>
+    <French>%d1_Value[ICON_STRENGTH]</French>
+    <German>%d1_Value[ICON_STRENGTH]</German>
+    <Italian>%d1_Value[ICON_STRENGTH]</Italian>
+    <Spanish>%d1_Value[ICON_STRENGTH]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_LAND_BATTLE_STAT_ARMOUR</Tag>
+    <English>%d1_Value[ICON_ARMOUR]</English>
+    <French>%d1_Value[ICON_ARMOUR]</French>
+    <German>%d1_Value[ICON_ARMOUR]</German>
+    <Italian>%d1_Value[ICON_ARMOUR]</Italian>
+    <Spanish>%d1_Value[ICON_ARMOUR]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_LAND_BATTLE_STAT_PENETRATION</Tag>
+    <English>%d1_Value[ICON_PENETRATION]</English>
+    <French>%d1_Value[ICON_PENETRATION]</French>
+    <German>%d1_Value[ICON_PENETRATION]</German>
+    <Italian>%d1_Value[ICON_PENETRATION]</Italian>
+    <Spanish>%d1_Value[ICON_PENETRATION]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_LAND_BATTLE_PROFILE_HEALTH</Tag>
+    <English>%d1_Current/%d2_Max HP</English>
+    <French>%d1_Current/%d2_Max PV</French>
+    <German>%d1_Current/%d2_Max TP</German>
+    <Italian>%d1_Current/%d2_Max PF</Italian>
+    <Spanish>%d1_Current/%d2_Max PV</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_LAND_BATTLE_PROFILE_MELEE</Tag>
+    <English>Melee attack %d1_Value[ICON_STRENGTH]</English>
+    <French>Attaque m&#234;l&#233;e %d1_Value[ICON_STRENGTH]</French>
+    <German>Nahkampfangriff %d1_Value[ICON_STRENGTH]</German>
+    <Italian>Attacco in mischia %d1_Value[ICON_STRENGTH]</Italian>
+    <Spanish>Ataque en mel&#233; %d1_Value[ICON_STRENGTH]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_LAND_BATTLE_PROFILE_ARMOUR</Tag>
+    <English>Armour %d1_Value [ICON_ARMOUR]</English>
+    <French>Armure %d1_Value [ICON_ARMOUR]</French>
+    <German>R&#252;stung %d1_Value [ICON_ARMOUR]</German>
+    <Italian>Corazza %d1_Value [ICON_ARMOUR]</Italian>
+    <Spanish>Armadura %d1_Value [ICON_ARMOUR]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_LAND_BATTLE_PROFILE_RANGED</Tag>
+    <English>Ranged attack %d1_Value[ICON_STRENGTH]</English>
+    <French>Attaque &#224; distance %d1_Value[ICON_STRENGTH]</French>
+    <German>Fernkampfangriff %d1_Value[ICON_STRENGTH]</German>
+    <Italian>Attacco a distanza %d1_Value[ICON_STRENGTH]</Italian>
+    <Spanish>Ataque a distancia %d1_Value[ICON_STRENGTH]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_LAND_BATTLE_PROFILE_PENETRATION</Tag>
+    <English>Penetration %d1_Value [ICON_PENETRATION]</English>
+    <French>P&#233;n&#233;tration %d1_Value [ICON_PENETRATION]</French>
+    <German>Durchschlag %d1_Value [ICON_PENETRATION]</German>
+    <Italian>Penetrazione %d1_Value [ICON_PENETRATION]</Italian>
+    <Spanish>Penetraci&#243;n %d1_Value [ICON_PENETRATION]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_LAND_BATTLE_PROFILE_COVER</Tag>
+    <English>Cover %d1_Value</English>
+    <French>Couvert %d1_Value</French>
+    <German>Deckung %d1_Value</German>
+    <Italian>Copertura %d1_Value</Italian>
+    <Spanish>Cobertura %d1_Value</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_LAND_BATTLE_PROFILE_ACCURACY</Tag>
+    <English>Accuracy %d1_Value</English>
+    <French>Pr&#233;cision %d1_Value</French>
+    <German>Pr&#228;zision %d1_Value</German>
+    <Italian>Precisione %d1_Value</Italian>
+    <Spanish>Precisi&#243;n %d1_Value</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_LAND_BATTLE_PROFILE_REACH</Tag>
+    <English>Reach %d1_Value</English>
+    <French>Port&#233;e %d1_Value</French>
+    <German>Reichweite %d1_Value</German>
+    <Italian>Portata %d1_Value</Italian>
+    <Spanish>Alcance %d1_Value</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_LAND_BATTLE_LIVE_ROUND</Tag>
+    <English>Battle strength &#183; Round %d1_Round</English>
+    <French>Forces en pr&#233;sence &#183; Manche %d1_Round</French>
+    <German>Kampfst&#228;rke &#183; Runde %d1_Round</German>
+    <Italian>Forza in battaglia &#183; Turno %d1_Round</Italian>
+    <Spanish>Fuerza en batalla &#183; Ronda %d1_Round</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_LAND_BATTLE_ATTACK_PREVIEW</Tag>
+    <English>Attack preview</English>
+    <French>Aper&#231;u de l&#8217;attaque</French>
+    <German>Angriffsvorschau</German>
+    <Italian>Anteprima dell&#8217;attacco</Italian>
+    <Spanish>Vista previa del ataque</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_LAND_BATTLE_INITIAL</Tag>
+    <English>Initial formation</English>
+    <French>Formation initiale</French>
+    <German>Aufstellung</German>
+    <Italian>Schieramento iniziale</Italian>
+    <Spanish>Formaci&#243;n inicial</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_LAND_BATTLE_REBALANCE</Tag>
+    <English>Reforming ranks</English>
+    <French>R&#233;organisation des rangs</French>
+    <German>Reihen neu ordnen</German>
+    <Italian>Riordino dei ranghi</Italian>
+    <Spanish>Reorganizaci&#243;n de las filas</Spanish>
+  </TEXT>
+</Civ4GameText>

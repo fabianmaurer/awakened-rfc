@@ -45,12 +45,6 @@ def recordCityAbandonment(argsList):
     Famine.recordCityAbandonment(iPlayer, iCity)
 
 
-def canRomanCampaign(argsList):
-    iPlayer = argsList[0]
-    import RomanEmpire
-    return RomanEmpire.canCampaign(iPlayer)
-
-
 def recordLaborEvaluation(argsList):
     if REPORTING_ENABLED:
         player, current, best, flat_scores = argsList

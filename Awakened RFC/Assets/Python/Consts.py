@@ -30,7 +30,7 @@ l0ArrayActive = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 
 
 0, # Eskimos
 ]
-l0ArrayTotal = [0] * 44
+l0ArrayTotal = [0] * 45
 
 lm1Array =      [-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
 -1, -1
@@ -79,18 +79,19 @@ iKorea = 30
 iMississippians = 31
 iEskimos = 32
 iGanges, iChola, iDelhi, iBengal, iVijayanagara = range(33, 38)
-iNumPlayers = 38
-iNumMajorPlayers = 38
-iNumActivePlayers = 38
-iIndependent = 38
-iIndependent2 = 39
-iNative = 40
-iCeltia = 41
-iCrusaderState = 42
-iPapalState = 43
-iNumTotalPlayers = 44
-iBarbarian = 44
-iNumTotalPlayersB = 45
+iEasternRome = 38
+iNumPlayers = 39
+iNumMajorPlayers = 39
+iNumActivePlayers = 39
+iIndependent = 39
+iIndependent2 = 40
+iNative = 41
+iCeltia = 42
+iCrusaderState = 43
+iPapalState = 44
+iNumTotalPlayers = 45
+iBarbarian = 45
+iNumTotalPlayersB = 46
 
 #for Congresses and Victory
 lCivGroups = [[iGreece, iRome, iVikings, iSpain, iFrance, iEngland, iGermany, iRussia, iNetherlands, iPortugal],  #Euros
@@ -520,7 +521,7 @@ lEnemyCivsOnSpawn = [
 [iIndependent,iIndependent2,iIndependent2], #China
 [iIndependent,iIndependent2], #Babylonia
 [iIndependent,iIndependent2,iBabylonia], #Greece
-[iBabylonia,iBabylonia,iGreece], #Persia
+[iGreece], #Persia
 [], #Carthage
 [iEgypt,iGreece,iGreece,iCarthage,iCarthage], #Rome
 [], #Japan
@@ -1576,6 +1577,28 @@ for _table, _new in (('tAggressionLevel', (1,2,4,2,2)),
     globals()[_table] = _old[:33] + _new + _old[33:]
 for _group in (lCivGroups[1], lCivStabilityGroups[1], lCivBioOldWorld):
     _group.extend(range(33, 38))
+
+# The Eastern Roman slot is populated only by the partition.
+l0Array += [0]
+l0ArrayActive += [0]
+lm1Array += [-1]
+lNeighbours += [[iRome, iGreece, iPersia, iEgypt, iArabia, iTurkey]]
+lOlderNeighbours += [[iRome, iGreece, iPersia, iEgypt]]
+lEnemyCivsOnSpawn += [[]]
+tBirth = tBirth[:iEasternRome] + (167,) + tBirth[iEasternRome:]
+tYear += (('395 ', 'TXT_KEY_AD'),)
+tGoals += [('', '', '')]
+_easternRomanLeader = gc.getInfoTypeForString('LEADER_JUSTINIAN')
+tLeaders += ((_easternRomanLeader,),)
+tEarlyLeaders += (_easternRomanLeader,)
+tLateLeaders += ((),)
+for _table, _entry in (('tAggressionLevel', 2), ('tAIStopBirthThreshold', 80),
+        ('tResurrectionProb', 0), ('tMaxColonists', 1), ('tIsActiveOnLateStart', 0)):
+    _old = globals()[_table]
+    globals()[_table] = _old[:iEasternRome] + (_entry,) + _old[iEasternRome:]
+lCivGroups[3].append(iEasternRome)
+lCivStabilityGroups[3].append(iEasternRome)
+lCivBioOldWorld.append(iEasternRome)
 
 # Mississippian chiefdoms have their own American major slot.
 # Keep reference dates for module aliases and scenario changes in one process.

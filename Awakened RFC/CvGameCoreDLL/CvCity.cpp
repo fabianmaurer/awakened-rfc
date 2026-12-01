@@ -1066,7 +1066,8 @@ void CvCity::doTurn()
 
 	AI_doTurn();
 
-	bool bAllowNoProduction = !doCheckProduction();
+	const bool bUnderBattle = isUnderBattle();
+	const bool bAllowNoProduction = !bUnderBattle && !doCheckProduction();
 
 	if (!doGrowth()) return;
 
@@ -1074,9 +1075,11 @@ void CvCity::doTurn()
 
 	doPlotCulture(false, getOwnerINLINE(), getCommerceRate(COMMERCE_CULTURE));
 
-	doProduction(bAllowNoProduction);
-
-	doDecay();
+	if (!bUnderBattle)
+	{
+		doProduction(bAllowNoProduction);
+		doDecay();
+	}
 
 	doTradeInfluence();
 
@@ -1468,6 +1471,9 @@ bool CvCity::canWork(CvPlot* pPlot) const
 	{
 		return false;
 	}
+
+	if (GC.getGameINLINE().isLandBattlePlot(*pPlot))
+		return false;
 
 	FAssertMsg(getCityPlotIndex(pPlot) != -1, "getCityPlotIndex(pPlot) is expected to be assigned (not -1)");
 
@@ -3384,11 +3390,6 @@ int CvCity::getMilitaryCivicProductionModifier(UnitTypes eUnit, CivicTypes eCivi
 	// Combat strength includes armed transports but excludes those civilians.
 	if (!kUnit.isMilitaryProduction() || kUnit.getCombat() <= 0)
 		return 0;
-	if (GC.getCivicInfo(eCivic).isRomanLegionsVariant(GET_PLAYER(getOwnerINLINE()).getCivilizationType()) &&
-		(kUnit.getUnitCombatType() == GC.getInfoTypeForString("UNITCOMBAT_MELEE") ||
-		 kUnit.getUnitCombatType() == GC.getInfoTypeForString("UNITCOMBAT_SIEGE") ||
-		 GET_PLAYER(getOwnerINLINE()).isRomanLogisticsUnit(eUnit)))
-		return 50;
 	if (GC.getCivicInfo(eCivic).isHordeVariant(GET_PLAYER(getOwnerINLINE()).getCivilizationType()) &&
 		kUnit.getUnitCombatType() == GC.getInfoTypeForString("UNITCOMBAT_MOUNTED"))
 		return 50;
@@ -3495,7 +3496,7 @@ int CvCity::getProductionModifier(ProjectTypes eProject) const
 
 int CvCity::getProductionDifference(int iProductionNeeded, int iProduction, int iProductionModifier, bool bFoodProduction, bool bOverflow) const
 {
-	if (isDisorder())
+	if (isDisorder() || isUnderBattle())
 	{
 		return 0;
 	}
@@ -3572,7 +3573,7 @@ bool CvCity::canHurry(HurryTypes eHurry, bool bTestVisible) const
 		return false;
 	}
 
-	if (isDisorder())
+	if (isDisorder() || isUnderBattle())
 	{
 		return false;
 	}
@@ -3617,7 +3618,7 @@ bool CvCity::canHurryUnit(HurryTypes eHurry, UnitTypes eUnit, bool bIgnoreNew) c
 		return false;
 	}
 
-	if (isDisorder())
+	if (isDisorder() || isUnderBattle())
 	{
 		return false;
 	}
@@ -3659,7 +3660,7 @@ bool CvCity::canHurryBuilding(HurryTypes eHurry, BuildingTypes eBuilding, bool b
 		return false;
 	}
 
-	if (isDisorder())
+	if (isDisorder() || isUnderBattle())
 	{
 		return false;
 	}
@@ -3819,7 +3820,7 @@ int CvCity::flatConscriptAngerLength() const
 
 bool CvCity::canConscript() const
 {
-	if (isDisorder())
+	if (isDisorder() || isUnderBattle())
 	{
 		return false;
 	}
@@ -4463,6 +4464,13 @@ bool CvCity::isDisorder() const
 }
 
 
+bool CvCity::isUnderBattle() const
+{
+	const CvPlot* pPlot = plot();
+	return pPlot != NULL && GC.getGameINLINE().isLandBattlePlot(*pPlot);
+}
+
+
 bool CvCity::isHolyCity(ReligionTypes eIndex) const
 {
 	return (GC.getGameINLINE().getHolyCity(eIndex) == this);
@@ -5051,8 +5059,7 @@ int CvCity::healthRate(bool bNoAngry, int iExtra) const
 int CvCity::foodConsumption(bool bNoAngry, int iExtra) const
 {
 	int iDiscount = 0;
-	if (GET_PLAYER(getOwnerINLINE()).isCivic((CivicTypes)GC.getInfoTypeForString("CIVIC_REPUBLIC")) &&
-		!GET_PLAYER(getOwnerINLINE()).isRomanRepublic())
+	if (GET_PLAYER(getOwnerINLINE()).isCivic((CivicTypes)GC.getInfoTypeForString("CIVIC_REPUBLIC")))
 	{
 		for (int i = 0; i < GC.getNumSpecialistInfos(); ++i)
 			if (i != GC.getInfoTypeForString("SPECIALIST_SLAVE")) iDiscount += getSpecialistCount((SpecialistTypes)i);
@@ -5065,7 +5072,7 @@ int CvCity::foodDifference(bool bBottom) const
 {
 	int iDifference;
 
-	if (isDisorder())
+	if (isDisorder() || isUnderBattle())
 	{
         // Local growth stops, but a shipment already booked by the partner
         // still has its matching credit/debit here. Unbooked routes cancel.
@@ -8249,6 +8256,7 @@ void CvCity::updateCoveredPlots(bool bUpdatePlotGroups)
 			if (pPlot->canPapalCultureClaim(getOwnerINLINE()) && pPlot->getCulture(getOwnerINLINE()) == 0) pPlot->setCulture(getOwnerINLINE(), 1, false, false);
 		}
 		pPlot->changeCultureRangeCities(getOwnerINLINE(), iRange, iNewCount > iOldCount ? 1 : -1, bUpdatePlotGroups);
+        if (getOwnerINLINE() == INDEPENDENT) pPlot->updateWorkingCity();
 	}
 	if (bExpanded && GC.getGameINLINE().isFinalInitialized())
 	{
@@ -8503,7 +8511,8 @@ int CvCity::foodTradeAmount(const FoodTradeTransfer& transfer) const
     if (transfer.locked) return transfer.amount;
     CvCity* pPartner = getCity(transfer.partner);
     if (pPartner == NULL || pPartner->getGameTurnFounded() != transfer.partnerFounded ||
-        isDisorder() || pPartner->isDisorder() || isPlundered() || pPartner->isPlundered()) return 0;
+        isDisorder() || pPartner->isDisorder() || isPlundered() || pPartner->isPlundered() ||
+        isUnderBattle() || pPartner->isUnderBattle()) return 0;
     const CvCity* pOrigin = transfer.routeFromSelf ? this : pPartner;
     const CvCity* pDestination = transfer.routeFromSelf ? pPartner : this;
     if (!GET_PLAYER(pOrigin->getOwnerINLINE()).canHaveTradeRoutesWith(pDestination->getOwnerINLINE())) return 0;
@@ -9242,7 +9251,10 @@ void CvCity::updateCommerce(CommerceTypes eIndex)
 	else
 	{
 		iNewCommerce = (getBaseCommerceRateTimes100(eIndex) * getTotalCommerceRateModifier(eIndex)) / 100;
-		iNewCommerce += getYieldRate(YIELD_PRODUCTION) * getProductionToCommerceModifier(eIndex);
+		if (getProductionToCommerceModifier(eIndex) != 0 && !isUnderBattle())
+		{
+			iNewCommerce += getYieldRate(YIELD_PRODUCTION) * getProductionToCommerceModifier(eIndex);
+		}
 		if (eIndex == COMMERCE_GOLD) iNewCommerce += 100 * getWorkedPlotGold();
 	}
 
@@ -12852,6 +12864,13 @@ bool CvCity::doGrowth()
 {
 	OBSERVER_PERFORMANCE("CvCity::doGrowth");
     lockFoodTrade();
+    if (isUnderBattle())
+    {
+        // Settle food shipments the other city already booked this turn.
+        const int iNetShipment = getFoodTradeImports() - getFoodTradeExports();
+        if (iNetShipment != 0) changeFood(iNetShipment);
+        return true;
+    }
 	int iDiff;
 
 	//Rhye - start

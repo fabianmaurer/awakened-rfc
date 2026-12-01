@@ -20,18 +20,18 @@ RETIRED_PROMOTIONS = {'PROMOTION_RANGE1', 'PROMOTION_RANGE2', 'PROMOTION_INTERCE
 TECH_GRID_Y = {'TECH_MEDICINE': 11, 'TECH_SUPERCONDUCTORS': 13,
                'TECH_ROBOTICS': 11, 'TECH_FUSION': 11}
 TECHS = [
-    # suffix, English, German, base cost, prerequisites, x, y, repeat, health, happy
-    ('ENVIRONMENTAL_PROGRESS', 'Environmental Quality', 'Umwelt- und Lebensqualität', 6000, ['ECOLOGY'], 21, 7, 1, 0, 1),
-    ('MEDICAL_PROGRESS', 'Medical Progress', 'Medizinischer Fortschritt', 6500, ['GENETICS'], 21, 13, 1, 1, 0),
-    ('MILITARY_RESEARCH', 'Military Research', 'Militärische Forschung', 8000, ['COMPUTERS'], 21, 11, 1, 0, 0),
-    ('DIGITAL_ADMINISTRATION', 'Digital Administration', 'Digitale Verwaltung', 16000, ['FIBER_OPTICS', 'COMPUTERS'], 22, 8, 0, 0, 0),
-    ('MACHINE_LEARNING', 'Machine Learning', 'Maschinelles Lernen', 24000, ['DIGITAL_ADMINISTRATION'], 23, 8, 0, 0, 0),
-    ('AI_SERVICES', 'AI-Assisted Services', 'KI-gestützte Dienstleistungen', 36000, ['MACHINE_LEARNING'], 24, 8, 0, 0, 0),
-    ('NETWORKED_PRODUCTION', 'Networked Production', 'Vernetzte Produktion', 50000, ['MACHINE_LEARNING', 'ROBOTICS'], 24, 12, 0, 0, 0),
-    ('GENERAL_AI', 'General Artificial Intelligence', 'Allgemeine künstliche Intelligenz', 80000, ['AI_SERVICES', 'NETWORKED_PRODUCTION'], 25, 8, 0, 0, 0),
-    ('FULL_AUTOMATION', 'Full Automation', 'Vollständige Automatisierung', 140000, ['GENERAL_AI', 'FUSION'], 26, 8, 0, 0, 0),
-    ('AUTONOMOUS_SYSTEMS', 'Autonomous Systems', 'Autonome Systeme', 65000, ['NETWORKED_PRODUCTION'], 25, 12, 0, 0, 0),
-    ('AUTONOMOUS_WARFARE', 'Autonomous Warfare', 'Autonome Gefechtsführung', 110000, ['AUTONOMOUS_SYSTEMS', 'GENERAL_AI'], 26, 12, 0, 0, 0),
+    # suffix, English, German, base cost, prerequisites, columns after Fusion, row, repeat, health, happy
+    ('ENVIRONMENTAL_PROGRESS', 'Environmental Quality', 'Umwelt- und Lebensqualität', 6000, ['ECOLOGY'], 1, 7, 1, 0, 1),
+    ('MEDICAL_PROGRESS', 'Medical Progress', 'Medizinischer Fortschritt', 6500, ['GENETICS'], 1, 13, 1, 1, 0),
+    ('MILITARY_RESEARCH', 'Military Research', 'Militärische Forschung', 8000, ['COMPUTERS'], 1, 10, 1, 0, 0),
+    ('DIGITAL_ADMINISTRATION', 'Digital Administration', 'Digitale Verwaltung', 16000, ['FIBER_OPTICS', 'COMPUTERS'], 2, 8, 0, 0, 0),
+    ('MACHINE_LEARNING', 'Machine Learning', 'Maschinelles Lernen', 24000, ['DIGITAL_ADMINISTRATION'], 3, 8, 0, 0, 0),
+    ('AI_SERVICES', 'AI-Assisted Services', 'KI-gestützte Dienstleistungen', 36000, ['MACHINE_LEARNING'], 4, 8, 0, 0, 0),
+    ('NETWORKED_PRODUCTION', 'Networked Production', 'Vernetzte Produktion', 50000, ['MACHINE_LEARNING', 'ROBOTICS'], 4, 12, 0, 0, 0),
+    ('GENERAL_AI', 'General Artificial Intelligence', 'Allgemeine künstliche Intelligenz', 80000, ['AI_SERVICES', 'NETWORKED_PRODUCTION'], 5, 8, 0, 0, 0),
+    ('FULL_AUTOMATION', 'Full Automation', 'Vollständige Automatisierung', 140000, ['GENERAL_AI', 'FUSION'], 6, 8, 0, 0, 0),
+    ('AUTONOMOUS_SYSTEMS', 'Autonomous Systems', 'Autonome Systeme', 65000, ['NETWORKED_PRODUCTION'], 5, 12, 0, 0, 0),
+    ('AUTONOMOUS_WARFARE', 'Autonomous Warfare', 'Autonome Gefechtsführung', 110000, ['AUTONOMOUS_SYSTEMS', 'GENERAL_AI'], 6, 12, 0, 0, 0),
 ]
 TECH_DESCRIPTIONS = {
     'DIGITAL_ADMINISTRATION': ('Connected public records and automated procedures reduce administrative overhead.', 'Vernetzte Register und automatisierte Abläufe verringern den Verwaltungsaufwand.'),
@@ -104,6 +104,8 @@ def main():
     path = 'Technologies/CIV4TechInfos.xml'
     text = read(path)
     template = next(b for b in records(text, 'TechInfo') if typename(b) == 'TECH_FUTURE_TECH')
+    fusion = next(b for b in records(text, 'TechInfo') if typename(b) == 'TECH_FUSION')
+    fusion_column = int(re.search(r'<iGridX>(\d+)</iGridX>', fusion).group(1))
     buttons = {typename(b): re.search(r'<Button>(.*?)</Button>', b, re.S).group(1) for b in records(text, 'TechInfo')}
     for old in records(text, 'TechInfo'):
         name = typename(old)
@@ -118,14 +120,14 @@ def main():
                 new = field(new, 'iGridY', str(TECH_GRID_Y[name]))
             text = text.replace(old, new)
     additions = []
-    for suffix, en, de, cost, prereqs, x, y, repeat, health, happy in TECHS:
+    for suffix, en, de, cost, prereqs, column_offset, y, repeat, health, happy in TECHS:
         block = re.sub(r'<!--.*?-->', '', template, flags=re.S)
         values = {'Type': 'TECH_' + suffix, 'Description': 'TXT_KEY_TECH_' + suffix,
                   'Civilopedia': 'TXT_KEY_TECH_' + suffix + '_PEDIA', 'Help': 'TXT_KEY_TECH_' + suffix + '_HELP',
                   'Strategy': 'TXT_KEY_TECH_' + suffix + '_PEDIA',
                   'iCost': (cost * LATE_RESEARCH_COST_PER_10000 + 9999) // 10000, 'bDisable': 0,
                   'bRepeat': repeat, 'bTrade': 0, 'iHealth': health, 'iHappiness': happy,
-                  'iGridX': x, 'iGridY': y, 'Era': 'ERA_MODERN' if repeat else 'ERA_FUTURE',
+                  'iGridX': fusion_column + column_offset, 'iGridY': y, 'Era': 'ERA_MODERN' if repeat else 'ERA_FUTURE',
                   'iAIWeight': 0, 'iAsset': 32, 'iPower': 0, 'iAdvancedStartCost': -1,
                   'OrPreReqs': '<PrereqTech>TECH_' + prereqs[0] + '</PrereqTech>',
                   'AndPreReqs': ''.join('<PrereqTech>TECH_' + p + '</PrereqTech>' for p in prereqs[1:]),

@@ -23,7 +23,11 @@ namespace UnitMastery
         MASTERY_FIRST_IMMUNE, MASTERY_IGNORE_TERRAIN, MASTERY_IGNORE_BUILDING,
         MASTERY_BOMBARD, MASTERY_VISIBILITY, MASTERY_CARGO,
         MASTERY_CHARIOT_DEFENSE, MASTERY_ARCHER_ATTACK,
-        MASTERY_RIFLE_INFANTRY_ATTACK, MASTERY_SECOND_ATTACK, NUM_MASTERY_EFFECTS
+        MASTERY_RIFLE_INFANTRY_ATTACK, MASTERY_SECOND_ATTACK,
+        MASTERY_BATTLE_ACCURACY, MASTERY_BATTLE_ARMOR, MASTERY_BATTLE_COVER,
+        MASTERY_BATTLE_PENETRATION, MASTERY_BATTLE_REACH, MASTERY_SUPPORT_ROW,
+        MASTERY_SIEGE_DAMAGE, MASTERY_FOREST_DOUBLE_DAMAGE, MASTERY_SPLASH,
+        NUM_MASTERY_EFFECTS
     };
 
     TechTypes techForUnit(UnitTypes eUnit);
@@ -31,7 +35,8 @@ namespace UnitMastery
     int level(UnitTypes eUnit, TeamTypes eTeam);
     int modifier(UnitTypes eUnit, TeamTypes eTeam, Effect eEffect);
     bool isAvailable(const CvPlayer& kPlayer, TechTypes eTech);
-    void recordCombat(const CvUnit& kUnit);
+    int maxLevel(TechTypes eTech);
+    CvWString researchHelp(TechTypes eTech, TeamTypes eTeam);
     CvWString suffix(UnitTypes eUnit, TeamTypes eTeam);
     CvWString tooltipName(const CvUnit& kUnit);
     CvWString researchName(TechTypes eTech, TeamTypes eTeam);

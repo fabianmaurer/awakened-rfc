@@ -732,7 +732,8 @@ class Observer:
         stability_effective = None
         if player.getID() < len(baseline):
             stability_base = baseline[player.getID()]
-            stability_effective = stability_base + player.getAdministrationValue(3, -1)
+            import RFCUtils
+            stability_effective = stability_base + RFCUtils.RFCUtils().getStabilityModifier(player.getID())
         return {'capacity100': capacity, 'effort100': effort,
                 'raw_overload100': max(0, effort * 10000 // max(1, capacity) - 10000),
                 'overload100': overload, 'suspended': bool(player.getAdministrationValue(10, -1)),
@@ -779,9 +780,13 @@ class Observer:
             for rule, actual, target in rules:
                 if actual != target:
                     checks.append({'severity': 'error', 'rule': rule, 'player': owner, 'actual': actual, 'expected': target})
+            anarchy = player.isAnarchy()
             for city in cities:
+                expected_upkeep = 0
+                if not anarchy:
+                    expected_upkeep = city['effort100'] * (10000 + 2 * expected) // 20000 + city['residence_cost100']
                 rules = [('administration_city_effort', city['effort100'], ((city['population'] * (10000 + 5 * city['travel_time100']) * max(0, 100 + city['local_modifier_percent']) + 99999) // 100000) * 10),
-                         ('administration_city_upkeep', city['upkeep100'], city['effort100'] * (10000 + 2 * expected) // 20000 + city['residence_cost100']),
+                         ('administration_city_upkeep', city['upkeep100'], expected_upkeep),
                          ('administration_city_production', city['production'], city['production_before_penalty'] * max(0, 10000 - expected // 5) // 10000)]
                 for rule, actual, target in rules:
                     if actual != target:
@@ -980,51 +985,6 @@ class Observer:
                                 'units': units})
         self.jihad_positions = positions
 
-    def observe_roman_campaign(self):
-        if not self.autoplay or self.mode == 'performance':
-            return
-        import Consts
-        player = self.gc.getPlayer(Consts.iRome)
-        if not player.isAlive() or player.getNumCities() == 0 or self.game.getGameTurnYear() >= 300:
-            return
-        if not hasattr(player, 'getRomanCampaignReadiness'):
-            raise ValueError('Roman campaign recording requires the updated observer DLL')
-        evaluated_turn, cached_reason, values, native_observer, native_performance, active = player.getRomanCampaignReadiness()
-        turn = self.game.getGameTurn()
-        fresh = evaluated_turn == turn
-        if turn % 5 != 0 and not (fresh and cached_reason == 'war_plan_started'):
-            return
-        keys = ('target_x', 'target_y', 'port_x', 'port_y',
-                'required_attackers', 'required_siege', 'attackers', 'siege',
-                'transport_capacity', 'escorts', 'attack_strength',
-                'visible_defense_strength', 'stall_turns')
-        if len(values) != len(keys):
-            raise ValueError('Unexpected Roman campaign recording payload')
-        # Stale/unevaluated data must not look like a current decision.
-        fresh_values = values
-        if not fresh:
-            fresh_values = [-1] * len(keys)
-        details = dict(zip(keys, fresh_values))
-        reason = cached_reason
-        if not native_observer:
-            reason = 'native_observer_inactive'
-        elif native_performance:
-            reason = 'native_performance_mode'
-        elif not fresh:
-            reason = 'not_evaluated'
-        import RFCUtils
-        utils = RFCUtils.RFCUtils()
-        stability = utils.getStability(Consts.iRome)
-        plague = utils.getPlagueCountdown(Consts.iRome)
-        details.update({'event': 'roman_campaign_readiness', 'player': Consts.iRome,
-                        'turn': turn, 'year': self.game.getGameTurnYear(),
-                        'reason': reason, 'stability': stability, 'plague_countdown': plague,
-                        'native_evaluated_turn': evaluated_turn, 'native_cached_reason': cached_reason,
-                        'native_observer_enabled': native_observer,
-                        'native_performance_enabled': native_performance,
-                        'native_campaign_active': active})
-        self.events.append(details)
-
     def observe_espionage(self):
         """Read-only per-turn state, independent of the general snapshot interval."""
         import Consts
@@ -1139,7 +1099,6 @@ class Observer:
             self.observe_players(True)
             self.observe_administration()
             self.observe_espionage()
-            self.observe_roman_campaign()
             self.observe_arabian_army()
             if self.turns % self.record_interval == 0 or self.turns >= self.limit:
                 self.snapshot('turn')

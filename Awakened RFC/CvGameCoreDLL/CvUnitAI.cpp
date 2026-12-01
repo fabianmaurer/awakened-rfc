@@ -6,7 +6,9 @@
 #include "CvEventReporter.h"
 #include "WorkerPathFinder.h"
 #include "CvUnitAI.h"
+#include "CvLandBattle.h"
 #include "CvAdministration.h"
+#include "CvHunCampaign.h"
 #include "CvMap.h"
 #include "CvArea.h"
 #include "CvPlot.h"
@@ -626,7 +628,7 @@ void CvUnitAI::AI_promote()
 	{
 		if (canPromote((PromotionTypes)iI, -1))
 		{
-			iValue = AI_promotionValue((PromotionTypes)iI);
+			iValue = AI_promotionValue((PromotionTypes)iI) + trainingPromotionValue((PromotionTypes)iI);
 
 			if (iValue > iBestValue)
 			{
@@ -2604,6 +2606,26 @@ void CvUnitAI::AI_attackCityMove()
 {
 	OBSERVER_PERFORMANCE("unitAI.AI_attackCityMove");
 	PROFILE_FUNC();
+
+    int iHunX, iHunY;
+    if (HunCampaign::getOrder(*this, iHunX, iHunY))
+    {
+        if (AI_groupMergeRange(UNITAI_ATTACK_CITY, 0, true, true, false)) return;
+        if (plot()->isCity() && plot()->getOwnerINLINE() == getOwnerINLINE() &&
+            AI_guardCity(false, false, 1)) return;
+        CvPlot* pTarget = iHunX >= 0 ? GC.getMapINLINE().plot(iHunX, iHunY) : NULL;
+        CvCity* pCity = pTarget != NULL ? pTarget->getPlotCity() : NULL;
+        if (pCity != NULL && GET_TEAM(getTeam()).isAtWar(pCity->getTeam()))
+        {
+            if (stepDistance(getX_INLINE(), getY_INLINE(), iHunX, iHunY) == 1)
+            {
+                if (AI_bombardCity() || AI_stackAttackCity(1, 85, true) || AI_cityAttack(1, 50)) return;
+            }
+            if (AI_targetCity(0, NO_PLAYER, pCity)) return;
+        }
+        if (!AI_heal(30, 1)) getGroup()->pushMission(MISSION_SKIP);
+        return;
+    }
 	const bool bArabianJihad = GET_PLAYER(getOwnerINLINE()).AI_isArabianJihad();
 	const bool bHunaInvasion = isBarbarian() && getScriptData() == "RFCMP_HUNA_INVASION"
 		&& GET_PLAYER((PlayerTypes)INDIA).isAlive() && GET_PLAYER((PlayerTypes)INDIA).getNumCities() > 0;
@@ -2789,12 +2811,6 @@ void CvUnitAI::AI_attackCityMove()
 	}
 	//Rhye - end
 	
-	if (AI_romanCampaignEmbark())
-	{
-		AI_recordObserverDecision("AI_attackCityMove:AI_romanCampaignEmbark()");
-		return;
-	}
-
 	// Smaller event armies advance instead of waiting for a large stack.
 	const int iRequiredStack = (bHuntBarbs || bHunaInvasion) ? 3 : AI_stackOfDoomExtra();
 	bool bReadyToAttack = getGroup()->getNumUnits() >= (bArabianJihad ? std::min(4, iRequiredStack) : iRequiredStack);
@@ -3148,6 +3164,19 @@ void CvUnitAI::AI_pillageMove()
 	OBSERVER_PERFORMANCE("unitAI.AI_pillageMove");
 	PROFILE_FUNC();
 
+    int iHunX, iHunY;
+    if (HunCampaign::getOrder(*this, iHunX, iHunY))
+    {
+        CvPlot* pTarget = iHunX >= 0 ? GC.getMapINLINE().plot(iHunX, iHunY) : NULL;
+        CvCity* pCity = pTarget != NULL ? pTarget->getPlotCity() : NULL;
+        if (pCity != NULL && GET_TEAM(getTeam()).isAtWar(pCity->getTeam()))
+        {
+            if (AI_pillageRange(3) || AI_targetCity(0, NO_PLAYER, pCity)) return;
+        }
+        if (!AI_heal(30, 1)) getGroup()->pushMission(MISSION_SKIP);
+        return;
+    }
+
 	// Plunder the current enemy tile before selecting another destination.
 	if (isBarbarian() && isEnemy(plot()->getTeam(), plot()) && canPillage(plot()))
 	{
@@ -3197,10 +3226,8 @@ void CvUnitAI::AI_pillageMove()
 		return;
 	}
 	
-	// Named Egyptian frontier raiders should raid, rather than camp on a
-	// defensive resource tile before reaching their city-approach fallback.
-	const bool bEgyptFrontierRaider = isBarbarian() && getScriptData() == "RFCMP_EGYPT_FRONTIER_RAIDER";
-	if (!bEgyptFrontierRaider && AI_choke(1))
+    const bool bTownRaider = isBarbarian() && getScriptData() != "RFCMP_HUNA_INVASION";
+	if (!bTownRaider && AI_choke(1))
 	{
 		return;
 	}
@@ -3208,17 +3235,6 @@ void CvUnitAI::AI_pillageMove()
 	if (AI_pillageRange(1))
 	{
 		return;
-	}
-
-	// Approach Egypt when there are no local targets, keeping these named
-	// frontier raiders focused on their intended civilization.
-	if (bEgyptFrontierRaider &&
-		GET_PLAYER((PlayerTypes)EGYPT).isAlive() && isEnemy(GET_PLAYER((PlayerTypes)EGYPT).getTeam()))
-	{
-		if (AI_targetCity(0, (PlayerTypes)EGYPT))
-		{
-			return;
-		}
 	}
 
 	if (plot()->getOwnerINLINE() == getOwnerINLINE())
@@ -3241,6 +3257,10 @@ void CvUnitAI::AI_pillageMove()
 			return;
 		}
 	}
+
+    // Raiders from Barbarian towns approach a reachable enemy frontier when
+    // there are no improvements in local pillaging range.
+    if (bTownRaider && AI_targetCity()) return;
 
 	if (AI_group(UNITAI_PILLAGE, /*iMaxGroup*/ 1, /*iMaxOwnUnitAI*/ 1, -1, /*bIgnoreFaster*/ true, false, false, /*iMaxPath*/ 3))
 	{
@@ -5297,8 +5317,6 @@ void CvUnitAI::AI_escortSeaMove()
 		return;
 	}
 	
-	if (AI_romanCampaignEmbark()) return;
-
 	if (AI_group(UNITAI_CARRIER_SEA, -1, /*iMaxOwnUnitAI*/ 0, -1, /*bIgnoreFaster*/ true))
 	{
 		return;
@@ -5514,67 +5532,6 @@ void CvUnitAI::AI_exploreSeaMove()
 }
 
 
-bool CvUnitAI::AI_romanCampaignEmbark()
-{
-	CvPlayerAI& kPlayer = GET_PLAYER(getOwnerINLINE());
-	if (!kPlayer.AI_isRomanCampaignPreparing() || getDamage() > 0 ||
-		kPlayer.AI_isFinancialTrouble() || kPlayer.AI_isPlotDanger(plot(), 2)) return false;
-	CvCity* pTarget = kPlayer.AI_romanCampaignTarget();
-	if (pTarget == NULL) return false;
-	CvCity* pPort = kPlayer.AI_romanCampaignPort(pTarget);
-	if (pPort == NULL) return false;
-	if (getDomainType() == DOMAIN_LAND)
-	{
-		if (isCargo() || getArea() != pPort->getArea() || plot()->getOwnerINLINE() != getOwnerINLINE()) return false;
-		// AI_isDefended counts city-role defending group heads, not attackers.
-		// Subtract only the counted defenders that this group would remove.
-		int iRemovedDefenders = 0;
-		for (CLLNode<IDInfo>* pNode = getGroup()->headUnitNode(); pNode != NULL; pNode = getGroup()->nextUnitNode(pNode))
-		{
-			CvUnit* pUnit = ::getUnit(pNode->m_data);
-			if (PUF_canDefendGroupHead(pUnit, -1, -1) && PUF_isCityAIType(pUnit, -1, -1)) ++iRemovedDefenders;
-		}
-		if (plot()->isCity() && !plot()->getPlotCity()->AI_isDefended(-iRemovedDefenders)) return false;
-		if (atPlot(pPort->plot()))
-		{
-			if (AI_load(UNITAI_ASSAULT_SEA, MISSIONAI_LOAD_ASSAULT, NO_UNITAI, -1, -1, -1, -1, MOVE_SAFE_TERRITORY, 0, true)) return true;
-			getGroup()->pushMission(MISSION_SKIP);
-			return true;
-		}
-	}
-	else
-	{
-		if (AI_getUnitAIType() != UNITAI_ASSAULT_SEA && AI_getUnitAIType() != UNITAI_ESCORT_SEA) return false;
-		if (getGroup()->hasCargo() && !atPlot(pPort->plot())) return false;
-		if (atPlot(pPort->plot()))
-		{
-			int iAttackers, iSiege;
-			kPlayer.AI_romanCampaignRequirements(pTarget, iAttackers, iSiege);
-			// Dispatch via normal landing logic before generic land-war handling
-			// can unload a Mediterranean expedition back into its own port.
-			if (getGroup()->getCargo() >= iAttackers)
-			{
-				if (AI_assaultSeaTransport(false)) return true;
-				getGroup()->pushMission(MISSION_SKIP);
-				return true;
-			}
-			if (AI_group(UNITAI_ASSAULT_SEA, -1, -1, -1, true, false, false, 0)) return true;
-			getGroup()->pushMission(MISSION_SKIP, -1, -1, 0, false, false, MISSIONAI_PICKUP, pPort->plot());
-			return true;
-		}
-	}
-	if (AI_plotValid(pPort->plot()) && generatePath(pPort->plot(), MOVE_SAFE_TERRITORY, true))
-	{
-		CvPlot* pEnd = getPathEndTurnPlot();
-		if (pEnd != NULL && !atPlot(pEnd))
-		{
-			getGroup()->pushMission(MISSION_MOVE_TO, pEnd->getX_INLINE(), pEnd->getY_INLINE(), MOVE_SAFE_TERRITORY);
-			return true;
-		}
-	}
-	return false;
-}
-
 void CvUnitAI::AI_assaultSeaMove()
 {
 	OBSERVER_PERFORMANCE("unitAI.AI_assaultSeaMove");
@@ -5594,8 +5551,6 @@ void CvUnitAI::AI_assaultSeaMove()
 			return;
 		}
 	}
-	if (AI_romanCampaignEmbark()) return;
-
 	bool bAttack = false;
 	bool bLandWar = false;
 	bool bIsCity = plot()->isCity();
@@ -7742,7 +7697,7 @@ bool CvUnitAI::AI_groupMergeRange(UnitAITypes eUnitAI, int iMaxRange, bool bBigg
 }
 
 // Returns true if we loaded onto a transport or a mission was pushed...
-bool CvUnitAI::AI_load(UnitAITypes eUnitAI, MissionAITypes eMissionAI, UnitAITypes eTransportedUnitAI, int iMinCargo, int iMinCargoSpace, int iMaxCargoSpace, int iMaxCargoOurUnitAI, int iFlags, int iMaxPath, bool bRomanExpedition)
+bool CvUnitAI::AI_load(UnitAITypes eUnitAI, MissionAITypes eMissionAI, UnitAITypes eTransportedUnitAI, int iMinCargo, int iMinCargoSpace, int iMaxCargoSpace, int iMaxCargoOurUnitAI, int iFlags, int iMaxPath)
 {
 	OBSERVER_PERFORMANCE("workerTask.AI_load");
 	PROFILE_FUNC();
@@ -7782,16 +7737,7 @@ bool CvUnitAI::AI_load(UnitAITypes eUnitAI, MissionAITypes eMissionAI, UnitAITyp
 	// do not load transports if we are already in a land war
 	AreaAITypes eAreaAIType = area()->getAreaAIType(getTeam());
 	bool bLandWar = ((eAreaAIType == AREAAI_OFFENSIVE) || (eAreaAIType == AREAAI_DEFENSIVE) || (eAreaAIType == AREAAI_MASSING));
-	// Only the guarded Roman embarkation helper can bypass generic land-war
-	// boarding suppression, and only at its selected, owned expedition port.
-	bool bRomanBoarding = false;
-	if (bRomanExpedition && eMissionAI == MISSIONAI_LOAD_ASSAULT &&
-		GET_PLAYER(getOwnerINLINE()).AI_isRomanCampaignPreparing() && plot()->getOwnerINLINE() == getOwnerINLINE())
-	{
-		CvCity* pPort = GET_PLAYER(getOwnerINLINE()).AI_romanCampaignPort(GET_PLAYER(getOwnerINLINE()).AI_romanCampaignTarget());
-		bRomanBoarding = pPort != NULL && atPlot(pPort->plot());
-	}
-	if (!isBarbarian() && bLandWar && (eMissionAI != MISSIONAI_LOAD_SETTLER) && !bRomanBoarding)
+	if (!isBarbarian() && bLandWar && (eMissionAI != MISSIONAI_LOAD_SETTLER)) //Rhye - add minors here?
 	{
 		return false;
 	}
@@ -12963,6 +12909,9 @@ bool CvUnitAI::AI_pillageRange(int iRange, int iBonusValueThreshold)
 	OBSERVER_PERFORMANCE("unitTask.AI_pillageRange");
 	PROFILE_FUNC();
 
+    int iHunX, iHunY;
+    const bool bHunCampaign = HunCampaign::getOrder(*this, iHunX, iHunY);
+
 	CvPlot* pLoopPlot;
 	CvPlot* pBestPlot;
 	CvPlot* pBestPillagePlot;
@@ -12986,15 +12935,18 @@ bool CvUnitAI::AI_pillageRange(int iRange, int iBonusValueThreshold)
 
 			if (pLoopPlot != NULL)
 			{
-				if (AI_plotValid(pLoopPlot) && !(pLoopPlot->isBarbarian()))
+                if (bHunCampaign && (iHunX < 0 || iHunY < 0 ||
+                    stepDistance(iHunX, iHunY, pLoopPlot->getX_INLINE(), pLoopPlot->getY_INLINE()) > 3 ||
+                    pLoopPlot->getTeam() == NO_TEAM || !GET_TEAM(getTeam()).isAtWar(pLoopPlot->getTeam()))) continue;
+				if (AI_plotValid(pLoopPlot) && !(pLoopPlot->isBarbarian() && !bHunCampaign))
 				{
 					if (potentialWarAction(pLoopPlot))
 					{
                         CvCity * pWorkingCity = pLoopPlot->getWorkingCity();
 
-                        if (isBarbarian() || pWorkingCity != NULL)
+                        if (bHunCampaign || isBarbarian() || pWorkingCity != NULL)
                         {
-                            if ((isBarbarian() || pWorkingCity != area()->getTargetCity(getOwnerINLINE())) && canPillage(pLoopPlot))
+                            if ((bHunCampaign || isBarbarian() || pWorkingCity != area()->getTargetCity(getOwnerINLINE())) && canPillage(pLoopPlot))
                             {
                                 if (!(pLoopPlot->isVisibleEnemyUnit(this)))
                                 {
@@ -13546,6 +13498,10 @@ bool CvUnitAI::AI_assaultSeaTransport(bool bBarbarian)
 
 									iValue /= (iPathTurns + 1);
 
+									if (pCity != NULL && GET_PLAYER(getOwnerINLINE()).AI_isRomanConquestTarget(*pCity))
+									{
+										iValue *= 3;
+									}
 									if (iValue > iBestValue)
 									{
 										iBestValue = iValue;
@@ -18571,6 +18527,12 @@ bool CvUnitAI::AI_canGroupWithAIType(UnitAITypes eUnitAI) const
 
 bool CvUnitAI::AI_allowGroup(const CvUnit* pUnit, UnitAITypes eUnitAI) const
 {
+    if (getOwnerINLINE() == XIONGNU)
+    {
+        int iOurX, iOurY, iTheirX, iTheirY;
+        if (HunCampaign::getOrder(*this, iOurX, iOurY) != HunCampaign::getOrder(*pUnit, iTheirX, iTheirY))
+            return false;
+    }
 	CvSelectionGroup* pGroup = pUnit->getGroup();
 	CvPlot* pPlot = pUnit->plot();
 

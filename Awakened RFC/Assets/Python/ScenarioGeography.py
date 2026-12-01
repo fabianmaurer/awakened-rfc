@@ -181,7 +181,7 @@ def _validate(profile):
             raise ValueError('Missing or malformed native geography value: ' + key)
     for grids in (profile.SETTLERS, profile.VALUES['CityNameManager.tCityMap'],
                   profile.VALUES['AIWars.tWarsMap']):
-        if len(grids) != 38:
+        if len(grids) != 39:
             raise ValueError('Scenario geography needs one map per major civilization')
         for plane in grids:
             if len(plane) != h:

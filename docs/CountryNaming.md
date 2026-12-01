@@ -179,14 +179,11 @@ Französisches Konsulat, Japanisches Shogunat, and Batavisches Protektorat retai
 their different institutional character.
 
 Civic changes and conversions refresh names through the original event hooks.
-Names also refresh once per player turn, including in existing saves. The five
-authored scenario selection screens preview country names using the same DLL
-classifier, with the intended profiles from `StartingCivics.PROFILES`, authored
-state religions, and authored city counts. These are starting-profile previews;
-technology restrictions and subsequent gameplay may produce a different name
-in play. `ScenarioCountryNames.py` supplies the preview descriptions through
-`CvWBInterface.getPlayerDesc`, without modifying scenario files or player state.
-Country short names and nationality adjectives use the original RFC text.
+Names also refresh once per player turn, including in existing saves.
+The two XL scenario selection screens display the localized civilization short
+names, such as Japan, Korea, and Rome. `ScenarioCountryNames.py` supplies these
+labels through `CvWBInterface.getPlayerDesc`. In-game country titles follow the
+dynamic naming rules described above.
 Name selection does not depend on UI language or random numbers.
 
 `CountryNames.csv` lists 710 entries representing 495 distinct English/German

@@ -1427,7 +1427,10 @@ void CvSelectionGroup::continueMission(int iSteps)
 	bDone = false;
 	bAction = false;
 
-	if (headMissionQueueNode()->m_data.iPushTurn == GC.getGameINLINE().getGameTurn() || (headMissionQueueNode()->m_data.iFlags & MOVE_THROUGH_ENEMY))
+	MissionData& kMission = headMissionQueueNode()->m_data;
+	const CvPlot* pMissionPlot = kMission.eMissionType == MISSION_MOVE_TO ? GC.getMapINLINE().plotINLINE(kMission.iData1, kMission.iData2) : NULL;
+	if (kMission.iPushTurn == GC.getGameINLINE().getGameTurn() || (kMission.iFlags & MOVE_THROUGH_ENEMY) ||
+		(pMissionPlot != NULL && GC.getGameINLINE().isLandBattlePlot(*pMissionPlot)))
 	{
 		if (headMissionQueueNode()->m_data.eMissionType == MISSION_MOVE_TO)
 		{
@@ -3037,6 +3040,9 @@ bool CvSelectionGroup::groupAttack(int iX, int iY, int iFlags, bool& bFailedAlre
 		{
 			if ((iFlags & MOVE_DIRECT_ATTACK) || (getDomainType() == DOMAIN_AIR) || (iFlags & MOVE_THROUGH_ENEMY) || (generatePath(plot(), pDestPlot, iFlags) && (getPathFirstPlot() == pDestPlot)))
 			{
+				if (GC.getGameINLINE().engageLandBattle(*this, *pDestPlot))
+					return true;
+
 				int iAttackOdds;
 				CvUnit* pBestAttackUnit = AI_getBestGroupAttacker(pDestPlot, true, iAttackOdds);
 
@@ -3055,6 +3061,9 @@ bool CvSelectionGroup::groupAttack(int iX, int iY, int iFlags, bool& bFailedAlre
 					{
 						return true;
 					}
+
+					if (GC.getGameINLINE().engageLandBattle(*this, *pDestPlot, pBestDefender))
+						return true;
 
 					while (true)
 					{

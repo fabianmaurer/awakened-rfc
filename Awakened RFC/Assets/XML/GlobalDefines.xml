@@ -10,11 +10,6 @@
 		<DefineName>SCOUT_EXPLORATION_XP_HUNDREDTHS</DefineName>
 		<iDefineIntVal>10</iDefineIntVal>
 	</Define>
-	<!-- Percent of the next mastery level's total research cost per combat; 0 disables. -->
-	<Define>
-		<DefineName>UNIT_MASTERY_COMBAT_RESEARCH_PERCENT</DefineName>
-		<iDefineIntVal>1</iDefineIntVal>
-	</Define>
 	<Define>
 		<DefineName>CIV4_VERSION</DefineName>
 		<iDefineIntVal>319</iDefineIntVal>
@@ -763,6 +758,10 @@
 	<Define>
 		<DefineName>GLOBAL_WARMING_NUKE_WEIGHT</DefineName>
 		<iDefineIntVal>50</iDefineIntVal>
+	</Define>
+	<Define>
+		<DefineName>TECH_RESEARCH_COST_PERCENT</DefineName>
+		<iDefineIntVal>99</iDefineIntVal>
 	</Define>
 	<Define>
 		<DefineName>TECH_COST_EXTRA_TEAM_MEMBER_MODIFIER</DefineName>
@@ -1763,7 +1762,7 @@
     <Define><DefineName>RFCMP_FAST_LATE_YEAR</DefineName><iDefineIntVal>-10000</iDefineIntVal></Define>
 
 	<!-- Administration capacity: additive national percentage modifiers. -->
-	<Define><DefineName>ARFC_ADMIN_CIVIC_TRIBAL_SYSTEM</DefineName><iDefineIntVal>-40</iDefineIntVal></Define>
+	<Define><DefineName>ARFC_ADMIN_CIVIC_TRIBAL_SYSTEM</DefineName><iDefineIntVal>-25</iDefineIntVal></Define>
 	<Define><DefineName>ARFC_ADMIN_CIVIC_MONARCHY</DefineName><iDefineIntVal>0</iDefineIntVal></Define>
 	<Define><DefineName>ARFC_ADMIN_CIVIC_REPUBLIC</DefineName><iDefineIntVal>0</iDefineIntVal></Define>
 	<Define><DefineName>ARFC_ADMIN_CIVIC_DICTATORSHIP</DefineName><iDefineIntVal>0</iDefineIntVal></Define>
@@ -1796,8 +1795,6 @@
 	<!-- Civilization-specific civic capacity values replace their generic civic value. -->
 	<Define><DefineName>ARFC_ADMIN_PHARAONISM</DefineName><iDefineIntVal>0</iDefineIntVal></Define>
 	<Define><DefineName>ARFC_ADMIN_DIVINE_KINGSHIP</DefineName><iDefineIntVal>0</iDefineIntVal></Define>
-	<Define><DefineName>ARFC_ADMIN_ROMAN_REPUBLIC</DefineName><iDefineIntVal>40</iDefineIntVal></Define>
-	<Define><DefineName>ARFC_ADMIN_ROMAN_LEGIONS</DefineName><iDefineIntVal>0</iDefineIntVal></Define>
 	<Define><DefineName>ARFC_ADMIN_HORDE</DefineName><iDefineIntVal>-10</iDefineIntVal></Define>
 	<Define><DefineName>ARFC_ADMIN_LINK_TURNS</DefineName><iDefineIntVal>10</iDefineIntVal></Define>
 	<Define><DefineName>ARFC_ADMIN_UNREACHABLE_TRAVEL</DefineName><iDefineIntVal>100</iDefineIntVal></Define>

@@ -25,7 +25,7 @@ count actual simulated turns, so 150 XL turns cover 75 standard turns of history
 
 For the city-count stability penalty, XL uses two-thirds of the actual number
 of cities, rounded down. The penalty begins at 12 actual cities; 18 cities receive
-the ordinary penalty for 12. Roman Republic mitigation still applies afterward.
+the ordinary penalty for 12.
 The number-of-cities maintenance component, including its cap, is reduced by one
 third. Distance, colonial and corporate maintenance and territorial stability
 rules retain their ordinary formulas. Named civilization unique powers remain
@@ -512,6 +512,9 @@ Evidence and authoring references:
 
 Athens starts at (109,67) on Attica's outer Aegean coast in XL. The Greek birth
 anchor and the 800 BC city, starting units and workers use this same tile.
+Greece gets one starting Settler in both scenarios. Sparta (105,65), Miletos
+(112,70) and Byzantion (110,73) appear as independent city-states after Greece's
+birth flips in 3000 BC XL and during setup in 800 BC XL.
 Sparta's nearby valley tile (106,65) is grassland with wheat representing
 Eurotas cereal farming; the surrounding hills and existing fishery remain.
 

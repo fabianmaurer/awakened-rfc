@@ -4,11 +4,16 @@ from ctypes import wintypes
 import time
 
 
+CONFIRMATION_INTERVAL = 0.5
+CONFIRMATION_WINDOW = 120.0
+
+
 class SetupConfirmation:
     def __init__(self, pid, run):
         self.pid = pid
         self.run = run
         self.ready_since = None
+        self.first_input = None
         self.last_input = 0
         self.attempts = 0
         self.focused_since = None
@@ -66,11 +71,7 @@ class SetupConfirmation:
         now = time.monotonic()
         if self.ready_since is None:
             self.ready_since = now
-        # Readiness is published while the scenario is loading, before its
-        # setup UI necessarily accepts DirectInput. Under parallel load a
-        # short burst can exhaust every attempt before that UI is ready.
-        retry_interval = min(15.0, 2.0 ** max(0, self.attempts - 1))
-        if now - self.ready_since < 0.5 or now - self.last_input < retry_interval:
+        if now - self.ready_since < 0.5 or now - self.last_input < CONFIRMATION_INTERVAL:
             return
         windows = []
         dialogs = []
@@ -103,8 +104,8 @@ class SetupConfirmation:
             self.focused_since = None
             self.log_state('Waiting for visible child game window')
             return
-        if self.attempts >= 12:
-            self.log_state('Twelve confirmations sent; waiting for GameStart')
+        if self.first_input is not None and now - self.first_input >= CONFIRMATION_WINDOW:
+            self.log_state('Confirmation window elapsed; waiting for GameStart')
             return  # Allow slow map loading to finish until the startup timeout.
         foreground = self.user32.GetForegroundWindow()
         # The executable can expose multiple large top-level windows. Prefer
@@ -168,6 +169,8 @@ class SetupConfirmation:
             if send(1, ctypes.byref(inputs[1]), ctypes.sizeof(Input)) != 1:
                 raise ctypes.WinError(ctypes.get_last_error())
         self.last_input = time.monotonic()
+        if self.first_input is None:
+            self.first_input = self.last_input
         self.attempts += 1
         self.log_state('Confirmation %d sent to child PID %d (Enter scan code)' %
                        (self.attempts, self.pid))

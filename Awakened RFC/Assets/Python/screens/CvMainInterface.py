@@ -602,6 +602,9 @@ class CvMainInterface:
 
 	# Will update the screen (every 250 MS)
 	def updateScreen(self):
+		self.updateLandBattlePlayback()
+		self.updateLandBattleMapBars()
+		self.updateLandBattlePreview()
 		self.updateApostolicCouncil()
 		self.updateCrusadeReminder()
 		if REPORTING_ENABLED:
@@ -2780,7 +2783,13 @@ class CvMainInterface:
 					szLeftBuffer = u""
 					szRightBuffer = u""
 					
-					if (pHeadSelectedUnit.getDomainType() == DomainTypes.DOMAIN_AIR):
+					profile = gc.getGame().getLandCombatProfile(pHeadSelectedUnit.getUnitType())
+					if profile:
+						attack, armour, penetration = profile[:3]
+						szLeftBuffer = localText.getText("TXT_KEY_LAND_BATTLE_STAT_ATTACK", (attack,))
+						szRightBuffer = u"  ".join([localText.getText(key, (value,)) for key, value in
+							(("TXT_KEY_LAND_BATTLE_STAT_ARMOUR", armour), ("TXT_KEY_LAND_BATTLE_STAT_PENETRATION", penetration)) if value])
+					elif (pHeadSelectedUnit.getDomainType() == DomainTypes.DOMAIN_AIR):
 						if (pHeadSelectedUnit.airBaseCombatStr() > 0):
 							szLeftBuffer = localText.getText("INTERFACE_PANE_AIR_STRENGTH", ())
 							if (pHeadSelectedUnit.isFighting()):
@@ -3414,6 +3423,9 @@ class CvMainInterface:
 
 		if inputClass.getNotifyCode() == NotifyCode.NOTIFY_CLICKED:
 			name = inputClass.getFunctionName()
+			if name == "LandBattleSkip":
+				self.updateLandBattlePlayback(True)
+				return 1
 			if name in ("TurnSkipAuto", "TurnSkipForce"):
 				mode = 1
 				if name == "TurnSkipForce":
@@ -3542,8 +3554,259 @@ class CvMainInterface:
 		for name in widgets:
 			screen.show(name)
 
+	def updateLandBattleMapBars(self, phaseElapsed=None):
+		now = time.time()
+		if phaseElapsed is None and now < getattr(self, "landBattleMapNextUpdate", 0):
+			return
+		self.landBattleMapNextUpdate = now + 0.06
+		screen = CyGInterfaceScreen("MainInterface", CvScreenEnums.MAIN_INTERFACE)
+		interface = CyInterface()
+		bars = []
+		unitBars = []
+		if not interface.isCityScreenUp() and not CyEngine().isGlobeviewUp() and (phaseElapsed is not None or
+			interface.getShowInterface() != InterfaceVisibility.INTERFACE_HIDE_ALL):
+			bars, unitBars = gc.getGame().getLandBattleMapBars(screen.getXResolution(), screen.getYResolution(), CyCamera().GetCurrentPosition())
+		previous = getattr(self, "landBattleMapBars", {})
+		current = {}
+		playback = getattr(self, "landBattleMapFrame", ())
+		for plot, x, y, attacker, defender, share in bars:
+			if playback and playback[0] == plot:
+				attacker, defender, share = playback[1:]
+			state = (x, y, attacker, defender, share)
+			current[plot] = state
+			old = previous.get(plot)
+			if old == state:
+				continue
+			bar = "LandBattleMapBar%d" % plot
+			label = "LandBattleMapSplit%d" % plot
+			marker = "LandBattleMapMarker%d" % plot
+			left = x - 50
+			if not old:
+				screen.addStackedBarGFC(bar, left, y, 100, 10, InfoBarTypes.NUM_INFOBAR_TYPES, WidgetTypes.WIDGET_GENERAL, -1, -1)
+				screen.setHitTest(bar, HitTestTypes.HITTEST_NOHIT)
+				screen.addDDSGFC(marker, "Art/Interface/PlotPicker/BattleSwords.dds",
+					x - 12, y - 26, 24, 24, WidgetTypes.WIDGET_GENERAL, -1, -1)
+				screen.setHitTest(marker, HitTestTypes.HITTEST_NOHIT)
+				screen.show(marker)
+			elif old[:2] != state[:2]:
+				screen.moveItem(bar, left, y, -0.3)
+				screen.moveItem(marker, x - 12, y - 26, -0.3)
+			if not old or old[2:] != state[2:]:
+				self.setLandBattleStrengthFill(screen, bar, attacker, defender, share)
+				screen.setLabel(label, "Background", u"<font=1>%d / %d</font>" % (share, 100 - share),
+					CvUtil.FONT_CENTER_JUSTIFY, x, y + 11, -0.3, FontTypes.SMALL_FONT, WidgetTypes.WIDGET_GENERAL, -1, -1)
+				screen.setHitTest(label, HitTestTypes.HITTEST_NOHIT)
+				screen.show(bar)
+				screen.show(label)
+			else:
+				screen.moveItem(label, x, y + 11, -0.3)
+		for plot in previous:
+			if plot not in current:
+				screen.deleteWidget("LandBattleMapBar%d" % plot)
+				screen.deleteWidget("LandBattleMapSplit%d" % plot)
+				screen.deleteWidget("LandBattleMapMarker%d" % plot)
+		self.landBattleMapBars = current
+		self.updateLandBattleUnitBars(screen, unitBars)
+		frame = getattr(self, "landBattlePlaybackFrame", ())
+		if phaseElapsed is not None or not frame or not frame[10] or gc.getGame().isGameMultiPlayer():
+			return self.updateLandBattleDamageLabels(screen, now, phaseElapsed)
+
+	def updateLandBattleUnitBars(self, screen, units):
+		previous = getattr(self, "landBattleUnitBars", {})
+		current = {}
+		for owner, unit, x, y, width, hp in units:
+			name = "LandBattleUnitBar%d_%d" % (owner, unit)
+			state = (x, y, width, hp)
+			key = (owner, unit)
+			current[key] = state
+			old = previous.get(key)
+			if old == state:
+				continue
+			left, top = x - width / 2, y - 5
+			art = "Art/Interface/PlotPicker/BattleHealth"
+			if not old or old[2] != width:
+				if old:
+					screen.deleteWidget(name)
+				screen.addDDSGFC(name, art + "Back.dds", left, top, width, 5, WidgetTypes.WIDGET_GENERAL, -1, -1)
+				screen.setHitTest(name, HitTestTypes.HITTEST_NOHIT)
+				screen.show(name)
+			elif old[:2] != state[:2]:
+				screen.moveItem(name, left, top, -0.3)
+			fill = name + "Fill"
+			if not old or old[2:] != state[2:]:
+				if old and old[3] > 0:
+					screen.deleteWidget(fill)
+				if hp <= 0:
+					continue
+				color = "Green"
+				if hp <= 33:
+					color = "Red"
+				elif hp <= 66:
+					color = "Yellow"
+				screen.addDDSGFC(fill, art + color + ".dds", left + 1, top + 1,
+					max(1, (width - 2) * hp / 100), 3, WidgetTypes.WIDGET_GENERAL, -1, -1)
+				screen.setHitTest(fill, HitTestTypes.HITTEST_NOHIT)
+				screen.show(fill)
+			elif hp > 0:
+				screen.moveItem(fill, left + 1, top + 1, -0.3)
+		for key in previous:
+			if key not in current:
+				name = "LandBattleUnitBar%d_%d" % key
+				screen.deleteWidget(name)
+				if previous[key][3] > 0:
+					screen.deleteWidget(name + "Fill")
+		self.landBattleUnitBars = current
+
+	def updateLandBattleDamageLabels(self, screen, now, phaseElapsed=None):
+		previous = getattr(self, "landBattleDamageLabels", {})
+		current = {}
+		frame = getattr(self, "landBattlePlaybackFrame", ())
+		if frame and frame[10]:
+			elapsed = max(0.0, now - self.landBattleStepStart)
+			if phaseElapsed is not None:
+				elapsed = phaseElapsed / 1000.0
+			if elapsed < 1.0:
+				painted = []
+				for owner, unit, damage, impactDelay in frame[10]:
+					impact = impactDelay / 1000.0
+					if elapsed < impact:
+						continue
+					anchor = self.landBattleUnitBars.get((owner, unit))
+					if anchor is None or damage <= 0:
+						continue
+					rise = int(32 * (elapsed - impact))
+					alpha = int(255 * min(1.0, (1.0 - elapsed) / (0.75 * (1.0 - impact))))
+					name = "LandBattleDamage%d_%d" % (owner, unit)
+					x, y = anchor[0], anchor[1] - 18 - rise
+					for offset in (0, -9, 9, -18):
+						if not [point for point in painted if abs(x - point[0]) < 20 and abs(y + offset - point[1]) < 11]:
+							y += offset
+							break
+					painted.append((x, y))
+					state = (x, y, alpha, damage)
+					current[name] = state
+					old = previous.get(name)
+					if not old or old[2:] != state[2:]:
+						label = u"<font=2b><color=255,92,73,%d>-%d</color></font>" % (alpha, damage)
+						screen.setLabel(name, "Background", label, CvUtil.FONT_CENTER_JUSTIFY,
+							x, y, -0.3, FontTypes.GAME_FONT, WidgetTypes.WIDGET_GENERAL, -1, -1)
+						screen.setHitTest(name, HitTestTypes.HITTEST_NOHIT)
+						screen.show(name)
+					elif old[:2] != state[:2]:
+						screen.moveItem(name, x, y, -0.3)
+		for name in previous:
+			if name not in current:
+				screen.deleteWidget(name)
+		self.landBattleDamageLabels = current
+		return len(current)
+
+	def updateLandBattlePreview(self):
+		interface = CyInterface()
+		preview = ()
+		if getattr(self, "landBattlePlot", -1) < 0 and not interface.isCityScreenUp() and not CyEngine().isGlobeviewUp():
+			preview = gc.getGame().getLandBattlePreview()
+			if preview and preview[4] in getattr(self, "landBattleMapBars", {}):
+				preview = ()
+		if preview == getattr(self, "landBattlePreview", ()):
+			return
+		self.landBattlePreview = preview
+		screen = CyGInterfaceScreen("MainInterface", CvScreenEnums.MAIN_INTERFACE)
+		widgets = ("LandBattlePreviewBar", "LandBattlePreviewArmies", "LandBattlePreviewTitle")
+		if not preview:
+			for widget in widgets:
+				screen.hide(widget)
+			return
+		attacker, defender, share, roundNumber, plot = preview
+		x = screen.getXResolution() / 2
+		self.drawLandBattleStrength(screen, widgets[0], widgets[1], x, 85, 390, attacker, defender, share)
+		if roundNumber:
+			title = localText.getText("TXT_KEY_LAND_BATTLE_LIVE_ROUND", (roundNumber,))
+		else:
+			title = localText.getText("TXT_KEY_LAND_BATTLE_ATTACK_PREVIEW", ())
+		screen.setLabel(widgets[2], "Background", u"<font=2>" + title + u"</font>", CvUtil.FONT_CENTER_JUSTIFY,
+			x, 62, -0.3, FontTypes.GAME_FONT, WidgetTypes.WIDGET_GENERAL, -1, -1)
+		screen.show(widgets[2])
+
+	def setLandBattleStrengthFill(self, screen, bar, attacker, defender, share):
+		colors = [gc.getPlayerColorInfo(gc.getPlayer(player).getPlayerColor()).getColorTypePrimary() for player in (attacker, defender)]
+		screen.setStackedBarColors(bar, InfoBarTypes.INFOBAR_STORED, colors[0])
+		screen.setStackedBarColors(bar, InfoBarTypes.INFOBAR_RATE, colors[1])
+		screen.setBarPercentage(bar, InfoBarTypes.INFOBAR_STORED, share / 100.0)
+		screen.setBarPercentage(bar, InfoBarTypes.INFOBAR_RATE, 1.0)
+		screen.setBarPercentage(bar, InfoBarTypes.INFOBAR_RATE_EXTRA, 0.0)
+		screen.setBarPercentage(bar, InfoBarTypes.INFOBAR_EMPTY, 0.0)
+
+	def drawLandBattleStrength(self, screen, bar, label, x, y, width, attacker, defender, share):
+		screen.addStackedBarGFC(bar, x - width / 2, y, width, 15, InfoBarTypes.NUM_INFOBAR_TYPES, WidgetTypes.WIDGET_GENERAL, -1, -1)
+		self.setLandBattleStrengthFill(screen, bar, attacker, defender, share)
+		players = (gc.getPlayer(attacker), gc.getPlayer(defender))
+		armies = localText.getText("TXT_KEY_LAND_BATTLE_PLAYBACK_ARMIES",
+			(players[0].getCivilizationShortDescription(0), share, 100 - share, players[1].getCivilizationShortDescription(0)))
+		screen.setLabel(label, "Background", u"<font=2>" + armies + u"</font>", CvUtil.FONT_CENTER_JUSTIFY,
+			x, y + 19, -0.3, FontTypes.GAME_FONT, WidgetTypes.WIDGET_GENERAL, -1, -1)
+		screen.show(bar)
+		screen.show(label)
+
+	def drawLandBattlePlaybackFrame(self, screen, frame):
+		plot, phase, roundNumber, attacker, defender, before, share, attackerLoss, defenderLoss = frame[:9]
+		self.landBattleMapFrame = (plot, attacker, defender, share)
+		x = screen.getXResolution() / 2
+		width = 390
+		self.drawLandBattleStrength(screen, "LandBattleBar", "LandBattleArmies", x, 85, width, attacker, defender, share)
+		suffix = ("INITIAL", "FIRE", "SHOCK", "ATTACK_WINS", "DEFENSE_WINS", "DISENGAGE", "REBALANCE", "APPROACH")[phase]
+		phaseText = localText.getText("TXT_KEY_LAND_BATTLE_" + suffix, ())
+		if phase in (1, 2, 7):
+			phaseText = localText.getText("TXT_KEY_LAND_BATTLE_PLAYBACK_PHASE",
+				(phaseText, roundNumber, attackerLoss, defenderLoss))
+		screen.setLabel("LandBattlePhase", "Background", u"<font=2>" + phaseText + u"</font>", CvUtil.FONT_CENTER_JUSTIFY,
+			x, 62, -0.3, FontTypes.GAME_FONT, WidgetTypes.WIDGET_GENERAL, -1, -1)
+		screen.setButtonGFC("LandBattleSkip", localText.getText("TXT_KEY_LAND_BATTLE_SKIP", ()), "",
+			x + width / 2 + 6, 79, 86, 26, WidgetTypes.WIDGET_GENERAL, -1, -1, ButtonStyles.BUTTON_STYLE_STANDARD)
+		screen.show("LandBattlePhase")
+		screen.show("LandBattleSkip")
+
+	def updateLandBattlePlayback(self, skip=False, nativeStep=False):
+		now = time.time()
+		game = gc.getGame()
+		plot = getattr(self, "landBattlePlot", -1)
+		frame = getattr(self, "landBattlePlaybackFrame", ())
+		if not skip and not nativeStep and (not game.isGameMultiPlayer() or
+			(frame and (now < self.landBattleNextPhase or
+				(frame[11] >= 0 and game.getTurnSlice() < frame[11])))):
+			return
+
+		self.landBattlePlaybackFrame = ()
+		skipPlot = -1
+		if skip:
+			skipPlot = plot
+		frame = game.takeLandBattlePhase(skipPlot)
+		if not frame and plot < 0:
+			return
+		screen = CyGInterfaceScreen("MainInterface", CvScreenEnums.MAIN_INTERFACE)
+		self.landBattleMapNextUpdate = 0
+		if not frame:
+			for widget in ("LandBattleBar", "LandBattlePhase", "LandBattleArmies", "LandBattleSkip"):
+				screen.hide(widget)
+			game.lookAtLandBattle(self.landBattleCameraPlot, False, -1)
+			self.landBattlePlot = -1
+			self.landBattleMapFrame = ()
+			return
+
+		newPlot, phase = frame[:2]
+		if plot < 0:
+			self.landBattleCameraPlot = game.getLandBattleCameraPlot()
+		self.landBattlePlot = newPlot
+		self.landBattlePlaybackFrame = frame
+		game.lookAtLandBattle(newPlot, plot != newPlot, phase)
+		self.drawLandBattlePlaybackFrame(screen, frame)
+		if phase in (1, 2, 7) and not nativeStep:
+			game.playLandBattleStrikes(newPlot, phase, frame[9])
+		self.landBattleStepStart = time.time()
+		self.landBattleNextPhase = self.landBattleStepStart + 1.0
+
 	def update(self, fDelta):
-		return
+		self.updateLandBattlePlayback()
+		self.updateLandBattleMapBars()
 	
 	def forward(self):
 		if (not CyInterface().isFocused() or CyInterface().isCityScreenUp()):

@@ -1771,6 +1771,10 @@ bool CvInitCore::getPlayableCiv(PlayerTypes eID) const
 		if (getPitboss() && getNumHumans()>=30) //maybe that isn't the case with Pitboss??
 			return false;
 
+		if (eID == EASTERN_ROME)
+			return m_abPlayableCiv[eID] &&
+				(!gDLL->isGameActive() || GET_PLAYER(eID).isAlive());
+
 		// This authored world has a fixed starting roster. In particular, an
 		// explicit false must not fall through to RFC's later-join birth gate.
 		// Identify the map before game initialization too, when getStartTurn()

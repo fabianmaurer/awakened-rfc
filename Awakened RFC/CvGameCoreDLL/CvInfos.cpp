@@ -113,20 +113,6 @@ const wchar* CvInfoBase::getDescription(uint uiForm) const
 {
 	while(m_aCachedDescriptions.size() <= uiForm)
 	{
-        // Mastery names must use the live unit translation: standard unit
-        // names can be supplied by the base game rather than this mod's XML.
-        if (strncmp(m_szType.c_str(), "TECH_UNIT_MASTERY_", 18) == 0)
-        {
-            CvString unitName("UNIT_");
-            unitName += m_szType.c_str() + 18;
-            const UnitTypes eUnit = (UnitTypes)GC.getInfoTypeForString(unitName);
-            if (eUnit != NO_UNIT)
-            {
-                m_aCachedDescriptions.push_back(gDLL->getText("TXT_KEY_UNIT_MASTERY_NAME",
-                    GC.getUnitInfo(eUnit).getDescription(m_aCachedDescriptions.size())));
-                continue;
-            }
-        }
         m_aCachedDescriptions.push_back(gDLL->getObjectText(m_szTextKey, m_aCachedDescriptions.size()));
 	}
 	
@@ -5006,6 +4992,9 @@ bool CvUnitInfo::read(CvXMLLoadUtility* pXML)
 //------------------------------------------------------------------------------------------------------
 CvUnitFormationInfo::CvUnitFormationInfo()
 {
+#if ARFC_ENABLE_REPORTING
+	m_uiFormationEntryReads = 0;
+#endif
 }
 
 //------------------------------------------------------------------------------------------------------
@@ -5036,6 +5025,9 @@ int CvUnitFormationInfo::getNumUnitEntries() const
 
 const CvUnitEntry &CvUnitFormationInfo::getUnitEntry(int index) const
 {
+#if ARFC_ENABLE_REPORTING
+	++m_uiFormationEntryReads;
+#endif
 	return m_vctUnitEntries[index];
 }
 
@@ -5051,6 +5043,9 @@ int CvUnitFormationInfo::getNumGreatUnitEntries() const
 
 const CvUnitEntry &CvUnitFormationInfo::getGreatUnitEntry(int index) const
 {
+#if ARFC_ENABLE_REPORTING
+	++m_uiFormationEntryReads;
+#endif
 	return m_vctGreatUnitEntries[index];
 }
 
@@ -5061,6 +5056,9 @@ int CvUnitFormationInfo::getNumSiegeUnitEntries() const
 
 const CvUnitEntry &CvUnitFormationInfo::getSiegeUnitEntry(int index) const
 {
+#if ARFC_ENABLE_REPORTING
+	++m_uiFormationEntryReads;
+#endif
 	return m_vctSiegeUnitEntries[index];
 }
 
@@ -5382,23 +5380,9 @@ std::wstring CvCivicInfo::getCivilizationDescription(int iCivilization) const
 		if (strcmp(getType(), "CIVIC_DESPOTISM") == 0)
 			return gDLL->getText("TXT_KEY_RFCMP_CIVIC_DIVINE_KINGSHIP");
 	}
-	if (isRomanRepublicVariant(iCivilization))
-		return gDLL->getText("TXT_KEY_ROMAN_REPUBLIC");
-	if (isRomanLegionsVariant(iCivilization))
-		return gDLL->getText("TXT_KEY_ROMAN_LEGIONS");
 	if (isHordeVariant(iCivilization))
 		return gDLL->getText("TXT_KEY_HORDE");
 	return getDescription();
-}
-
-bool CvCivicInfo::isRomanRepublicVariant(int iCivilization) const
-{
-	return iCivilization == GC.getInfoTypeForString("CIVILIZATION_ROME") && strcmp(getType(), "CIVIC_REPUBLIC") == 0;
-}
-
-bool CvCivicInfo::isRomanLegionsVariant(int iCivilization) const
-{
-	return iCivilization == GC.getInfoTypeForString("CIVILIZATION_ROME") && strcmp(getType(), "CIVIC_WARRIOR_SOCIETY") == 0;
 }
 
 bool CvCivicInfo::isHordeVariant(int iCivilization) const
@@ -17251,6 +17235,15 @@ CvAnimationPathInfo::CvAnimationPathInfo() :
 {
 }
 
+CvAnimationPathInfo::CvAnimationPathInfo(const char* szType, int iCategory, bool bLoop) :
+	m_bMissionPath(!bLoop)
+{
+	m_szType = szType;
+	if (bLoop) m_vctPathDefinition.push_back(std::make_pair((int)ANIMOP_SET_BR, 1.0f));
+	m_vctPathDefinition.push_back(std::make_pair(iCategory, 0.0f));
+	if (bLoop) m_vctPathDefinition.push_back(std::make_pair((int)ANIMOP_SKIP_IF, -1.0f));
+}
+
 //------------------------------------------------------------------------------------------------------
 //
 //  FUNCTION:   ~CvAnimationPathInfo()
@@ -17397,6 +17390,12 @@ bool CvAnimationCategoryInfo::read(CvXMLLoadUtility* pXML)
 CvEntityEventInfo::CvEntityEventInfo() :
 m_bUpdateFormation(true)
 {
+}
+
+CvEntityEventInfo::CvEntityEventInfo(AnimationPathTypes ePath) :
+m_bUpdateFormation(false)
+{
+	m_vctAnimationPathType.push_back(ePath);
 }
 
 CvEntityEventInfo::~CvEntityEventInfo()

@@ -575,6 +575,7 @@ void CvPlayer::reset(PlayerTypes eID, bool bConstructorCall)
     m_iIntelligencePressure = 0;
     m_iIntelligenceUnrestCooldown = 0;
     m_iIntelligenceStability = 0;
+    m_bRomanGoldenAge = false;
     m_iCooperationStability = 0;
     for (int iGoldBucket = 0; iGoldBucket < 2; ++iGoldBucket)
     {
@@ -1833,8 +1834,6 @@ void CvPlayer::acquireCity(CvCity* pOldCity, bool bConquest, bool bTrade, bool b
 			//Rhye - end UP 
 		}
 
-		if (isRomanRepublic())
-			pNewCity->setOccupationTimer((pNewCity->getOccupationTimer() + 1) / 2);
 		GC.getMapINLINE().verifyUnitValidPlot();
 	}
 
@@ -5936,9 +5935,6 @@ bool CvPlayer::canTrain(UnitTypes eUnit, bool bContinue, bool bTestVisible, bool
 bool CvPlayer::canConstruct(BuildingTypes eBuilding, bool bContinue, bool bTestVisible, bool bIgnoreCost) const
 {
 	if (eBuilding == GC.getInfoTypeForString("BUILDING_APOSTOLIC_PALACE")) return false;
-	if (eBuilding == GC.getInfoTypeForString("BUILDING_ROMAN_ADMINISTRATION") && !isRomanRepublic())
-		return false;
-
 	BuildingClassTypes eBuildingClass;
 	int iI;
 	CvTeamAI& currentTeam = GET_TEAM(getTeam());
@@ -7005,8 +7001,14 @@ int CvPlayer::getProductionNeeded(ProjectTypes eProject) const
 int CvPlayer::getProductionModifier(UnitTypes eUnit) const
 {
 	int iMultiplier = 0;
+	const CvUnitInfo& kUnit = GC.getUnitInfo(eUnit);
+	if (isRomanGoldenAge() && kUnit.getDomainType() == DOMAIN_LAND &&
+		(kUnit.isMilitaryProduction() || kUnit.isFound() || kUnit.getWorkRate() > 0))
+	{
+		iMultiplier += 100;
+	}
 
-	if (GC.getUnitInfo(eUnit).isMilitaryProduction())
+	if (kUnit.isMilitaryProduction())
 	{
 		iMultiplier += getMilitaryProductionModifier();
 	}
@@ -7630,8 +7632,6 @@ int CvPlayer::calculateUnitSupply(int& iPaidUnits, int& iBaseSupplyCost) const
 	iBaseSupplyCost = iPaidUnits * GC.getDefineINT("INITIAL_OUTSIDE_UNIT_GOLD_PERCENT");
 	iBaseSupplyCost /= 100;
 
-	if (isRomanLegions())
-		iBaseSupplyCost /= 2;
 	iSupply = iBaseSupplyCost;
 
 	if (!isHuman() && !isBarbarian())
@@ -8162,57 +8162,10 @@ bool CvPlayer::isCivic(CivicTypes eCivic) const
 }
 
 
-bool CvPlayer::isRomanRepublic() const
-{
-	return getCivilizationType() == GC.getInfoTypeForString("CIVILIZATION_ROME") &&
-		isCivic((CivicTypes)GC.getInfoTypeForString("CIVIC_REPUBLIC"));
-}
-
-bool CvPlayer::isRomanLegions() const
-{
-	return getCivilizationType() == GC.getInfoTypeForString("CIVILIZATION_ROME") &&
-		isCivic((CivicTypes)GC.getInfoTypeForString("CIVIC_WARRIOR_SOCIETY"));
-}
-
 bool CvPlayer::isHorde() const
 {
 	const CivicTypes eCivic = (CivicTypes)GC.getInfoTypeForString("CIVIC_WARRIOR_SOCIETY");
 	return GC.getCivicInfo(eCivic).isHordeVariant(getCivilizationType()) && isCivic(eCivic);
-}
-
-bool CvPlayer::isRomanLogisticsUnit(UnitTypes eUnit) const
-{
-	if (eUnit == NO_UNIT || getCivilizationType() != GC.getInfoTypeForString("CIVILIZATION_ROME")) return false;
-	const int iClass = GC.getUnitInfo(eUnit).getUnitClassType();
-	return iClass == GC.getInfoTypeForString("UNITCLASS_GALLEY") ||
-		iClass == GC.getInfoTypeForString("UNITCLASS_TRIREME");
-}
-
-int CvPlayer::getRomanCargoBonus(UnitTypes eUnit) const
-{
-	return isRomanLegions() && isRomanLogisticsUnit(eUnit) &&
-		GC.getUnitInfo(eUnit).getCargoSpace() > 0 ? 1 : 0;
-}
-
-int CvPlayer::getRomanProvinceStage(int iX, int iY) const
-{
-	// Explicit historical province envelope on RFC's fixed Earth map.
-	// Earlier stages guide campaigns; all stages have identical administration.
-	if (iX >= scenarioGeographyValue("CvPlayer.bound_1") && iX <= scenarioGeographyValue("CvPlayer.bound_2") && iY >= scenarioGeographyValue("CvPlayer.bound_3") && iY <= scenarioGeographyValue("CvPlayer.bound_4")) return 1; // Italy, Sardinia, Sicily
-	if (iX >= scenarioGeographyValue("CvPlayer.bound_5") && iX <= scenarioGeographyValue("CvPlayer.bound_6") && iY >= scenarioGeographyValue("CvPlayer.bound_7") && iY <= scenarioGeographyValue("CvPlayer.bound_8")) return 2; // western North Africa
-	if (iX >= scenarioGeographyValue("CvPlayer.bound_9") && iX <= scenarioGeographyValue("CvPlayer.bound_10") && iY >= scenarioGeographyValue("CvPlayer.bound_11") && iY <= scenarioGeographyValue("CvPlayer.bound_12")) return 2; // Iberia
-	if (iX >= scenarioGeographyValue("CvPlayer.bound_13") && iX <= scenarioGeographyValue("CvPlayer.bound_14") && iY >= scenarioGeographyValue("CvPlayer.bound_15") && iY <= scenarioGeographyValue("CvPlayer.bound_16")) return 3; // Greece, Balkans, Anatolia
-	if (iX >= scenarioGeographyValue("CvPlayer.bound_17") && iX <= scenarioGeographyValue("CvPlayer.bound_18") && iY >= scenarioGeographyValue("CvPlayer.bound_19") && iY <= scenarioGeographyValue("CvPlayer.bound_20")) return 4; // Gaul, Rhine frontier
-	if (iX >= scenarioGeographyValue("CvPlayer.bound_21") && iX <= scenarioGeographyValue("CvPlayer.bound_22") && iY >= scenarioGeographyValue("CvPlayer.bound_23") && iY <= scenarioGeographyValue("CvPlayer.bound_24")) return 4; // southern Britain
-	if (iX >= scenarioGeographyValue("CvPlayer.bound_25") && iX <= scenarioGeographyValue("CvPlayer.bound_26") && iY >= scenarioGeographyValue("CvPlayer.bound_27") && iY <= scenarioGeographyValue("CvPlayer.bound_28")) return 4; // Egypt, Cyrenaica
-	if (iX >= scenarioGeographyValue("CvPlayer.bound_29") && iX <= scenarioGeographyValue("CvPlayer.bound_30") && iY >= scenarioGeographyValue("CvPlayer.bound_31") && iY <= scenarioGeographyValue("CvPlayer.bound_32")) return 4; // Levant
-	return 0;
-}
-
-bool CvPlayer::isRomanProvince(int iX, int iY) const
-{
-	return getCivilizationType() == GC.getInfoTypeForString("CIVILIZATION_ROME") &&
-		getRomanProvinceStage(iX, iY) > 0;
 }
 
 bool CvPlayer::isArabianJihadActive() const
@@ -8707,9 +8660,6 @@ bool CvPlayer::canDoCivics(CivicTypes eCivic) const
 		if (eCivic == (CivicTypes)GC.getInfoTypeForString("CIVIC_SLAVERY"))
 			return true;
 	//Rhye - end UP
-	// The Roman Republic is available at Rome's birth without founding a religion.
-	if (GC.getCivicInfo(eCivic).isRomanRepublicVariant(getCivilizationType()))
-		return true;
 
 	if (!isHasCivicOption((CivicOptionTypes)(GC.getCivicInfo(eCivic).getCivicOptionType())) && !(GET_TEAM(getTeam()).isHasTech((TechTypes)(GC.getCivicInfo(eCivic).getTechPrereq()))))
 	{
@@ -9686,6 +9636,27 @@ bool CvPlayer::isGoldenAge() const
 	return (getGoldenAgeTurns() > 0);
 }
 
+
+bool CvPlayer::isRomanGoldenAge() const
+{
+	return m_bRomanGoldenAge;
+}
+
+void CvPlayer::setRomanGoldenAge(bool bActive)
+{
+	if (getID() != ROME || m_bRomanGoldenAge == bActive ||
+		(bActive && getCurrentEra() >= GC.getInfoTypeForString("ERA_MEDIEVAL")))
+	{
+		return;
+	}
+	m_bRomanGoldenAge = bActive;
+	updateMaintenance();
+	if (getID() == GC.getGameINLINE().getActivePlayer())
+	{
+		gDLL->getInterfaceIFace()->setDirty(GameData_DIRTY_BIT, true);
+		gDLL->getInterfaceIFace()->setDirty(InfoPane_DIRTY_BIT, true);
+	}
+}
 
 void CvPlayer::changeGoldenAgeTurns(int iChange)
 {
@@ -11557,6 +11528,7 @@ void CvPlayer::setAlive(bool bNewValue)
 		}
 		else
 		{
+			setRomanGoldenAge(false);
 			clearResearchQueue();
 			killUnits();
 			killCities();
@@ -12047,6 +12019,10 @@ void CvPlayer::setCurrentEra(EraTypes eNewValue)
 	{
 		EraTypes eOldEra = m_eCurrentEra;
 		m_eCurrentEra = eNewValue;
+		if (isRomanGoldenAge() && eNewValue >= GC.getInfoTypeForString("ERA_MEDIEVAL"))
+		{
+			setRomanGoldenAge(false);
+		}
 
 		if (GC.getGameINLINE().getActiveTeam() != NO_TEAM)
 		{
@@ -18130,6 +18106,7 @@ void CvPlayer::read(FDataStreamBase* pStream)
     pStream->Read(&m_iIntelligencePressure);
     pStream->Read(&m_iIntelligenceUnrestCooldown);
     pStream->Read(&m_iIntelligenceStability);
+    pStream->Read(&m_bRomanGoldenAge);
     pStream->Read(&m_iDynasticWarTurns);
     pStream->Read(&m_iDynasticCityTurn);
 
@@ -18660,6 +18637,7 @@ void CvPlayer::write(FDataStreamBase* pStream)
     pStream->Write(m_iIntelligencePressure);
     pStream->Write(m_iIntelligenceUnrestCooldown);
     pStream->Write(m_iIntelligenceStability);
+    pStream->Write(m_bRomanGoldenAge);
     pStream->Write(m_iDynasticWarTurns);
     pStream->Write(m_iDynasticCityTurn);
 
@@ -21646,17 +21624,7 @@ PlayerTypes CvPlayer::getSplitEmpirePlayer(int iAreaId) const
 	*/
 	//Rhye - end comment
 	//Rhye - start
-	int ind1Cities = GET_PLAYER((PlayerTypes)INDEPENDENT).getNumCities();
-	int ind2Cities = GET_PLAYER((PlayerTypes)INDEPENDENT2).getNumCities();
-
-	if (ind1Cities >= ind2Cities) {
-		return (PlayerTypes)INDEPENDENT;
-	}
-	else {
-		return (PlayerTypes)INDEPENDENT2;
-	}
-	return NO_PLAYER;
-	//return ind1Cities >= ind2Cities ? (PlayerTypes)INDEPENDENT : (PlayerTypes)INDEPENDENT2;
+	return (PlayerTypes)INDEPENDENT;
 	//Rhye - end 
 }
 

@@ -13,6 +13,7 @@
 class CvPlot;
 class CvCity;
 class CvUnit;
+class CvSelectionGroup;
 class CvReplayMessage;
 class CvReplayInfo;
 
@@ -25,10 +26,120 @@ struct PapalDecisionData
     bool refuge;
 };
 
+struct LandBattleUnit
+{
+	IDInfo unit;
+	bool fought;
+	int frontLane;
+	bool fortifiedArcher;
+	int fortifyCover;
+	int morale;
+	int entryMorale;
+	bool pinned;
+};
+
+struct LandBattleSide
+{
+	TeamTypes team;
+	std::vector<LandBattleUnit> units;
+};
+
+struct LandBattle
+{
+	int width;
+	int rounds;
+	DirectionTypes facing;
+	int quietRounds;
+	int recentLosses[2][2];
+	LandBattleSide sides[2];
+};
+
+struct LandBattleModel
+{
+	int formation;
+	int scalePercent;
+	DirectionTypes facing;
+	int drawPlot;
+	unsigned int arrivalStart;
+	bool atBattlePlot;
+	bool arrivalPlayed;
+	bool alternateStrike;
+#if ARFC_ENABLE_REPORTING
+	mutable unsigned int formationReads;
+	mutable unsigned int facingReads;
+#endif
+};
+
+struct LandBattleDamage
+{
+	IDInfo unit;
+	IDInfo source;
+	int damage;
+	unsigned int impactDelay;
+};
+
+struct LandBattleUnitBar
+{
+	IDInfo unit;
+	NiPoint3 ground;
+	float height;
+	int healthPercent;
+};
+
+struct LandBattlePhase
+{
+	int plot;
+	int phase;
+	int round;
+	int player[2];
+	int before[2];
+	int strength[2];
+	int losses[2];
+	std::vector<IDInfo> attacks;
+	std::vector<IDInfo> meleeClips;
+	std::vector<LandBattleDamage> damage;
+	std::map<std::pair<int, int>, int> hitPoints;
+	std::map<std::pair<int, int>, LandBattleModel> formation;
+	int endSlice;
+};
+
+struct LandBattleTurnResult
+{
+	int plot;
+	int winner;
+	bool ended;
+	int retreat[2];
+	std::vector<IDInfo> survivors[2];
+	std::vector<IDInfo> dead;
+};
+
 class CvGame
 {
 
 public:
+
+	bool engageLandBattle(CvSelectionGroup& kGroup, CvPlot& kPlot, const CvUnit* pDefender = NULL);
+	bool isInLandBattle(const CvUnit& kUnit) const;
+	bool isLandBattlePlot(const CvPlot& kPlot) const;
+	static void registerLandBattleFormations();
+	static void registerLandBattleAnimationMissions();
+	void updateLandBattleArrivals();
+	void updateLandBattlePresentation();
+	const LandBattleModel* getLandBattleModel(const CvUnit& kUnit) const;
+	bool getLandBattleUnitAnchor(const CvUnit& kUnit, int iPlot, NiPoint3& kAnchor) const;
+	bool canEnterLandBattle(const CvPlot& kPlot, TeamTypes eTeam, bool bAttack) const;
+	void removeLandBattleUnit(const CvUnit& kUnit);
+	void joinLandBattleDefense(CvUnit& kUnit);
+	bool takeLandBattlePhase(LandBattlePhase& kPhase, int iSkipPlot);
+	void lookAtLandBattle(int iPlot, bool bZoom, int iPhase);
+	float playLandBattleStrikes(int iPlot, int iPhase, const std::vector<IDInfo>& kAttacks);
+	bool getLandBattleStatus(const CvPlot& kPlot, LandBattlePhase& kStatus) const;
+	void getVisibleLandBattlePlots(std::vector<const CvPlot*>& kPlots) const;
+	bool getLandBattleBanners(const CvPlot& kPlot, PlayerTypes aeOwners[2], NiPoint3 akAnchors[2]) const;
+	void getLandBattleUnitBars(int iPlot, std::vector<LandBattleUnitBar>& aBars) const;
+	const CvPlot* getLandBattlePlot(const CvUnit& kUnit) const;
+	int landBattleEstimate(const CvSelectionGroup& kGroup, const CvPlot& kPlot, bool bPotentialEnemy, bool bCheckMoves) const;
+	bool appendLandBattleHelp(CvWStringBuffer& szHelp, const CvPlot& kPlot) const;
 
 	DllExport CvGame();
 	DllExport virtual ~CvGame();
@@ -571,6 +682,7 @@ public:
 	bool hasSkippedSaveChecksum() const;
 
 	void addPlayer(PlayerTypes eNewPlayer, LeaderHeadTypes eLeader, CivilizationTypes eCiv);   // Exposed to Python
+	bool partitionRome(bool bAnnounce);
 
 	bool testVictory(VictoryTypes eVictory, TeamTypes eTeam, bool* pbEndScore = NULL) const;
 
@@ -736,6 +848,40 @@ protected:
 	int** m_apaiPlayerVote;
 
 	std::vector<CvWString> m_aszDestroyedCities;
+	std::map<int, LandBattle> m_landBattles;
+	std::vector<LandBattlePhase> m_landBattlePlayback;
+	LandBattlePhase m_landBattlePresentationFrame;
+	bool m_bLandBattlePresentationUnread;
+	LandBattleTurnResult m_landBattlePendingResult;
+	unsigned int m_uiLandBattlePlaybackDeadline;
+	unsigned int m_uiLastLandBattleHudTick;
+	std::vector<IDInfo> m_landBattleStrikeActors;
+	unsigned int m_uiLandBattleStrikeStart;
+	size_t m_iNextLandBattleStrike;
+	int m_iLandBattleStrikePlot;
+	int m_iLandBattleStrikePhase;
+	int m_iLandBattlePlaybackEndSlice;
+	std::map<std::pair<int, int>, int> m_landBattlePlotsByUnit;
+	std::map<std::pair<int, int>, LandBattleModel> m_landBattleModels;
+	bool m_bLandBattleModelsDirty;
+	unsigned int m_uiLastLandBattleEffect;
+	void updateLandBattleModels();
+	void applyLandBattleModels(std::map<std::pair<int, int>, LandBattleModel>& kModels, int iOpeningPlot = -1);
+	void restoreLandBattlePoses(const LandBattlePhase& kPhase);
+	void updateLandBattleStrikeAnimations();
+	void stageLandBattlePhase(const LandBattlePhase& kPhase);
+	void updateLandBattleEffects();
+	void addLandBattleUnit(LandBattleSide& kSide, const CvUnit& kUnit, int iPlot, bool bFortifiedArcher = false);
+	bool advanceLandBattles();
+	void finishLandBattleTurn(const LandBattleTurnResult& kResult, bool bAnimated = false);
+	void recordLandBattlePhase(const LandBattle& kBattle, int iPlot, int iPhase, const int aiBefore[2],
+		const int aiStrength[2], const int aiLosses[2], const std::vector<IDInfo>& kAttacks,
+		const std::vector<LandBattleDamage>& kDamage, int& iPlaybackSlice,
+		const std::map<std::pair<int, int>, LandBattleModel>* pFormation = NULL,
+		const std::vector<IDInfo>* pMeleeClips = NULL);
+	void readLandBattles(FDataStreamBase* pStream, unsigned int uiVersion);
+	void writeLandBattles(FDataStreamBase* pStream) const;
+	unsigned int landBattleChecksum() const;
 	std::vector<CvWString> m_aszGreatPeopleBorn;
 
 	FFreeListTrashArray<CvDeal> m_deals;

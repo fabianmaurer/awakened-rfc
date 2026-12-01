@@ -15,6 +15,19 @@ Historical goals are currently disabled for all civilizations. They grant no
 rewards or historical victory, and the scoreboard no longer shows goal progress.
 Historical objectives described below are inactive.
 
+## Independent city territories (experimental)
+
+New XL games use the first Independent player for all ordinary Independent cities;
+the second slot remains defined and reserved. Existing saves are not converted.
+Each city can work only tiles inside its own cultural footprint. Overlap belongs
+to the nearest city, with founding order breaking ties; cities cannot exchange
+workable tiles through citizen allocation. Territory can change as cities grow,
+are founded, captured or destroyed.
+
+Hover over a visible Independent tile to see which city controls it. The map
+shows the shared faction border. War, technology and resources belong to the
+shared player.
+
 ## Automatic turn ending
 
 Two toggles beside the end-turn button select mutually exclusive modes. **Auto**
@@ -33,7 +46,7 @@ confirmation. Multiplayer turn completion uses the normal synchronized command.
 ## Administration and empire size
 
 Administration replaces stability penalties for city count, foreign territory
-and uncontrolled homeland cities. Base capacity is **50 on XL**, otherwise
+and uncontrolled homeland cities. Base capacity is **40 on XL**, otherwise
 **33**. Writing, Code of Laws, Civil Service, Printing Press, Constitution,
 Radio and Computers each add **20 base capacity**. These bonuses
 add together, reaching +140 with all seven technologies; eras grant no capacity.
@@ -90,25 +103,21 @@ upkeep through their reductions to administrative effort.
 City upkeep is suspended during revolution or religious anarchy.
 
 Courthouses, Sacrificial Altars and Ziggurats reduce local effort by 20%; Rathaus
-and Delhi's replacement by 30%; Provincial Administration by 25%; Ikhanda by 5%;
+and Delhi's replacement by 30%; Ikhanda by 5%;
 Digital Administration by 15%. Reductions add without a hard cap, with normal
 building combinations limited to 50%. Pyramids and Great Library give +10%
 national capacity each; Versailles gives +15%.
 
 | Category | Capacity |
 | --- | --- |
-| Government | Tribal System −40%; Monarchy, Republic, Dictatorship and Democracy 0%. |
+| Government | Tribal System −25%; Monarchy, Republic, Dictatorship and Democracy 0%. |
 | Legitimacy | Despotism −10%, Theocratic Legitimacy +10%, Plutocracy −10%, Nationalism 0%, Rule of Law +20%. |
 | Economy | Self-sufficiency 0%, Slavery −10%, Serfdom +10%, Planned Economy −20%, Market Economy 0%. |
 | Military | Warrior Society −10%, Naval Warfare 0%, Feudal Retinues +10%, Professional Army +10%, Conscription −10%. |
 | Religion | All 0%; religion changes local effort instead. |
 
 Civilization-specific variants replace the generic value: **Pharaonic Kingship,
-Divine Kingship and Roman Legions 0%**, **Roman Republic +40%**, **Horde −10%**.
-Their existing special effects remain active. Organized Egyptian and Roman
-institutions do not inherit generic administration penalties. Early and late
-civic combinations can provide the same capacity bonus; technology provides
-progression.
+Divine Kingship 0%**, **Horde −10%**.
 
 State religion reduces effort by 5%, each foreign religion adds 10%. Without a
 state religion there is no religious adjustment. Tolerance removes both effects;
@@ -513,6 +522,56 @@ Named unique powers apply independently of the shared cost baseline. China's
 melee and gunpowder units train at **1.5x speed**; Maya have **40% lower research
 costs through the Medieval era**; Persia gains **+2 stability per conquered city**.
 
+## Land battles
+
+Attacking commits the selected stack to the defenders' tile. Both armies
+deploy automatically. Infantry holds the front, ranged units can fire from
+the front or a support row, and siege engines can fire from the third row.
+Reserves replace units that fall or break. Move another stack onto the
+battle tile to reinforce between turns. A contested tile cannot be worked
+or entered by unrelated teams. A contested city pauses growth and production.
+
+Field frontage grows with the world era. Hills take away one regular lane,
+and forests, jungles, and marshes take away two. Guerrilla and Woodsman ranks
+let trained front-line units use extra lanes on the relevant terrain.
+City frontage depends on its remaining defenses. Bombarding them opens more
+lanes and removes cover from ranged defenders.
+
+Weapons deal damage from their attack, reduced by armour after penetration
+and then by cover for ranged fire. Melee rolls 75–125% and ranged fire rolls
+65–135% before armour. Ordinary infantry prefers the enemy opposite and
+can strike one lane inward. Cavalry can use wider flanks in open terrain
+and reach support units through gaps or severely wounded opponents.
+Forests, jungles, and marshes limit cavalry reach. Extra ranged reach opens
+neighbouring lanes and deeper rows. Siege fire can scatter into empty lanes
+and splash nearby units.
+
+Mounted archers and skirmishers can take open-ground wings, shoot one lane
+farther sideways, and gain cover until pinned. They deal quarter damage
+in melee.
+
+At the game-turn boundary, a new battle starts with approach fire. Then it
+resolves up to four rounds, each with a fire phase followed by shock.
+Fire can break units before melee. Unanswered damage hurts morale more
+than a blow returned to the same enemy. Nearby units share some of the loss.
+Eligible units recover some morale each round. A unit that breaks leaves
+the fighting for the rest of the battle.
+
+A side can withdraw together after heavy casualties or scatter in a rout.
+Routed troops can take further losses. The attacking winner advances onto
+the tile and can capture its city.
+
+The strength bar shows the army split from unit stats, deployment, health,
+and morale. Each visible active battle has its own bar above the tile.
+Battle playback zooms to the tile for participating players and
+updates that split as each phase plays. Skip advances past the current
+battle's playback.
+
+## Persia's opening war
+
+In both XL starts, Persia begins at war with Babylon if the two teams can go
+to war. Its field army has ten Immortals and four Chariots.
+
 ## Independent city development
 
 Workers, including automated workers and work boats, interrupt orders, retreat or reject dangerous routes when threatened by nearby Barbarians or major civilizations. They ignore Independent borders and units in these danger checks. Independent civilizations are recognized in any player slot, including the 900 AD Andalusian minors. Border-entry restrictions and enemy occupation still apply, and workers can still be captured.
@@ -527,9 +586,19 @@ remain until workers clear it with Iron Working.
 
 The 3000 BC start includes Independent Uruk at `(77, 38)`, population 4, with a Granary, Barracks, Walls, Monument and two defending Archers. Babylon keeps its start at `(76, 40)`; the mod's one-tile minimum city exclusion allows both cities to coexist. Uruk's Independent faction starts at peace with Babylon, overriding random initial wars; later wars remain possible, and Uruk must be acquired through normal gameplay. Shushan to the east is founded as a Barbarian city.
 
-In that start, early Egyptian frontier pressure consists of Nubian Warriors every 18 turns (first on turn 12) along the southern Nile approach: one Warrior in each of the first two scheduled waves, then two Warriors per wave, and one Libyan Warrior every 28 turns (first on turn 22) west of Egypt, ending after 850 BC. These named Barbarian raiders use pillage AI, approaching Egyptian cities when no nearby pillage or combat target is available instead of camping on defensive resource tiles or patrolling outside the borders. They spawn only on empty, uncultured land; expansion can close their entry areas. Heroic Gesture and Great Mediator cannot make peace with Natives, Celts, Independents or Barbarians, including through their apply/click callbacks. In-game balance and multiplayer behavior remain unverified.
+After the opening turn, both XL starts have a 5% chance each game turn to
+attempt to found one Barbarian frontier town. The game tries up to four
+existing settlements and looks for fertile, unclaimed land within eight tiles
+on the same landmass. A new town must be at least four tiles from any city
+and six tiles from the nearest Barbarian town. Capital sites and Bilsk's
+spawn site have a one-tile buffer. The founding roll respects No Barbarians.
+Towns get the usual starting garrison. Shushan and Bilsk retain their
+historical spawns.
 
-The AD 190–550 barbarian camel raids enter on the lower Mesopotamian approaches between `(77, 35)` and `(81, 41)`, shifting pressure toward Babylon and Susa and away from Jerusalem. Group size and spawn schedule are unchanged; entry tiles still require no culture, city or unit. This reduces nearby spawn pressure without preventing barbarian attacks or razing.
+Heroic Gesture and Great Mediator cannot make peace with Natives, Celts,
+Independents or Barbarians, including through their apply/click callbacks.
+
+The 3000 BC start schedules Independent Knossos. Both starts schedule Native La Venta and Chavín de Huántar and Independent Panormos between 790 and 700 BC, followed by Independent Ujjaini in central India. Independent Jinsha in Sichuan can appear around 1200 BC or in the opening turns of the 800 BC start. Existing borders, nearby cities and units can prevent these cities from forming.
 
 The two Independent factions use normal unit and building production costs, replacing the former 2x unit and 1.5x building penalties. Barbarian cities likewise use normal unit costs (removing the 40% surcharge) and retain full culture output even above four culture per turn (removing the 30% accumulation rule); their building costs already use the normal baseline. Their cities retain their full culture output, including above four culture per turn; the former 15% accumulation rule is removed.
 
@@ -555,13 +624,14 @@ technology's fixed XML cost reflects the former pacing for its own era:
 
 Costs round upward to whole research points. The old 8% discount is included
 in later-era prices for every civilization instead of changing with the turn.
-Mastery I uses the base cost and era of the unit's most expensive required
-technology; levels II and III cost 2x and 4x that base. Warriors require no tech
-and use a fallback base cost of 100. Unit production costs are unchanged. Other research modifiers
-and Maya's unique power still apply. These bands reproduce the old era-associated
-factors; actual research dates and integer rounding can differ from the old
-calendar-based prices. Gameplay and multiplayer validation remain user-operated
-and unverified; these rules target new games.
+These bands reproduce the old era-associated factors. Actual research dates and
+integer rounding can differ from the old calendar-based prices. Other research
+modifiers and Maya's unique power still apply.
+
+Unit mastery has its own [cost bands](UnitMastery.md) based on comparable units
+and the broad research scale of their era. Spearmen and Archers both start at 125
+base research. Levels II and III cost 2x and 4x the first level, and each unit's
+technology requirements determine when its mastery unlocks.
 
 ## Knowledge from conquest
 
@@ -582,6 +652,28 @@ Each city location can reward each team only once, including after razing and
 resettlement. Razing, relocation, gifts, trades and peaceful transfers grant no
 knowledge. Humans and AI follow the same rules. Pending rewards and location
 history are saved; in-game multiplayer behavior remains unverified.
+
+## Research and unit progression
+
+Research uses a common 99% cost factor on both game speeds. Each technology
+keeps its base price, so the cost still reflects its position and prerequisites.
+The added branches can increase the total cost of researching an era.
+
+| Technology | Prerequisites | Unlocks |
+| --- | --- | --- |
+| Militia | Hunting | Light Spearman, an inexpensive counter to cavalry that requires no metal |
+| Mounted Warfare | Horseback Riding | Light Cavalry, or Horse Archers for the Mongols and Xiongnu. Carthage keeps Numidian Cavalry. |
+| Armorsmithing | Feudalism, Iron Working, and Metal Casting | Heavy Swordsman, a strong infantry line unit that requires iron |
+| Siegecraft | Engineering | Trebuchets and Castles, including Spain's Citadel |
+| Chivalry | Guilds and Horseback Riding | Knights and the mounted replacements previously unlocked by Guilds |
+| Jurisprudence | Code of Laws | Courthouses and their civilization replacements |
+| Hydraulics | Mathematics | Aqueducts, their civilization replacements, and the Hanging Gardens. Required for Engineering. |
+| Maritime Trade | Sailing | Harbors, their civilization replacements, and the Great Lighthouse. Required for Compass. |
+
+Historical starting technology grants carry the mounted, siege, and courthouse
+splits forward for civilizations that already received the older prerequisite.
+Scripted starts that grant Engineering or Compass also grant Hydraulics or
+Maritime Trade, respectively.
 
 ## Technology-based growth
 
@@ -830,7 +922,7 @@ ruler as embodying divine authority.
 
 | Civic | Required technology | Upkeep | Effects |
 | --- | --- | --- | --- |
-| **Tribal System** | None | None | +20% production for all units; -20% research; -40% administration capacity. |
+| **Tribal System** | None | None | +20% production for all units; -20% research; -25% administration capacity. |
 | **Monarchy** | Monarchy | Medium | Capital buildings give +1 culture and +1 commerce each. Capital world wonders give +1 happiness in all cities, capped at +3, including obsolete wonders. Enables inheritance events. Special espionage towards other monarchies. |
 | **Republic** | Code of Laws | Medium | Assigned non-slave specialists consume 1 less food. Free specialists and settled Great People are excluded. |
 | **Dictatorship** | Fascism | High | +20% production; no war weariness; -2 happiness in every city. |
@@ -910,9 +1002,25 @@ receives sheep. These permanent terrain changes apply to all five scenarios
 and also benefit later Mongolia. Modu's unit-building preference rises from
 35 to 50, his main war random threshold falls from 50 to 35 and his nearby
 enemy power threshold rises from 120% to 140%. Their starting army consists of
-**eight horse archers, four spearmen and two archers** (14 combat units, up from
-eight). Six horse archers are assigned to city attacks and two to pillaging.
-They also retain their starting settler and two workers.
+**eight Horse Archers, four Light Spearmen and two Archers**. Six Horse
+Archers are assigned to city attacks and two to pillaging. The Huns also
+start with Militia, one Settler and two Workers.
+
+The Mongol birth army includes six Keshiks, two Horse Archers, two Crossbowmen,
+one Longbowman, two Pikemen and two Catapults. The Pikemen provide a front line
+for the Catapults. The same army arrives if the Xiongnu inherit the Mongol birth.
+
+On both XL starts, the AI Huns send a European army into the Pontic steppe
+in AD 380 with ten city-attack Horse Archers and four pillagers. In AD 440,
+holding a city acquired during the campaign in the Pontic or Danubian region
+brings eight more city-attack Horse Archers, four pillagers and four Catapults.
+The army prioritizes the Danube and Balkans from that point, then Italy and Gaul
+as openings appear. Pillagers raid near the current objective and retain the
+Huns' recovery on pillage. Campaign orders expire in AD 530.
+
+The campaign AI chooses objectives without considering administrative capacity
+and keeps captured objectives. The cities add their usual administration costs,
+so overextension can weaken production and stability and lead to collapse.
 
 Tribal System and Conscription's production bonuses include workers, settlers,
 and missionaries. Conscription's food conversion is limited to military land units;
@@ -1160,6 +1268,24 @@ See [CivicStability.md](CivicStability.md) for the reasoning and save-game
 behavior, and [CivicEffects.md](CivicEffects.md) for implementation details.
 
 ## Civilization spawns and flips
+
+### The two Roman courts
+
+In either XL start, Rome can divide on the first turn at or after 395 AD,
+through 425 AD. Rome needs two cities on each side, including Constantinople
+in the East and an Italian city in the West. An eligible Rome receives a
+warning around 385 AD that lists the cities due to transfer.
+
+The Roman player continues as Western Rome, based in Rome or its largest
+Italian city. Eastern Rome starts under AI control at Constantinople and
+becomes available for multiplayer joining. It receives the eastern cities and
+their defending garrisons, Roman technology and a share of the treasury
+based on population. The two courts start at peace and receive a short
+grace period before stability can fragment them.
+
+The XL division follows a provincial boundary through the Balkans and
+North Africa and continues east across the map. Roman holdings in the
+northeast and farther east pass to Constantinople as well.
 
 AI countries cannot offer or accept voluntary vassalization for **30 turns**
 after founding or restoration (`RFCMP_SPAWN_VASSAL_PROTECTION_TURNS`). This
@@ -1598,17 +1724,12 @@ mapped tiles, including traded maps, do not count. Exploration grants no Great
 General points. `SCOUT_EXPLORATION_XP_HUNDREDTHS` sets the rate in hundredths of XP
 per tile; 0 disables it. This change is intended for new games.
 
-## Early American tribal raids
+## Barbarian town raids
 
-Through AD 1600, settled North America, Mesoamerica and the Andes receive
-staggered barbarian raids: up to **two units every three turns per region**.
-Waves alternate between two warriors and a warrior with an archer, assigned to
-pillage. Each region stops adding raiders while it contains 12 barbarian units.
-Spawns use empty, unclaimed or barbarian land three to six tiles from an
-established major civilization's city on the same landmass, including jungle.
-The two tile rings around every city are excluded from spawning. Raids start
-at least eight turns after scenario start; new cities attract them after eight turns. Raids pause without eligible cities or spawn tiles, and respect No Barbarians.
-The later North American native resistance and Caribbean pirates remain active.
+Barbarian towns recruit land pillagers and coastal towns can train pirate
+ships. Capturing or razing a town cuts off the units it would have trained.
+Wildlife still spawns in the wilderness, and the European Hun and Indian Huna
+invasions still follow their historical schedules.
 
 Non-animal barbarian patrols favor enemy territory, then unclaimed border tiles.
 Barbarian attack and pillage units plunder their current enemy tile before
@@ -2003,6 +2124,10 @@ The Harappan Council is an abstraction for unknown leadership. Archaeological si
 names label the cities. The first implementation reuses existing leader, flag and
 unit art. Harappa has its own power and goals rather than India's no-anarchy power,
 religious victory or Huna event. There is no forced historical collapse.
+Around 1850 BC, the barbarian town of Pirak can appear in the Kachi Plain
+at `(137, 64)` if its site is available and barbarians are enabled. An Archer
+garrisons the town and two Axemen can raid nearby cities. The raid is a
+gameplay addition inspired by the real settlement.
 Hinduism and Buddhism can found in the Ganges belt `(146, 60)` to `(155, 69)`, with
 the existing Varanasi/Bodh Gaya preferences and technology/fallback dates. Ownership
 is unrestricted, so an independent or Harappan city in that belt can host a religion.

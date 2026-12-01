@@ -181,6 +181,7 @@ nmake clean</NMakeCleanCommandLine>
     <ClCompile Include="CvEventReporter.cpp" />
     <ClCompile Include="CvFractal.cpp" />
     <ClCompile Include="CvGame.cpp" />
+    <ClCompile Include="CvLandBattle.cpp" />
     <ClCompile Include="CvGameAI.cpp" />
     <ClCompile Include="CvGameCoreDLL.cpp" />
     <ClCompile Include="CvGameCoreUtils.cpp" />

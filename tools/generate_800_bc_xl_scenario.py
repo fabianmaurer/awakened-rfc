@@ -114,7 +114,7 @@ def main():
             if old:
                 anchors.setdefault(tuple(old), tuple(new))
     for key, old in reference.VALUES.items():
-        if key.startswith('Barbs.l') and len(old) == 4:
+        if key.startswith('Barbs.l') and len(old) == 4 and geography.VALUES.get(key):
             anchors.setdefault(tuple(old[:2]), tuple(geography.VALUES[key][:2]))
     for key in ('NativeAmerica.configureRegions.capital_1', 'NativeAmerica.configureRegions.capital_2',
                 'Korea.setup.capital_1', 'Korea.setup.capital_2', 'Korea.setup.capital_3'):
@@ -153,6 +153,9 @@ def main():
     payloads, city_sites = {}, set()
     for pos, block in original.items():
         entries = [m[0] for m in PAYLOAD.finditer(block)]
+        if 'BeginCity' not in block:
+            # Greece keeps the settler in Athens and the rest of its fleet.
+            entries = [entry for entry in entries if 'UnitType=UNIT_SETTLER, UnitOwner=4' not in entry]
         if not entries:
             continue
         for entry in entries[:]:
@@ -276,8 +279,12 @@ def main():
     for (x, y), lines in plots.items():
         output.append('BeginPlot\n\tx=%d,y=%d\n\t%s\n%sEndPlot\n' %
                       (x, y, '\n\t'.join(lines), '\n'.join(payloads.get((x, y), ())) + '\n'))
-    from indian_scenarios import apply_indian_civs
-    TARGET.write_text(apply_indian_civs(''.join(output), True), encoding='utf-8', newline='\n')
+    from indian_scenarios import apply_indian_civs, reserve_eastern_rome
+    text = apply_indian_civs(''.join(output), True)
+    # Keep the second Independent slot reserved in the exploratory city model.
+    text = text.replace('UnitOwner=39', 'UnitOwner=38').replace('CityOwner=39', 'CityOwner=38')
+    text = text.replace('Player39Culture=', 'Player38Culture=')
+    TARGET.write_text(reserve_eastern_rome(text), encoding='utf-8', newline='\n')
     print('Created', TARGET.name)
     print('%d cities, %d placed units, %d improvements, %d historical resource introductions.' %
           (len(city_sites), sum(entry.startswith('BeginUnit') for entries in payloads.values() for entry in entries), improved, introduced))

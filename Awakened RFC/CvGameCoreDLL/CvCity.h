@@ -182,6 +182,7 @@ public:
 	bool isCoastal(int iMinWaterSize) const;																									// Exposed to Python
 	bool isCoastalOld() const;		//Rhye																						// Exposed to Python
 	bool isDisorder() const;																			// Exposed to Python				 
+	bool isUnderBattle() const;
 	bool isHolyCity(ReligionTypes eIndex) const;									// Exposed to Python				
 	bool isHolyCity() const;																			// Exposed to Python				
 	bool isHeadquarters(CorporationTypes eIndex) const;									// Exposed to Python				

@@ -10,7 +10,7 @@ import Congresses
 import Slavery
 import Islam
 import Caliphate
-from CvPythonExtensions import CyGlobalContext
+from CvPythonExtensions import CyGlobalContext, CyMap
 import NativeAmerica
 import ScenarioGeography
 
@@ -137,6 +137,12 @@ class CvRFCEventManager(CvEventManager.CvEventManager, object):
         flagsIndex = len(argsList) - 6
         self.bDbg, self.bMultiPlayer, self.bAlt, self.bCtrl, self.bShift, self.bAllowCheats = argsList[flagsIndex:]
         eventType = argsList[0]
+        if eventType in ("BeginGameTurn", "BeginPlayerTurn", "cityBuilt", "cityAcquired"):
+            # A resumed game can reach gameplay without the Python OnLoad event.
+            # The DLL already has the saved geography in that case.
+            profile = CyMap().getScenarioGeographyName()
+            if profile and profile != ScenarioGeography.profile_name():
+                self._handleOnLoadEvent("OnLoad", argsList[flagsIndex:])
         return {
             "kbdEvent": self._handleConsumableEvent,
             "mouseEvent": self._handleConsumableEvent,

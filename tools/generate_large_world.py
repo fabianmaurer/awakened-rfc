@@ -26,6 +26,7 @@ TARGET = ROOT / 'tools/scenario_templates/disabled/Start 1b - 3000 BC - Large Wo
 DESCRIPTION = 'TXT_KEY_ARFC_LARGE_WORLD_DESC'
 ATLAS_NAME = 'LargeWorldResources.tsv'
 XL_CAPITAL_OVERRIDES = {4: (109, 67)}  # Athens on Attica's outer Aegean coast.
+XL_GREEK_CITY_STATES = (('Sparta', (105, 65)), ('Miletos', (112, 70)), ('Byzantion', (110, 73)))
 
 
 def resource_free_settlements(profile_values):
@@ -210,6 +211,7 @@ def values():
             # The reference's early chariot rectangle has reversed x bounds.
             # Share the eastern limit of the following Near Eastern raid phase.
             'Barbs.checkTurn.location_60': (128, 78),
+            'Barbs.GreekCityStates': XL_GREEK_CITY_STATES,
             'Barbs.lMerv': [135, 74, 101, 0],       # 600 BC, river oasis.
             'Barbs.lAnuradhapura': [150, 48, 114, 0],  # 400 BC, northern Sri Lanka.
             'Barbs.lPalembang': [164, 43, 191, 0],  # AD 700, southeast Sumatra.
@@ -248,6 +250,9 @@ def native():
                                for n in value]
             else:
                 result[key] = [axis(n, vertical) for n in value]
+    if NAME == 'Earth200x110':
+        result['World.carthage'] = list(values()['Consts.tCapitals'][6])
+        result['World.byzantion'] = list(dict(XL_GREEK_CITY_STATES)['Byzantion'])
     return result
 
 
@@ -1351,8 +1356,11 @@ def make_map(profile_values):
         output.append('BeginPlot\n\tx=%d,y=%d\n\t%s\nEndPlot\n' %
                       (x, y, '\n\t'.join(fields + placements.get((x, y), []))))
     output.append('BeginSign\nEndSign\n' if 'BeginSign' in source else '')
-    from indian_scenarios import apply_indian_civs
-    TARGET.write_text(apply_indian_civs(''.join(output), NAME == 'Earth200x110'), encoding='utf-8', newline='\n')
+    from indian_scenarios import apply_indian_civs, reserve_eastern_rome
+    text = apply_indian_civs(''.join(output), NAME == 'Earth200x110')
+    if NAME == 'Earth200x110':
+        text = reserve_eastern_rome(text)
+    TARGET.write_text(text, encoding='utf-8', newline='\n')
     print('Reference passable land: %d; enlarged before barriers: %d; final: %d (%+.2f%%)' %
           (baseline, before, before - len(candidates), 100 * ((before - len(candidates)) / baseline - 1)))
     print('Impassable additions:', dict(barriers))

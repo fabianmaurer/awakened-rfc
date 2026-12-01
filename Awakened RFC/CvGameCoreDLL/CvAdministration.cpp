@@ -379,8 +379,6 @@ namespace Administration
         const int civilization = player.getCivilizationType();
         if (info.isPharaonicVariant(civilization)) return GC.getDefineINT("ARFC_ADMIN_PHARAONISM");
         if (info.isDivineKingshipVariant(civilization)) return GC.getDefineINT("ARFC_ADMIN_DIVINE_KINGSHIP");
-        if (info.isRomanRepublicVariant(civilization)) return GC.getDefineINT("ARFC_ADMIN_ROMAN_REPUBLIC");
-        if (info.isRomanLegionsVariant(civilization)) return GC.getDefineINT("ARFC_ADMIN_ROMAN_LEGIONS");
         if (info.isHordeVariant(civilization)) return GC.getDefineINT("ARFC_ADMIN_HORDE");
         CvString key = "ARFC_ADMIN_"; key += info.getType();
         return GC.getDefineINT(key);
@@ -393,13 +391,14 @@ namespace Administration
         CvString key = "ARFC_ADMIN_"; key += type;
         return GC.getDefineINT(key);
     }
-    int baseCapacity() { return historicalTurns(1) == 2 ? 50 : 33; }
+    int baseCapacity() { return historicalTurns(1) == 2 ? 40 : 33; }
+    int romanCapacityModifier(const CvPlayer& player) { return player.isRomanGoldenAge() ? 20 : 0; }
     int modifiedCapacity100(const CvPlayer& player, int extraPercent)
     {
         int base = baseCapacity();
         for (int t = 0; t < capacityTechCount; ++t)
             if (GET_TEAM(player.getTeam()).isHasTech((TechTypes)GC.getInfoTypeForString(capacityTechs[t]))) base += capacityPerTech;
-        int percent = 100 + extraPercent;
+        int percent = 100 + extraPercent + romanCapacityModifier(player);
         for (int c = 0; c < GC.getNumCivicOptionInfos(); ++c) percent += civicModifier(player, player.getCivics((CivicOptionTypes)c));
         const char* wonders[] = { "BUILDING_PYRAMID", "BUILDING_GREAT_LIBRARY", "BUILDING_VERSAILLES" };
         for (int w = 0; w < 3; ++w)
@@ -451,6 +450,7 @@ namespace Administration
         if (player.getID() >= NUM_MAJOR_PLAYERS || player.getNumCities() == 0 || penaltiesSuspended(player)) return 100;
         int travel = travelTime100(player, plot);
         if (!isReachable(player, plot, true)) return 0;
+        if (player.getID() == ROME && !player.isHuman()) return 10000 / (100 + travel / 40);
         int extra = cityEffort100(population, travel, local);
         int capacity = capacity100(player), effort = totalEffort100(player);
         // Reserve a little space for the existing cities' next growth.
@@ -639,6 +639,7 @@ int CvPlayer::getAdministrationValue(int kind, int cityID) const
         if (cityID >= 0 && cityID < GC.getNumBuildingInfos())
             return getBuildingClassCount((BuildingClassTypes)GC.getBuildingInfo((BuildingTypes)cityID).getBuildingClassType()) * Administration::wonderModifier(cityID);
         return 0;
+    case 24: return Administration::romanCapacityModifier(*this);
     case 20:
         if (city && Administration::hasResidence(*city))
         {

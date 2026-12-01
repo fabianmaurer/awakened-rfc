@@ -23,8 +23,9 @@ namespace UnitMastery
     struct Track
     {
         TechTypes tech;
+        int maxLevel;
         int bonus[4][NUM_MASTERY_EFFECTS];
-        Track() : tech(NO_TECH) { memset(bonus, 0, sizeof(bonus)); }
+        Track() : tech(NO_TECH), maxLevel(0) { memset(bonus, 0, sizeof(bonus)); }
     };
 
     // Resolve XML names once; hot combat getters use direct array lookups.
@@ -44,6 +45,7 @@ namespace UnitMastery
                 FAssert(eUnit != NO_UNIT && eTech != NO_TECH);
                 if (eUnit == NO_UNIT || eTech == NO_TECH) continue;
                 units[eUnit].tech = eTech;
+                units[eUnit].maxLevel = std::max(units[eUnit].maxLevel, r.level);
                 techs[eTech] = eUnit;
                 for (int l = r.level; l <= 3; ++l)
                     units[eUnit].bonus[l][r.effect] += r.value;
@@ -67,10 +69,16 @@ namespace UnitMastery
         return eTech == NO_TECH ? NO_UNIT : registry().techs[eTech];
     }
 
+    int maxLevel(TechTypes eTech)
+    {
+        const UnitTypes eUnit = unitForTech(eTech);
+        return eUnit == NO_UNIT ? 0 : registry().units[eUnit].maxLevel;
+    }
+
     int level(UnitTypes eUnit, TeamTypes eTeam)
     {
         TechTypes eTech = techForUnit(eUnit);
-        return eTech == NO_TECH || eTeam == NO_TEAM ? 0 : std::min(3, GET_TEAM(eTeam).getTechCount(eTech));
+        return eTech == NO_TECH || eTeam == NO_TEAM ? 0 : std::min(maxLevel(eTech), GET_TEAM(eTeam).getTechCount(eTech));
     }
 
     int modifier(UnitTypes eUnit, TeamTypes eTeam, Effect eEffect)
@@ -97,7 +105,7 @@ namespace UnitMastery
         const UnitTypes eUnit = unitForTech(eTech);
         if (eUnit == NO_UNIT) return true;
         if (kPlayer.getCivilizationType() == NO_CIVILIZATION) return false;
-        if (level(eUnit, kPlayer.getTeam()) >= 3) return false;
+        if (level(eUnit, kPlayer.getTeam()) >= maxLevel(eTech)) return false;
         const CvUnitInfo& info = GC.getUnitInfo(eUnit);
         const CvCivilizationInfo& civ = GC.getCivilizationInfo(kPlayer.getCivilizationType());
         if (civ.getCivilizationUnits(info.getUnitClassType()) != eUnit) return false;
@@ -111,21 +119,6 @@ namespace UnitMastery
                 return false;
         }
         return true;
-    }
-
-    void recordCombat(const CvUnit& kUnit)
-    {
-        const int percent = GC.getDefineINT("UNIT_MASTERY_COMBAT_RESEARCH_PERCENT");
-        const TechTypes eTech = techForUnit(kUnit.getUnitType());
-        CvPlayer& player = GET_PLAYER(kUnit.getOwnerINLINE());
-        if (percent <= 0 || eTech == NO_TECH || !player.canResearch(eTech)) return;
-
-        CvTeam& team = GET_TEAM(kUnit.getTeam());
-        // Award once per battle, including defeat/withdrawal. Cap at this level
-        // so combat never creates overflow for unrelated research.
-        const int progress = (int)std::min((__int64)team.getResearchLeft(eTech),
-            std::max((__int64)1, (__int64)team.getResearchCost(eTech) * percent / 100));
-        if (progress > 0) team.changeResearchProgress(eTech, progress, player.getID());
     }
 
     CvWString suffix(UnitTypes eUnit, TeamTypes eTeam)
@@ -144,17 +137,22 @@ namespace UnitMastery
         return kUnit.getName() + suffix(kUnit.getUnitType(), kUnit.getTeam());
     }
 
+    static CvString stageKey(TechTypes eTech, TeamTypes eTeam)
+    {
+        const UnitTypes eUnit = unitForTech(eTech);
+        return CvString::format("TXT_KEY_%s_%d", GC.getTechInfo(eTech).getType(),
+            std::min(maxLevel(eTech), level(eUnit, eTeam) + 1));
+    }
+
     CvWString researchName(TechTypes eTech, TeamTypes eTeam)
     {
-        CvWString name = GC.getTechInfo(eTech).getDescription();
-        const UnitTypes eUnit = unitForTech(eTech);
-        if (eUnit != NO_UNIT)
-        {
-            static const wchar* roman[] = {L"I", L"II", L"III"};
-            const int next = std::min(2, level(eUnit, eTeam));
-            name += CvWString::format(L" %s", roman[next]);
-        }
-        return name;
+        if (unitForTech(eTech) == NO_UNIT) return GC.getTechInfo(eTech).getDescription();
+        return gDLL->getText(stageKey(eTech, eTeam).c_str());
+    }
+
+    CvWString researchHelp(TechTypes eTech, TeamTypes eTeam)
+    {
+        return gDLL->getText((stageKey(eTech, eTeam) + "_HELP").c_str());
     }
 
     void updateSight(CvTeam& kTeam, TechTypes eTech, bool bIncrement)

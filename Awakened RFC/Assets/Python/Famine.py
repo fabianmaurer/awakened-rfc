@@ -211,7 +211,7 @@ def checkPlayerTurn(iPlayer):
         if not political and not foreign:
             continue
         recipients = [(gc.getPlayer(i).getNumCities(), i) for i in
-            (con.iIndependent, con.iIndependent2) if not gc.getPlayer(i).isHuman()]
+            (con.iIndependent,) if not gc.getPlayer(i).isHuman()]
         if not recipients:
             continue
         recipients.sort()

@@ -1001,6 +1001,26 @@ int CvTeamAI::AI_startWarVal(TeamTypes eTeam) const
 	}	
 	iValue /= iMaxCultureVictoryAdjustment;
 
+	const CvPlayerAI& rome = GET_PLAYER((PlayerTypes)ROME);
+	if (rome.getTeam() == getID() && !isHuman() && historicalTurns(1) == 2)
+	{
+		for (int i = 0; i < MAX_CIV_PLAYERS; ++i)
+		{
+			const CvPlayerAI& target = GET_PLAYER((PlayerTypes)i);
+			if (!target.isAlive() || target.getTeam() != eTeam)
+			{
+				continue;
+			}
+			int iLoop;
+			for (CvCity* pCity = target.firstCity(&iLoop); pCity != NULL; pCity = target.nextCity(&iLoop))
+			{
+				if (rome.AI_isRomanConquestTarget(*pCity))
+				{
+					return std::max(1, iValue) * 3;
+				}
+			}
+		}
+	}
 	return iValue;
 }
 
@@ -3752,8 +3772,7 @@ void CvTeamAI::AI_doWar()
 		}
 	}
 	// if no war plans, consider starting one!
-	else if (getAnyWarPlanCount(true) == 0 &&
-		!(getNumMembers() == 1 && GET_PLAYER(getLeaderID()).AI_isRomanCampaignExclusive()))
+	else if (getAnyWarPlanCount(true) == 0)
 	{
 		bool bAggressive = GC.getGameINLINE().isOption(GAMEOPTION_AGGRESSIVE_AI);
 		

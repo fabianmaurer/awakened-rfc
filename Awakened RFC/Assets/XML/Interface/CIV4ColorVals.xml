@@ -588,7 +588,7 @@
 			<fRed>0.30</fRed>
 			<fGreen>0.30</fGreen>
 			<fBlue>0.30</fBlue>
-			<fAlpha>1.00</fAlpha>
+			<fAlpha>0.50</fAlpha>
 		</ColorVal>
 		<ColorVal>
 			<Type>COLOR_PLAYER_DARK_GRAY2</Type>

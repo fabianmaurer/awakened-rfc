@@ -121,6 +121,8 @@ EndTeam
 BeginTeam
 EndTeam
 BeginTeam
+EndTeam
+BeginTeam
 	Tech=TECH_AGRICULTURE
 	Tech=TECH_ANIMAL_HUSBANDRY
 	Tech=TECH_ARCHERY
@@ -492,11 +494,19 @@ BeginPlayer
 	StartingX=145
 	StartingY=56
 EndPlayer
+BeginPlayer
+	Team=38
+	CivType=NONE
+	LeaderType=NONE
+	PlayableCiv=0
+	MinorNationStatus=0
+	Handicap=HANDICAP_PRINCE
+EndPlayer
 BeginPlayer                 
 	LeaderName=TXT_KEY_LEADER_INDEPENDENT
 	LeaderType=LEADER_BOUDICA
 	CivType=CIVILIZATION_INDEPENDENT                 
-	Team=38
+	Team=39
 	PlayableCiv=0                 
 	MinorNationStatus=1                 
 	Handicap=HANDICAP_PRINCE                 
@@ -505,7 +515,7 @@ BeginPlayer
 	LeaderName=TXT_KEY_LEADER_INDEPENDENT
 	LeaderType=LEADER_BOUDICA
 	CivType=CIVILIZATION_INDEPENDENT2                 
-	Team=39
+	Team=40
 	PlayableCiv=0                 
 	MinorNationStatus=1                 
 	Handicap=HANDICAP_PRINCE                 
@@ -514,7 +524,7 @@ BeginPlayer
 	LeaderName=TXT_KEY_LEADER_NATIVE
 	LeaderType=LEADER_SHAKA
 	CivType=CIVILIZATION_NATIVE                 
-	Team=40
+	Team=41
 	PlayableCiv=0                 
 	MinorNationStatus=1                 
 	Handicap=HANDICAP_PRINCE                 
@@ -522,20 +532,20 @@ EndPlayer
 BeginPlayer
 	LeaderType=LEADER_BRENNUS
 	CivType=CIVILIZATION_CELT                 
-	Team=41
+	Team=42
 	PlayableCiv=0                 
 	MinorNationStatus=1                 
 	Handicap=HANDICAP_PRINCE                 
 EndPlayer
 BeginPlayer
-	Team=42
+	Team=43
 	CivType=NONE
 	LeaderType=NONE
 	PlayableCiv=0
 	MinorNationStatus=1
 EndPlayer
 BeginPlayer
-	Team=43
+	Team=44
 	CivType=NONE
 	LeaderType=NONE
 	PlayableCiv=0
@@ -67301,11 +67311,11 @@ BeginPlot
 	PlotType=2
 	RouteType=ROUTE_ROAD
 BeginUnit
-		UnitType=UNIT_ARCHER, UnitOwner=41
+		UnitType=UNIT_ARCHER, UnitOwner=42
 		UnitAIType=UNITAI_CITY_DEFENSE
 	EndUnit
 BeginCity
-		CityOwner=41
+		CityOwner=42
 		CityName=Melpum
 		CityPopulation=1
 	EndCity
@@ -75957,10 +75967,6 @@ BeginUnit
 BeginUnit
 		UnitType=UNIT_WARRIOR, UnitOwner=4
 		UnitAIType=UNITAI_CITY_DEFENSE
-	EndUnit
-BeginUnit
-		UnitType=UNIT_SETTLER, UnitOwner=4
-		UnitAIType=UNITAI_SETTLE
 	EndUnit
 EndPlot
 BeginPlot
@@ -97606,11 +97612,11 @@ BeginPlot
 	PlotType=2
 	RouteType=ROUTE_ROAD
 BeginUnit
-		UnitType=UNIT_ARCHER, UnitOwner=38
+		UnitType=UNIT_ARCHER, UnitOwner=39
 		UnitAIType=UNITAI_CITY_DEFENSE
 	EndUnit
 BeginCity
-		CityOwner=38
+		CityOwner=39
 		CityName=Afrosiab
 		CityPopulation=3
 	EndCity

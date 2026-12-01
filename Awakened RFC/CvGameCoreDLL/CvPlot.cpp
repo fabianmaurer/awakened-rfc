@@ -53,6 +53,54 @@ namespace
         ~FloodplainStateScope()
         { g_pFloodplainEstimatePlot = m_pPrevious; g_iFloodplainEstimateState = m_iPrevious; }
     };
+
+	const CvPlot* g_pBattleFlagPlot = NULL;
+	const NiPoint3* g_pBattleFlagPoint = NULL;
+
+	class BattleFlagPointScope
+	{
+	public:
+		BattleFlagPointScope(const CvPlot& kPlot, const NiPoint3& kPoint)
+			: m_pPreviousPlot(g_pBattleFlagPlot), m_pPreviousPoint(g_pBattleFlagPoint)
+		{
+			g_pBattleFlagPlot = &kPlot;
+			g_pBattleFlagPoint = &kPoint;
+		}
+		~BattleFlagPointScope()
+		{
+			g_pBattleFlagPlot = m_pPreviousPlot;
+			g_pBattleFlagPoint = m_pPreviousPoint;
+		}
+	private:
+		const CvPlot* const m_pPreviousPlot;
+		const NiPoint3* const m_pPreviousPoint;
+	};
+
+	void updateBattleFlag(CvPlot& kPlot, CvFlagEntity*& pFlag, PlayerTypes eOwner, const NiPoint3& kPoint, bool bOffset)
+	{
+		CvDLLFlagEntityIFaceBase& kFlags = *gDLL->getFlagEntityIFace();
+		if (eOwner == NO_PLAYER)
+		{
+			kFlags.destroy(pFlag);
+			return;
+		}
+		if (pFlag != NULL && kFlags.getPlayer(pFlag) != eOwner)
+			kFlags.destroy(pFlag);
+		// The native stack flag has a westward placement offset of its own.
+		// Counter it in world coordinates so the two poles flank the battle.
+		NiPoint3 kPlacement = kPoint;
+		kPlacement.z = gDLL->getEngineIFace()->GetHeightmapZ(kPoint);
+		kPlacement.x += GC.getPLOT_SIZE() / 3.0f;
+		CvBattleFlagArtScope kArt;
+		BattleFlagPointScope kPosition(kPlot, kPlacement);
+		if (pFlag == NULL)
+			pFlag = kFlags.create(eOwner);
+		if (pFlag != NULL)
+		{
+			kFlags.setPlot(pFlag, &kPlot, bOffset);
+			kFlags.setVisible(pFlag, true);
+		}
+	}
 }
 
 // Public Functions...
@@ -211,6 +259,7 @@ void CvPlot::reset(int iX, int iY, bool bConstructorCall)
 	m_bPotentialCityWork = false;
 	m_bShowCitySymbols = false;
 	m_bFlagDirty = false;
+	m_bLandBattleFlags = false;
 	m_bPlotLayoutDirty = false;
 	m_bLayoutStateWorked = false;
 	
@@ -262,7 +311,13 @@ void CvPlot::updateGraphicEra()
 	if(m_pRouteSymbol != NULL)
 		gDLL->getRouteIFace()->updateGraphicEra(m_pRouteSymbol);
 
-	if(m_pFlagSymbol != NULL)
+	if (m_bLandBattleFlags)
+	{
+		gDLL->getFlagEntityIFace()->destroy(m_pFlagSymbol);
+		gDLL->getFlagEntityIFace()->destroy(m_pFlagSymbolOffset);
+		setFlagDirty(true);
+	}
+	else if(m_pFlagSymbol != NULL)
 		gDLL->getFlagEntityIFace()->updateGraphicEra(m_pFlagSymbol);
 }
 
@@ -361,18 +416,21 @@ void CvPlot::eraseAIDevelopment()
 
 float CvPlot::getPointX() const
 {
+	if (this == g_pBattleFlagPlot) return g_pBattleFlagPoint->x;
 	return GC.getMapINLINE().plotXToPointX(getX_INLINE());
 }
 
 
 float CvPlot::getPointY() const
 {
+	if (this == g_pBattleFlagPlot) return g_pBattleFlagPoint->y;
 	return GC.getMapINLINE().plotYToPointY(getY_INLINE());
 }
 
 
 NiPoint3 CvPlot::getPoint() const
 {
+	if (this == g_pBattleFlagPlot) return *g_pBattleFlagPoint;
 	NiPoint3 pt3Point;
 
 	pt3Point.x = getPointX();
@@ -414,12 +472,14 @@ float CvPlot::getSymbolSize() const
 
 float CvPlot::getSymbolOffsetX(int iOffset) const
 {
+	if (this == g_pBattleFlagPlot) return 0.0f;
 	return ((40.0f + (((float)iOffset) * 28.0f * getSymbolSize())) - (GC.getPLOT_SIZE() / 2.0f));
 }
 
 
 float CvPlot::getSymbolOffsetY(int iOffset) const
 {
+	if (this == g_pBattleFlagPlot) return 0.0f;
 	return (-(GC.getPLOT_SIZE() / 2.0f) + 50.0f);
 }
 
@@ -888,6 +948,25 @@ void CvPlot::updateCenterUnit()
 	if (getCenterUnit() == NULL)
 	{
 		setCenterUnit(getBestDefender(NO_PLAYER, GC.getGameINLINE().getActivePlayer()));
+	}
+
+	const CvGame& kGame = GC.getGameINLINE();
+	const CvUnit* pCenter = getCenterUnit();
+	const LandBattleModel* pCenterModel = pCenter == NULL ? NULL : kGame.getLandBattleModel(*pCenter);
+	if (pCenterModel != NULL && pCenterModel->formation < 0)
+	{
+		setCenterUnit(NULL);
+		const TeamTypes eViewer = kGame.getActiveTeam();
+		if (eViewer == NO_TEAM) return;
+		for (CLLNode<IDInfo>* pNode = headUnitNode(); pNode != NULL; pNode = nextUnitNode(pNode))
+		{
+			CvUnit* pUnit = ::getUnit(pNode->m_data);
+			if (pUnit == NULL || pUnit->isDead() || pUnit->isCargo() || pUnit->isInvisible(eViewer, false)) continue;
+			const LandBattleModel* pModel = kGame.getLandBattleModel(*pUnit);
+			if (pModel != NULL && pModel->formation < 0) continue;
+			setCenterUnit(pUnit);
+			break;
+		}
 	}
 }
 
@@ -2971,14 +3050,6 @@ int CvPlot::movementCost(const CvUnit* pUnit, const CvPlot* pFromPlot) const
 		iRouteCost = MAX_INT;
 		iRouteFlatCost = MAX_INT;
 	}
-
-	//Rhye - start UP
-	if (getOwnerINLINE() == ROME)
-	{
-		iRouteCost /= 2;
-		iRouteFlatCost /= 2;
-	}
-	//Rhye - end UP
 
 	return std::max(1, std::min(iRegularCost, std::min(iRouteCost, iRouteFlatCost)));
 }
@@ -6110,6 +6181,35 @@ void CvPlot::setPlotCity(CvCity* pNewValue)
 }
 
 
+// One internal owner, but each Independent city controls its own footprint.
+// Distance and founding order resolve overlap independently of citizen allocation.
+CvCity* CvPlot::getIndependentTerritoryCity() const
+{
+    if (getOwnerINLINE() != INDEPENDENT) return NULL;
+    if (getPlotCity() != NULL) return getPlotCity();
+    CvCity* pBest = NULL;
+    int iBestDistance = MAX_INT;
+    // Culture footprints are bounded to radius four in CvCity::initCulturePlots.
+    for (int iDX = -4; iDX <= 4; ++iDX)
+    {
+        for (int iDY = -4; iDY <= 4; ++iDY)
+        {
+            CvPlot* pCityPlot = plotXY(getX_INLINE(), getY_INLINE(), iDX, iDY);
+            CvCity* pCity = pCityPlot == NULL ? NULL : pCityPlot->getPlotCity();
+            if (pCity == NULL || pCity->getOwnerINLINE() != INDEPENDENT || !pCity->isCultureCovered(this)) continue;
+            const int iDistance = plotDistance(getX_INLINE(), getY_INLINE(), pCity->getX_INLINE(), pCity->getY_INLINE());
+            if (pBest == NULL || iDistance < iBestDistance ||
+                (iDistance == iBestDistance && (pCity->getGameTurnFounded() < pBest->getGameTurnFounded() ||
+                (pCity->getGameTurnFounded() == pBest->getGameTurnFounded() && pCity->getID() < pBest->getID()))))
+            {
+                pBest = pCity;
+                iBestDistance = iDistance;
+            }
+        }
+    }
+    return pBest;
+}
+
 CvCity* CvPlot::getWorkingCity() const
 {
 	return getCity(m_workingCity);
@@ -6125,15 +6225,17 @@ void CvPlot::updateWorkingCity()
 	int iBestPlot;
 	int iI;
 
-	pBestCity = getPlotCity();
+    const bool bIndependent = getOwnerINLINE() == INDEPENDENT;
+    pBestCity = bIndependent ? getIndependentTerritoryCity() : getPlotCity();
+    if (bIndependent && pBestCity != NULL && pBestCity->getCityPlotIndex(this) < 0) pBestCity = NULL;
 
-	if (pBestCity == NULL)
+	if (!bIndependent && pBestCity == NULL)
 	{
 		pBestCity = getWorkingCityOverride();
 		FAssertMsg((pBestCity == NULL) || (pBestCity->getOwnerINLINE() == getOwnerINLINE()), "pBest city is expected to either be NULL or the current plot instance's");
 	}
 
-	if ((pBestCity == NULL) && isOwned())
+	if (!bIndependent && (pBestCity == NULL) && isOwned())
 	{
 		iBestPlot = 0;
 
@@ -6222,6 +6324,8 @@ CvCity* CvPlot::getWorkingCityOverride() const
 
 void CvPlot::setWorkingCityOverride( const CvCity* pNewValue)
 {
+    // Independent neighbours cannot lend or take each other's workable tiles.
+    if (getOwnerINLINE() == INDEPENDENT && pNewValue != NULL) return;
 	if (getWorkingCityOverride() != pNewValue)
 	{
 		if (pNewValue != NULL)
@@ -8608,13 +8712,30 @@ void CvPlot::updateFlagSymbol()
 		return;
 	}
 
+	const CvGame& kGame = GC.getGameINLINE();
+	PlayerTypes aeBattleOwners[2];
+	NiPoint3 akBattlePoints[2];
+	const bool bBattleFlags = kGame.getLandBattleBanners(*this, aeBattleOwners, akBattlePoints);
+	if (m_bLandBattleFlags != bBattleFlags)
+	{
+		gDLL->getFlagEntityIFace()->destroy(m_pFlagSymbol);
+		gDLL->getFlagEntityIFace()->destroy(m_pFlagSymbolOffset);
+		m_bLandBattleFlags = bBattleFlags;
+	}
+	if (bBattleFlags)
+	{
+		updateBattleFlag(*this, m_pFlagSymbol, aeBattleOwners[1], akBattlePoints[1], false);
+		updateBattleFlag(*this, m_pFlagSymbolOffset, aeBattleOwners[0], akBattlePoints[0], true);
+		return;
+	}
+
 	PlayerTypes ePlayer = NO_PLAYER;
 	PlayerTypes ePlayerOffset = NO_PLAYER;
 
 	CvUnit* pCenterUnit = getCenterUnit();
 
 	//get the plot's unit's flag
-	if (pCenterUnit != NULL)
+	if (pCenterUnit != NULL && !kGame.isInLandBattle(*pCenterUnit))
 	{
 		ePlayer = pCenterUnit->getVisualOwner();
 	}

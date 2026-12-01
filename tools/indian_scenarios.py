@@ -30,8 +30,8 @@ def apply_indian_civs(text, xl=False):
             else: blocks = [empty_player(i) for i in range(33, 38)]
             at = matches[33].start()
             text = text[:at] + '\n'.join(blocks) + '\n' + text[at:]
-    elif len(players) != 44:
-        raise ValueError('Expected 39 or 44 player slots')
+    elif len(players) != 44 and not (xl and len(players) == 45):
+        raise ValueError('Unexpected scenario player slot layout')
     if not xl: return text
     turn = int(re.search(r'\bGameTurn=(\d+)', text)[1])
     late = turn > 0
@@ -84,6 +84,33 @@ def apply_indian_civs(text, xl=False):
 def empty_player(slot):
     return ('BeginPlayer\n\tTeam=%d\n\tCivType=NONE\n\tLeaderType=NONE\n'
         '\tPlayableCiv=0\n\tMinorNationStatus=0\n\tHandicap=HANDICAP_PRINCE\nEndPlayer') % slot
+
+
+def reserve_eastern_rome(text):
+    """Insert the dormant Eastern Roman major slot ahead of the XL minors."""
+    slot = 38
+    players = re.findall(r'BeginPlayer\b.*?EndPlayer', text, re.S)
+    if len(players) == 45 and 'CivType=NONE' in players[slot]:
+        return text
+    if len(players) != 44:
+        raise ValueError('Expected 44 player slots before Eastern Rome reservation')
+
+    def shifted(number):
+        index = int(number)
+        return str(index + (index >= slot))
+
+    scalar = (r'\b(Team|UnitOwner|CityOwner|OriginalOwner|PreviousOwner|Owner|'
+              r'ContactWithTeam|AtWar|OpenBordersWithTeam|DefensivePactWithTeam|'
+              r'VassalOfTeam|PermanentWarPeace)=(\d+)')
+    text = re.sub(scalar, lambda m: m[1] + '=' + shifted(m[2]), text)
+    text = re.sub(r'\bPlayer(\d+)Culture',
+                  lambda m: 'Player' + shifted(m[1]) + 'Culture', text)
+    text = re.sub(r'\bTeamReveal=([^\r\n]*)', lambda m: 'TeamReveal=' + ','.join(
+        shifted(n) for n in m[1].split(',') if n.strip()) + ',', text)
+    for kind, block in (('Team', 'BeginTeam\nEndTeam'), ('Player', empty_player(slot))):
+        match = list(re.finditer('Begin' + kind + r'\b.*?End' + kind, text, re.S))[slot]
+        text = text[:match.start()] + block + '\n' + text[match.start():]
+    return text
 
 
 def replace_block(text, kind, index, block):
@@ -139,5 +166,8 @@ def add_ganges_units(text):
 if __name__ == '__main__':
     for path in sorted((MOD / 'PublicMaps').glob('*.CivBeyondSwordWBSave')):
         text = path.read_text(encoding='utf-8-sig')
-        updated = apply_indian_civs(text, ' XL ' in path.name)
+        xl = ' XL ' in path.name
+        updated = apply_indian_civs(text, xl)
+        if xl:
+            updated = reserve_eastern_rome(updated)
         if updated != text: path.write_text(updated, encoding='utf-8', newline='\n')

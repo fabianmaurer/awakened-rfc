@@ -9,6 +9,9 @@
 
 //#include "CvEnums.h"
 
+#include <boost/python/tuple.hpp>
+#include <boost/python/list.hpp>
+
 class CvGame;
 class CvGameAI;
 class CyCity;
@@ -16,6 +19,7 @@ class CvRandom;
 class CyDeal;
 class CyReplayInfo;
 class CyPlot;
+class NiPoint3;
 
 class CyGame
 {
@@ -26,6 +30,16 @@ public:
 	CvGame* getGame() { return m_pGame;	}	// Call from C++
 	bool isNone() { return (m_pGame==NULL); }
 
+	boost::python::tuple takeLandBattlePhase(int iSkipPlot);
+	boost::python::tuple getLandBattlePreview() const;
+	boost::python::tuple getLandBattleMapBars(int iWidth, int iHeight, const NiPoint3& kEye) const;
+	boost::python::tuple getLandCombatProfile(int iUnit) const;
+	bool isLandBattleWidthTech(int iTech) const;
+	int getUnitMasteryMaxLevel(int iTech) const;
+	std::wstring getUnitMasteryName(int iTech, int iTeam) const;
+	int getLandBattleCameraPlot() const;
+	void lookAtLandBattle(int iPlot, bool bZoom, int iPhase);
+	float playLandBattleStrikes(int iPlot, int iPhase, const boost::python::list& kAttacks);
 	void updateScore(bool bForce);
 	void cycleCities(bool bForward, bool bAdd);
 	void cycleSelectionGroups(bool bClear, bool bForward, bool bWorkers);
@@ -292,6 +306,7 @@ public:
 	void saveReplay(int iPlayer);
 
 	void addPlayer(int /*PlayerTypes*/ eNewPlayer, int /*LeaderHeadTypes*/ eLeader, int /*CivilizationTypes*/ eCiv);
+	bool partitionRome(bool bAnnounce);
 	int getCultureThreshold(int /*CultureLevelTypes*/ eLevel);
 	void setPlotExtraYield(int iX, int iY, int /*YieldTypes*/ eYield, int iExtraYield);
 	void changePlotExtraCost(int iX, int iY, int iExtraCost);

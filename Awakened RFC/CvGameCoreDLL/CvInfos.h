@@ -1201,6 +1201,9 @@ public:
 	DllExport const CvUnitEntry &getGreatUnitEntry(int index) const;
 	DllExport int getNumSiegeUnitEntries() const;
 	DllExport const CvUnitEntry &getSiegeUnitEntry(int index) const;
+#if ARFC_ENABLE_REPORTING
+	unsigned int getFormationEntryReads() const { return m_uiFormationEntryReads; }
+#endif
 
 	bool read(CvXMLLoadUtility* pXML);
 
@@ -1214,6 +1217,9 @@ protected:
 	std::vector<CvUnitEntry> m_vctUnitEntries;
 	std::vector<CvUnitEntry> m_vctGreatUnitEntries;
 	std::vector<CvUnitEntry> m_vctSiegeUnitEntries;
+#if ARFC_ENABLE_REPORTING
+	mutable unsigned int m_uiFormationEntryReads;
+#endif
 };
 
 //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -1301,8 +1307,6 @@ public:
 	std::string getCivilizationButton(int iCivilization) const;
 	bool isPharaonicVariant(int iCivilization) const;
 	bool isDivineKingshipVariant(int iCivilization) const;
-	bool isRomanRepublicVariant(int iCivilization) const;
-	bool isRomanLegionsVariant(int iCivilization) const;
 	bool isHordeVariant(int iCivilization) const;
 	int getCivilizationUpkeep(int iCivilization) const;
 
@@ -4503,6 +4507,7 @@ class CvAnimationPathInfo : public CvInfoBase
 	public:
 
 		DllExport CvAnimationPathInfo();
+		CvAnimationPathInfo(const char* szType, int iCategory, bool bLoop);
 		DllExport virtual ~CvAnimationPathInfo();
 
 		DllExport int getPathCategory( int i );
@@ -4560,6 +4565,7 @@ class CvEntityEventInfo : public CvInfoBase
 	public:
 
 		DllExport CvEntityEventInfo();
+		explicit CvEntityEventInfo(AnimationPathTypes ePath);
 		DllExport virtual ~CvEntityEventInfo();
 
 		bool read(CvXMLLoadUtility* pXML);

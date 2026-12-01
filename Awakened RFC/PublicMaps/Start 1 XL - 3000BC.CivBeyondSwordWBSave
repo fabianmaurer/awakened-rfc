@@ -96,6 +96,8 @@ BeginTeam
 EndTeam
 BeginTeam
 EndTeam
+BeginTeam
+EndTeam
 BeginTeam                 
 EndTeam
 BeginTeam                 
@@ -426,11 +428,19 @@ BeginPlayer
 	StartingX=145
 	StartingY=56
 EndPlayer
+BeginPlayer
+	Team=38
+	CivType=NONE
+	LeaderType=NONE
+	PlayableCiv=0
+	MinorNationStatus=0
+	Handicap=HANDICAP_PRINCE
+EndPlayer
 BeginPlayer                 
 	LeaderName=TXT_KEY_LEADER_INDEPENDENT
 	LeaderType=LEADER_INDEPENDENT
 	CivType=CIVILIZATION_INDEPENDENT                 
-	Team=38
+	Team=39
 	PlayableCiv=0                 
 	MinorNationStatus=1                 
 	Handicap=HANDICAP_PRINCE                 
@@ -439,7 +449,7 @@ BeginPlayer
 	LeaderName=TXT_KEY_LEADER_INDEPENDENT
 	LeaderType=LEADER_INDEPENDENT
 	CivType=CIVILIZATION_INDEPENDENT2                 
-	Team=39
+	Team=40
 	PlayableCiv=0                 
 	MinorNationStatus=1                 
 	Handicap=HANDICAP_PRINCE                 
@@ -448,7 +458,7 @@ BeginPlayer
 	LeaderName=TXT_KEY_LEADER_NATIVE
 	LeaderType=LEADER_SHAKA
 	CivType=CIVILIZATION_NATIVE                 
-	Team=40
+	Team=41
 	PlayableCiv=0                 
 	MinorNationStatus=1                 
 	Handicap=HANDICAP_PRINCE                 
@@ -456,20 +466,20 @@ EndPlayer
 BeginPlayer
 	LeaderType=LEADER_BRENNUS
 	CivType=CIVILIZATION_CELT                 
-	Team=41
+	Team=42
 	PlayableCiv=0                 
 	MinorNationStatus=1                 
 	Handicap=HANDICAP_PRINCE                 
 EndPlayer
 BeginPlayer
-	Team=42
+	Team=43
 	CivType=NONE
 	LeaderType=NONE
 	PlayableCiv=0
 	MinorNationStatus=1
 EndPlayer
 BeginPlayer
-	Team=43
+	Team=44
 	CivType=NONE
 	LeaderType=NONE
 	PlayableCiv=0
@@ -74928,7 +74938,7 @@ BeginPlot
 	TerrainType=TERRAIN_DESERT
 	PlotType=2
 	BeginCity
-		CityOwner=38
+		CityOwner=39
 		CityName=Uruk
 		CityPopulation=4
 		BuildingType=BUILDING_GRANARY
@@ -74937,11 +74947,11 @@ BeginPlot
 		BuildingType=BUILDING_OBELISK
 	EndCity
 	BeginUnit
-		UnitType=UNIT_ARCHER, UnitOwner=38
+		UnitType=UNIT_ARCHER, UnitOwner=39
 		UnitAIType=UNITAI_CITY_DEFENSE
 	EndUnit
 	BeginUnit
-		UnitType=UNIT_ARCHER, UnitOwner=38
+		UnitType=UNIT_ARCHER, UnitOwner=39
 		UnitAIType=UNITAI_CITY_DEFENSE
 	EndUnit
 EndPlot

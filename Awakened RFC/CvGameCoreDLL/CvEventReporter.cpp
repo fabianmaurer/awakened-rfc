@@ -3,6 +3,7 @@
 #include "ObserverPerformance.h"
 #include "CvDllPythonEvents.h"
 #include "CvInitCore.h"
+#include "CvGameAI.h"
 
 //
 // static, singleton accessor
@@ -72,6 +73,11 @@ void CvEventReporter::init()
 
 void CvEventReporter::update(float fDeltaTime)
 {
+	if (GC.IsGraphicsInitialized())
+	{
+		GC.getGameINLINE().updateLandBattleArrivals();
+		GC.getGameINLINE().updateLandBattlePresentation();
+	}
 	m_kPythonEventMgr.reportUpdate(fDeltaTime);
 }
 

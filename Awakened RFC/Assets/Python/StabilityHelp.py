@@ -78,9 +78,14 @@ def getHelp(category):
         administration = gc.getPlayer(player).getAdministrationValue(3, -1)
         if administration:
             lines.append(line(text.getText('TXT_KEY_ADMIN_NAME', ()), administration))
+    romanBonus = 0
+    if category == 3:
+        romanBonus = utils.getRomanGoldenAgeStability(player)
+        if romanBonus:
+            lines.append(line(text.getText('TXT_KEY_UP_ROM', ()), romanBonus))
     if params[events]:
         lines.append(line(text.getText(PREFIX + 'EVENTS', ()), params[events]))
-    adjustment = totals[category - 1] - expected - params[events] - administration
+    adjustment = totals[category - 1] - expected - params[events] - administration - romanBonus
     if adjustment:
         lines.append(line(text.getText(PREFIX + 'ERA', ()), adjustment))
     if not lines:

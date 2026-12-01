@@ -12,7 +12,7 @@ int historicalTurns(int iReferenceTurns)
 
 
 
-int startingTurn[38] = {
+int startingTurn[NUM_MAJOR_PLAYERS] = {
 0,
 0,
 0,
@@ -50,7 +50,8 @@ int startingTurn[38] = {
 206,
 241,
 256,
-256
+256,
+-10000 // Eastern Rome is created by partition.
 }; //332 for 1733
 
 //Alphabetical order:		  	  AME		ARA		AZT		BAB		XXX		CAR		XXX		CHI		EGY		 ENG	 ETH	 FRA	  GER	  GRE	   XXX	    INC		IND		JAP		KHM	    XXX	    MAL		MAY	     MON	 XXX     HOL      TUR	  PER	  POR     ROM	 RUS	 SPA	 XXX    VIK		XXX
@@ -619,6 +620,7 @@ int civSpreadFactor[MAX_PLAYERS][7]  = {
 {20, 80, 400, 80, 40, 20, 40},
 {20, 80, 300, 160, 80, 20, 40},
 {20, 80, 80, 400, 100, 20, 40},
+{ 40, 300, 40, 20, 40, 20, 20 }, // Eastern Rome
 {	 80, 250, 250,  50, 100,  50,  40 },
 {	 80, 200, 200,  80, 150,  80,  80 },
 {	120, 200, 200,  80,  80,  80,  80 },
@@ -629,7 +631,7 @@ int civSpreadFactor[MAX_PLAYERS][7]  = {
 };
 
 
-int borders[38][38]  = {
+int borders[NUM_MAJOR_PLAYERS][NUM_MAJOR_PLAYERS]  = {
 {0, 5, 5, 4, 1, 4, 3, 4, 5, 1, 5, 5, 1, 5, 5, 5, 5, 5, 5, 5, 4, 5, 5, 5, 5, 4, 5, 1, 1, 5, 5, 5, 5, 5, 5, 5, 5, 5},
 {5, 0, 4, 4, 5, 1, 5, 5, 5, 5, 5, 5, 4, 3, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 4, 4, 5, 5, 5, 5, 0, 0, 0, 0, 0},
 {5, 4, 0, 5, 5, 5, 5, 5, 1, 5, 5, 5, 5, 3, 5, 5, 5, 5, 5, 5, 5, 5, 5, 1, 5, 5, 5, 5, 5, 5, 1, 5, 5, 4, 4, 4, 4, 4},
@@ -677,7 +679,7 @@ int borders[38][38]  = {
 
 
 // (dynamic civ names - not jdog's)
-wchar civDynamicNames[38][22][19]  = {
+wchar civDynamicNames[NUM_MAJOR_PLAYERS][22][19]  = {
 {	 L"TXT_KEY_DN_EGY00", L"TXT_KEY_DN_EGY01", L"TXT_KEY_DN_EGY02", L"TXT_KEY_DN_EGY03",  L"TXT_KEY_DN_EGY04",  L"TXT_KEY_DN_EGY05",  L"TXT_KEY_DN_EGY06",  L"TXT_KEY_DN_EGY07",  L"TXT_KEY_DN_EGY08",  L"TXT_KEY_DN_EGY09",  L"TXT_KEY_DN_EGY10",  L"TXT_KEY_DN_EGY11",  L"TXT_KEY_DN_EGY12",  L"TXT_KEY_DN_EGY13",  L"TXT_KEY_DN_EGY14",  L"TXT_KEY_DN_EGY15",  L"TXT_KEY_DN_EGY16",  L"TXT_KEY_DN_EGY17",  L"TXT_KEY_DN_EGY18",  L"TXT_KEY_DN_EGY19",  L"TXT_KEY_DN_EGY20",  L"TXT_KEY_DN_EGY21" },
 {	 L"TXT_KEY_DN_IND00", L"TXT_KEY_DN_IND01", L"TXT_KEY_DN_IND02", L"TXT_KEY_DN_IND03",  L"TXT_KEY_DN_IND04",  L"TXT_KEY_DN_IND05",  L"TXT_KEY_DN_IND06",  L"TXT_KEY_DN_IND07",  L"TXT_KEY_DN_IND08",  L"TXT_KEY_DN_IND09",  L"TXT_KEY_DN_IND10",  L"TXT_KEY_DN_IND11",  L"TXT_KEY_DN_IND12",  L"TXT_KEY_DN_IND13",  L"TXT_KEY_DN_IND14",  L"TXT_KEY_DN_IND15",  L"TXT_KEY_DN_IND16",  L"TXT_KEY_DN_IND17",  L"TXT_KEY_DN_IND18",  L"TXT_KEY_DN_IND19",  L"TXT_KEY_DN_IND20",  L"TXT_KEY_DN_IND21" },
 {	 L"TXT_KEY_DN_CHI00", L"TXT_KEY_DN_CHI01", L"TXT_KEY_DN_CHI02", L"TXT_KEY_DN_CHI03",  L"TXT_KEY_DN_CHI04",  L"TXT_KEY_DN_CHI05",  L"TXT_KEY_DN_CHI06",  L"TXT_KEY_DN_CHI07",  L"TXT_KEY_DN_CHI08",  L"TXT_KEY_DN_CHI09",  L"TXT_KEY_DN_CHI10",  L"TXT_KEY_DN_CHI11",  L"TXT_KEY_DN_CHI12",  L"TXT_KEY_DN_CHI13",  L"TXT_KEY_DN_CHI14",  L"TXT_KEY_DN_CHI15",  L"TXT_KEY_DN_CHI16",  L"TXT_KEY_DN_CHI17",  L"TXT_KEY_DN_CHI18",  L"TXT_KEY_DN_CHI19",  L"TXT_KEY_DN_CHI20",  L"TXT_KEY_DN_CHI21" },
@@ -719,7 +721,7 @@ wchar civDynamicNames[38][22][19]  = {
 };
 
 
-int civDynamicNamesFlag[38] = 	{
+int civDynamicNamesFlag[NUM_MAJOR_PLAYERS] = 	{
 1,
 1,
 0,
@@ -762,7 +764,7 @@ int civDynamicNamesFlag[38] = 	{
 //									EGY	IND CHI BAB GRE PER CAR ROM JAP ETH MAY VIK ARA KHM SPA FRA ENG GER RUS HOL MAL POR INC MON AZT TUR AME
 // 1 = REL, 0 = GOV
 
-int civDynamicNamesEraThreshold[38] = {
+int civDynamicNamesEraThreshold[NUM_MAJOR_PLAYERS] = {
 2,
 3,
 4,

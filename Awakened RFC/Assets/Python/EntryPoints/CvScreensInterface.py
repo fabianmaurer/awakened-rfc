@@ -740,6 +740,13 @@ def update (argsList):
 		screen = HandleInputMap.get(argsList[0])
 		screen.update(argsList[1])
 
+def onLandBattlePresentationStep(argsList=None):
+	mainInterface.updateLandBattlePlayback(nativeStep=True)
+	mainInterface.updateLandBattleMapBars(0)
+
+def onLandBattlePresentationUpdate(argsList):
+	return mainInterface.updateLandBattleMapBars(argsList[0])
+
 def onClose (argsList):
 	# allows overides for mods
 	if (CvScreenUtilsInterface.getScreenUtils().onClose(argsList)):

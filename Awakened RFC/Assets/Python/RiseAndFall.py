@@ -388,6 +388,9 @@ class RiseAndFall:
                         utils.setGoal(iMaya, 2, 0)
                 elif (gc.getGame().getStartTurn() != 0): #late start condition (800BC)
                         self.assign800BCTechs()
+                        for iPlayer in range(con.iNumPlayers):
+                                if gc.getPlayer(iPlayer).isAlive():
+                                        self.grantSplitStartingTechs(iPlayer)
                         pEgypt.changeGold(50)
                         pIndia.changeGold(50)
                         pChina.changeGold(80)
@@ -419,6 +422,8 @@ class RiseAndFall:
                         self.create600ADstartingUnits()
                 else:
                         self.create800BCstartingUnits()
+                        import Barbs
+                        Barbs.Barbs().spawnGreekCityStates(gc.getGame().getGameTurn())
 
                 # set starting gold
                 pGreece.changeGold(100)
@@ -586,6 +591,8 @@ class RiseAndFall:
                 else:
                         iFirstSpawn = iKhmer
                 for iLoopCiv in range(iFirstSpawn, iNumMajorPlayers):
+                        if iLoopCiv == con.iEasternRome:
+                                continue
                         if (iGameTurn >= con.tBirth[iLoopCiv] - geo.turns(2) and iGameTurn <= con.tBirth[iLoopCiv] + geo.turns(6)):
                                 self.initBirth(iGameTurn, con.tBirth[iLoopCiv], iLoopCiv)
                         # The birth phase can set the actual two-turn flip delay.
@@ -755,36 +762,8 @@ class RiseAndFall:
             
 
         def fragmentIndependents(self):
-
-                if (pIndependent.getNumCities() > 8 or pIndependent2.getNumCities() > 8 ):
-                        iBigIndependent = -1
-                        iSmallIndependent = -1
-                        if (pIndependent.getNumCities() > 2*pIndependent2.getNumCities()):
-                                iBigIndependent = iIndependent
-                                iSmallIndependent = iIndependent2
-                        if (2*pIndependent.getNumCities() < 2*pIndependent2.getNumCities()):
-                                iBigIndependent = iIndependent2
-                                iSmallIndependent = iIndependent
-                        if (iBigIndependent != -1):
-                                iDivideCounter = 0
-                                iCounter = 0
-                                cityList = []
-                                apCityList = PyPlayer(iBigIndependent).getCityList()
-                                for pCity in apCityList:
-                                        iDivideCounter += 1 #convert 3 random cities cycling just once
-                                        if (iDivideCounter % 2 == 1):
-                                                city = pCity.GetCy()
-                                                pCurrent = gc.getMap().plot(city.getX(), city.getY())                                        
-                                                utils.cultureManager((city.getX(),city.getY()), 50, iSmallIndependent, iBigIndependent, False, True, True)
-                                                utils.flipUnitsInCityBefore((city.getX(),city.getY()), iSmallIndependent, iBigIndependent)                            
-                                                self.setTempFlippingCity((city.getX(),city.getY()))
-                                                utils.flipCity((city.getX(),city.getY()), 0, 0, iSmallIndependent, [iBigIndependent])   #by trade because by conquest may raze the city
-                                                utils.flipUnitsInCityAfter(self.getTempFlippingCity(), iSmallIndependent)
-                                                iCounter += 1
-                                                if (iCounter == 3):
-                                                        return
-
-
+                # Exploratory single-owner mode: leave slot 39 reserved.
+                return
 
         def fragmentBarbarians(self, iGameTurn):
 
@@ -812,7 +791,7 @@ class RiseAndFall:
                                                                         if (iDivideCounter % 4 == 0):
                                                                                 iNewCiv = iIndependent
                                                                         elif (iDivideCounter % 4 == 1):
-                                                                                iNewCiv = iIndependent2
+                                                                                iNewCiv = iIndependent
                                                                         if (iDivideCounter % 4 == 0 or iDivideCounter % 4 == 1):
                                                                                 utils.cultureManager((city.getX(),city.getY()), 50, iNewCiv, iBarbarian, False, True, True)
                                                                                 utils.flipUnitsInCityBefore((city.getX(),city.getY()), iNewCiv, iBarbarian)                            
@@ -882,11 +861,12 @@ class RiseAndFall:
                             
 
         def collapseByBarbs(self, iGameTurn):
+                import RomanEmpire
                 for iCiv in range(iNumPlayers):
-                        if utils.isIndependentMinor(iCiv):
+                        if utils.isIndependentMinor(iCiv) or RomanEmpire.hasPartitionGrace(iCiv, iGameTurn):
                                 continue
                         if (gc.getPlayer(iCiv).isHuman() == 0 and gc.getPlayer(iCiv).isAlive()):
-                                if (iGameTurn >= con.tBirth[iCiv] + geo.turns(25)):
+                                if not RomanEmpire.hasBirthCollapseProtection(iCiv, iGameTurn):
                                         iNumCities = gc.getPlayer(iCiv).getNumCities()
                                         iLostCities = 0
                                         for x in range(*geo.value('RiseAndFall.range_3')):
@@ -910,21 +890,20 @@ class RiseAndFall:
                                         # as the original barbarian-held-city threshold.
                                         if (iNumCities > 0 and iLostCities >= 2 and iLostCities*2 > iNumCities and iStability < -20):
                                                 print ("COLLAPSE BY BARBS", gc.getPlayer(iCiv).getCivilizationAdjective(0))
-                                                import RomanEmpire
-                                                if (not RomanEmpire.handleProvincialLoss(iCiv, 'barbarian_city_losses')):
-                                                        utils.pickFragmentation(iCiv, iIndependent, iIndependent2, iBarbarian, False, reason='barbarian_city_losses')
+                                                utils.pickFragmentation(iCiv, iIndependent, iIndependent2, iBarbarian, False, reason='barbarian_city_losses')
 
         def collapseGeneric(self, iGameTurn):
+                import RomanEmpire
                 #lNumCitiesNew = con.l0Array
                 lNumCitiesNew = con.l0ArrayTotal #for late start
                 for iCiv in range(iNumTotalPlayers):
-                        if utils.isIndependentMinor(iCiv):
+                        if utils.isIndependentMinor(iCiv) or RomanEmpire.hasPartitionGrace(iCiv, iGameTurn):
                                 continue
                         if (iCiv < iNumActivePlayers or (iCiv == iCeltia and gc.getPlayer(con.iCeltia).getCivilizationType() == 4)): #late start condition (RFCMP)
                                 pCiv = gc.getPlayer(iCiv)
                                 teamCiv = gc.getTeam(pCiv.getTeam())
                                 if (pCiv.isAlive()):
-                                        if (iGameTurn >= con.tBirth[iCiv] + geo.turns(25)):
+                                        if not RomanEmpire.hasBirthCollapseProtection(iCiv, iGameTurn):
                                                 lNumCitiesNew[iCiv] = pCiv.getNumCities()
                                                 iPreviousCities = self.getNumCities(iCiv)
                                                 iLostCities = iPreviousCities - lNumCitiesNew[iCiv]
@@ -956,22 +935,20 @@ class RiseAndFall:
                                                                                 bVassal = True
                                                                                 break
                                                                 if (not bVassal):
-                                                                        import RomanEmpire
-                                                                        if (not RomanEmpire.handleProvincialLoss(iCiv, 'city_count_halved')):
-                                                                                utils.pickFragmentation(iCiv, iIndependent, iIndependent2, -1, False, reason='city_count_halved')
-                                                                        self.setNumCities(iCiv, pCiv.getNumCities())
+                                                                        utils.pickFragmentation(iCiv, iIndependent, iIndependent2, -1, False, reason='city_count_halved')
                                                 else:
                                                         self.setNumCities(iCiv, lNumCitiesNew[iCiv])
 
         def collapseMotherland(self, iGameTurn):
+                import RomanEmpire
                 #collapses if completely out of broader areas
                 for iCiv in range(iNumPlayers):
-                        if utils.isIndependentMinor(iCiv):
+                        if utils.isIndependentMinor(iCiv) or RomanEmpire.hasPartitionGrace(iCiv, iGameTurn):
                                 continue
                         pCiv = gc.getPlayer(iCiv)
                         teamCiv = gc.getTeam(pCiv.getTeam())
                         if (pCiv.isHuman() == 0 and pCiv.isAlive() and pCiv.getNumCities() > 0):
-                                if (iGameTurn >= con.tBirth[iCiv] + geo.turns(25)):
+                                if not RomanEmpire.hasBirthCollapseProtection(iCiv, iGameTurn):
                                         bSafe = False
                                         for x in range(tCoreAreasTL[iCiv][0], tCoreAreasBR[iCiv][0]+1):
                                                 for y in range(tCoreAreasTL[iCiv][1], tCoreAreasBR[iCiv][1]+1):
@@ -1160,9 +1137,6 @@ class RiseAndFall:
 
                                         if (len(cityList)):
                                                 iNewCiv = iIndependent
-                                                iRndNum = utils.getFakeRandNum(2, 'random independent')
-                                                if (iRndNum % 2 == 0):
-                                                        iNewCiv = iIndependent2  
                                                 if (iPlayer == con.iAztecs or \
                                                     iPlayer == con.iInca or \
                                                     iPlayer == con.iMaya or \
@@ -1571,7 +1545,8 @@ class RiseAndFall:
                         return # Korea is already authored in the later starts.
                 if iCiv == iMongolia and con.isMongolianBirthReplaced():
                         return
-                if (iCurrentTurn == iBirthYear-geo.turns(1) + geo.turns(self.getSpawnDelay(iCiv)) + geo.turns(self.getFlipsDelay(iCiv))):
+                iFlipsDelay = self.getFlipsDelay(iCiv)
+                if (iCurrentTurn == iBirthYear-geo.turns(1) + geo.turns(self.getSpawnDelay(iCiv)) + geo.turns(iFlipsDelay)):
                         if (iCiv == iMongolia and not pMongolia.isAlive() and
                             self.getFlipsDelay(iCiv) == 0 and gc.getPlayer(con.iXiongnu).isAlive()):
                                 # Resolve once, before any Mongolian territory flips or unrest.
@@ -1665,6 +1640,11 @@ class RiseAndFall:
                         else:
                                 print ( "setBirthType again: flips" )
                                 self.birthInFreeRegion(iCiv, tCapital, tTopLeft, tBottomRight)
+
+                        # Wait until Greece's birth flips are finished so the poleis stay independent.
+                        if iCiv == iGreece and pGreece.isAlive() and iFlipsDelay == self.getFlipsDelay(iCiv):
+                                import Barbs
+                                Barbs.Barbs().spawnGreekCityStates(iCurrentTurn)
 
 
 
@@ -2227,6 +2207,37 @@ class RiseAndFall:
                                 utils.makeUnit(con.iArcher, iCiv, tSeaPlot, 1)
 
                         
+        def createPersianConquestArmy(self, tPlot):
+                for iUnit, iCount, eRole in (
+                        (con.iPersiaImmortal, 8, UnitAITypes.UNITAI_ATTACK_CITY),
+                        (con.iChariot, 4, UnitAITypes.UNITAI_ATTACK),
+                        (con.iPersiaImmortal, 2, UnitAITypes.UNITAI_COUNTER)):
+                        for i in range(iCount):
+                                pPersia.initUnit(iUnit, tPlot[0], tPlot[1], eRole, DirectionTypes.DIRECTION_SOUTH)
+
+                game = gc.getGame()
+                data = pickle.loads(game.getScriptData())
+                data['persianSpawnWar'] = True
+                game.setScriptData(pickle.dumps(data))
+                if pPersia.isAlive():
+                        self.startPersianSpawnWar()
+
+        def startPersianSpawnWar(self):
+                game = gc.getGame()
+                if not game.getScriptData():
+                        return
+                data = pickle.loads(game.getScriptData())
+                if not data.pop('persianSpawnWar', False):
+                        return
+                game.setScriptData(pickle.dumps(data))
+                if not pBabylonia.isAlive() or pPersia.getTeam() == pBabylonia.getTeam():
+                        return
+                team = gc.getTeam(pPersia.getTeam())
+                target = pBabylonia.getTeam()
+                team.meet(target, False)
+                if team.canDeclareWar(target):
+                        team.declareWar(target, False, WarPlanTypes.WARPLAN_TOTAL)
+
         def warOnSpawn(self):
                 if Scenario1453AD.isScenario():
                         return # Diplomacy is authored in the 1453 map.
@@ -2362,7 +2373,8 @@ class RiseAndFall:
 
         def createMongolianArmy(self, iCiv, tPlot):
                 # Share the combat force between the normal birth and its Xiongnu replacement.
-                utils.makeUnit(con.iLongbowman, iCiv, tPlot, 3)
+                utils.makeUnit(con.iLongbowman, iCiv, tPlot, 1)
+                utils.makeUnit(con.iPikeman, iCiv, tPlot, 2)
                 utils.makeUnit(con.iCrossbowman, iCiv, tPlot, 2)
                 utils.makeUnit(con.iHorseArcher, iCiv, tPlot, 2)
                 utils.makeUnit(con.iMongolKeshik, iCiv, tPlot, 4)
@@ -2410,8 +2422,9 @@ class RiseAndFall:
 
                 if iCiv == con.iXiongnu:
                         player = gc.getPlayer(iCiv)
+                        utils.grantUnitMastery(iCiv, "HORSE_ARCHER")
                         utils.makeUnit(con.iSettler, iCiv, tPlot, 1)
-                        utils.makeUnit(con.iSpearman, iCiv, tPlot, 4)
+                        utils.makeUnit(gc.getInfoTypeForString("UNIT_LIGHT_SPEARMAN"), iCiv, tPlot, 4)
                         for i in range(2):
                                 player.initUnit(con.iArcher, tPlot[0], tPlot[1], UnitAITypes.UNITAI_CITY_DEFENSE, DirectionTypes.DIRECTION_SOUTH)
                                 player.initUnit(con.iHorseArcher, tPlot[0], tPlot[1], UnitAITypes.UNITAI_PILLAGE, DirectionTypes.DIRECTION_SOUTH)
@@ -2435,13 +2448,11 @@ class RiseAndFall:
                         if (tSeaPlot):
                                 #utils.makeUnit(con.iWorkBoat, iCiv, tSeaPlot, 1)
                                 pGreece.initUnit(con.iGalley, tSeaPlot[0], tSeaPlot[1], UnitAITypes.UNITAI_SETTLER_SEA, DirectionTypes.DIRECTION_SOUTH)
-                                utils.makeUnit(con.iSettler, iCiv, tSeaPlot, 1)
                                 utils.makeUnit(con.iWarrior, iCiv, tSeaPlot, 1)
                 if (iCiv == iPersia):
                         utils.makeUnit(con.iSettler, iCiv, tPlot, 2)
                         utils.makeUnit(con.iArcher, iCiv, tPlot, 4)
-                        utils.makeUnit(con.iPersiaImmortal, iCiv, tPlot, 6)
-                        utils.makeUnit(con.iChariot, iCiv, tPlot, 4)
+                        self.createPersianConquestArmy(tPlot)
                 if (iCiv == iCarthage):
                         utils.makeUnit(con.iSettler, iCiv, tPlot, 1)
                         utils.makeUnit(con.iArcher, iCiv, tPlot, 3)
@@ -2457,6 +2468,7 @@ class RiseAndFall:
                                 pCarthage.initUnit(con.iGalley, tSeaPlot[0], tSeaPlot[1], UnitAITypes.UNITAI_ASSAULT_SEA, DirectionTypes.DIRECTION_SOUTH)
                                 pCarthage.initUnit(con.iTrireme, tSeaPlot[0], tSeaPlot[1], UnitAITypes.UNITAI_ESCORT_SEA, DirectionTypes.DIRECTION_SOUTH)
                 if (iCiv == iRome):
+                        pRome.setRomanGoldenAge(True)
                         utils.makeUnit(con.iSettler, iCiv, tPlot, 3)
                         utils.makeUnit(con.iArcher, iCiv, tPlot, 3)
                         utils.makeUnit(con.iRomePraetorian, iCiv, tPlot, 4)
@@ -2539,6 +2551,7 @@ class RiseAndFall:
                         utils.makeUnit(con.iSwordsman, iCiv, tPlot, 2)
                         utils.makeUnit(con.iAxeman, iCiv, tPlot, 3)
                 if (iCiv == iEngland):
+                        utils.grantUnitMastery(iCiv, "LONGBOWMAN")
                         utils.makeUnit(con.iSettler, iCiv, tPlot, 3)
                         utils.makeUnit(con.iLongbowman, iCiv, tPlot, 3)
                         tSeaPlot = self.findSeaPlots(tPlot, 1, iCiv)
@@ -2574,6 +2587,7 @@ class RiseAndFall:
                         utils.makeUnit(con.iSettler, iCiv, tPlot, 3)
                         utils.makeUnit(con.iMaliSkirmisher, iCiv, tPlot, 5)
                 if (iCiv == iTurkey):
+                        utils.grantUnitMastery(iCiv, "CANNON")
                         utils.makeUnit(con.iSettler, iCiv, tPlot, 3)
                         utils.makeUnit(con.iLongbowman, iCiv, tPlot, 2)
                         utils.makeUnit(con.iCrossbowman, iCiv, tPlot, 3)
@@ -2811,9 +2825,8 @@ class RiseAndFall:
 
                 utils.makeUnit(con.iSettler, iPersia, tCapitals[iPersia], 2)
                 utils.makeUnit(con.iArcher, iPersia, tCapitals[iPersia], 4)
-                utils.makeUnit(con.iPersiaImmortal, iPersia, tCapitals[iPersia], 6)
-                utils.makeUnit(con.iChariot, iPersia, tCapitals[iPersia], 4)
                 utils.makeUnit(con.iWorker, iPersia, tCapitals[iPersia], 2)
+                self.createPersianConquestArmy(tCapitals[iPersia])
 
                 utils.makeUnit(con.iSettler, iCarthage, tCapitals[iCarthage], 1)
                 utils.makeUnit(con.iArcher, iCarthage, tCapitals[iCarthage], 3)
@@ -2830,6 +2843,7 @@ class RiseAndFall:
                         pCarthage.initUnit(con.iGalley, tSeaPlot[0], tSeaPlot[1], UnitAITypes.UNITAI_ASSAULT_SEA, DirectionTypes.DIRECTION_SOUTH)
                         pCarthage.initUnit(con.iTrireme, tSeaPlot[0], tSeaPlot[1], UnitAITypes.UNITAI_ESCORT_SEA, DirectionTypes.DIRECTION_SOUTH)
 
+                pRome.setRomanGoldenAge(True)
                 utils.makeUnit(con.iSettler, iRome, tCapitals[iRome], 3)
                 utils.makeUnit(con.iArcher, iRome, tCapitals[iRome], 3)
                 utils.makeUnit(con.iRomePraetorian, iRome, tCapitals[iRome], 4)
@@ -3374,7 +3388,6 @@ class RiseAndFall:
                 teamRome.setHasTech(con.iPottery, True, iCiv, False, False)
                 #teamRome.setHasTech(con.iCodeOfLaws, True, iCiv, False, False) founds Confucianism
                 teamRome.setHasTech(con.iHunting, True, iCiv, False, False)
-                teamRome.setHasTech(con.iArchery, True, iCiv, False, False)
                 teamRome.setHasTech(con.iAnimalHusbandry, True, iCiv, False, False)
                 teamRome.setHasTech(con.iAgriculture, True, iCiv, False, False)
 
@@ -3390,10 +3403,24 @@ class RiseAndFall:
                 teamJapan.setHasTech(con.iHunting, True, iCiv, False, False)
                 teamJapan.setHasTech(con.iArchery, True, iCiv, False, False)
 
+        def grantSplitStartingTechs(self, iCiv):
+                team = gc.getTeam(gc.getPlayer(iCiv).getTeam())
+                for iKnown, sGrant in (
+                        (con.iHorsebackRiding, "TECH_MOUNTED_WARFARE"),
+                        (con.iGuilds, "TECH_CHIVALRY"),
+                        (con.iEngineering, "TECH_SIEGECRAFT"),
+                        (con.iEngineering, "TECH_HYDRAULICS"),
+                        (con.iCompass, "TECH_MARITIME_TRADE"),
+                        (con.iCodeOfLaws, "TECH_JURISPRUDENCE")):
+                        iGrant = gc.getInfoTypeForString(sGrant)
+                        if team.isHasTech(iKnown) and not team.isHasTech(iGrant):
+                                team.setHasTech(iGrant, True, iCiv, False, False)
+
         def assignTechs( self, iCiv ):
                 import IndianCivs
                 if IndianCivs.isIndian(iCiv):
                         IndianCivs.grantTechs(iCiv)
+                        self.grantSplitStartingTechs(iCiv)
                         return
                 if iCiv == con.iMississippians:
                         import NativeAmerica
@@ -3405,7 +3432,8 @@ class RiseAndFall:
                         team = gc.getTeam(gc.getPlayer(iCiv).getTeam())
                         for tech in (con.iAgriculture, con.iTheWheel, con.iHunting, con.iArchery,
                                      con.iMining, con.iBronzeWorking, con.iAnimalHusbandry,
-                                     con.iHorsebackRiding, con.iPottery, con.iWriting):
+                                     con.iHorsebackRiding, con.iPottery, con.iWriting,
+                                     gc.getInfoTypeForString("TECH_MILITIA")):
                                 team.setHasTech(tech, True, iCiv, False, False)
 
                 #popup = Popup.PyPopup()
@@ -3477,11 +3505,9 @@ class RiseAndFall:
                         teamRome.setHasTech(con.iTheWheel, True, iCiv, False, False)
                         teamRome.setHasTech(con.iPottery, True, iCiv, False, False)
                         teamRome.setHasTech(con.iWriting, True, iCiv, False, False)
-                        teamRome.setHasTech(con.iMathematics, True, iCiv, False, False)
                         #teamRome.setHasTech(con.iCodeOfLaws, True, iCiv, False, False) founds Confucianism
                         teamRome.setHasTech(con.iAlphabet, True, iCiv, False, False)
                         teamRome.setHasTech(con.iHunting, True, iCiv, False, False)
-                        teamRome.setHasTech(con.iArchery, True, iCiv, False, False)
                         teamRome.setHasTech(con.iAnimalHusbandry, True, iCiv, False, False)
                 if (iCiv == iJapan):
                         teamJapan.setHasTech(con.iMining, True, iCiv, False, False)
@@ -3960,6 +3986,7 @@ class RiseAndFall:
                         for x in range(con.iHunting, con.iRifling+1):
                                 teamAmerica.setHasTech(x, True, iCiv, False, False)
 
+                self.grantSplitStartingTechs(iCiv)
                 self.hitNeighboursStability(iCiv)
 
         def hitNeighboursStability( self, iCiv ):

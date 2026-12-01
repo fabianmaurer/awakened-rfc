@@ -1,5 +1,77 @@
 # AI-only observer recordings
 
+## Standalone land-battle simulator
+
+Run the simulator with Python 3.10 or later. It reads the checkout's unit and
+promotion XML, the combat profiles from `CvLandBattle.cpp`, and the generated
+Unit Mastery rewards. A single trial shows formations, damage and morale by
+phase. Batches report wins, mutual disengagements and survivors after rout
+losses.
+
+```powershell
+python -B testing/simulate_land_battle.py --list
+python -B testing/simulate_land_battle.py forest-specialists --seed 12
+python -B testing/simulate_land_battle.py legions-vs-axemen --trials 100 --seed 1
+python -B testing/simulate_land_battle.py my-battle.json
+python -B testing/assess_unit_catalogue.py --trials 24
+python -B testing/assess_unit_catalogue.py --probes-only --trials 160 --seed 101
+python -B testing/assess_unit_catalogue.py --new-units --trials 160 --seed 101
+```
+
+The catalogue screen compares groups of the same size in a shared lineup on
+open ground, in forest and at a city with 40% defense. It reports the XML
+production cost of each replacement group. Unique units face their class
+defaults. Standard units face a reference for their combat role and technology
+window. A score counts half a point for mutual disengagement. Each pairing
+uses the same seeds in both attack directions. The focused comparisons also
+try specific counters, mixed forces and comparable production budgets.
+
+Use `UNIT_LIGHT_SPEARMAN`, `UNIT_LIGHT_CAVALRY` and
+`UNIT_HEAVY_SWORDSMAN` in custom battles to compare the new units.
+Light Cavalry fills the generic mounted slot. The Mongols and Xiongnu
+train `UNIT_HORSE_ARCHER` in that slot. Scenario authors choose which unit
+appears in each army.
+
+A custom scenario supplies two lists of unit groups. Use `width_techs` for
+actual technology-based frontage, `width` for a shared field width, or an
+optional `era` shorthand for earlier scenarios. Field width defaults to three.
+Reinforcements are keyed by the contact round before which they arrive.
+
+```json
+{
+  "width_techs": {
+    "attackers": ["TECH_IRON_WORKING"],
+    "defenders": []
+  },
+  "terrain": "forest",
+  "attackers": [
+    {"unit": "UNIT_AXEMAN", "count": 2},
+    {"unit": "UNIT_SPEARMAN", "promotions": ["PROMOTION_WOODSMAN1"]}
+  ],
+  "defenders": [
+    {"unit": "UNIT_ROME_PRAETORIAN", "count": 2, "hp": 85}
+  ],
+  "reinforcements": {
+    "2": {"defenders": [{"unit": "UNIT_ARCHER", "count": 2}]}
+  }
+}
+```
+
+Terrain options are `open`, `hills`, `forest`, `jungle`, `forested-hills`,
+`jungle-hills` and `swamp`. A scenario can also set `city`, effective
+`city_defense` or `immediate_contact`. Unit groups can specify
+`fortify_turns`, a `mastery` rank, and extra `promotions`. Unit XML free
+promotions are automatic. Use `civilization: "CIVILIZATION_DELHI"` on a unit
+group to model Delhi's mounted city attack bonus.
+
+The simulator follows shared-grid deployment, approach fire, simultaneous fire
+and shock, pinning, morale, and withdrawal. It uses Python's seeded RNG and
+assumes retreat tiles are available. Stack composition, effective city
+defense, and reinforcements are scenario inputs. City bombardment between
+rounds, map movement and game callbacks require Civ IV. The older comparison
+scripts (`assess_land_battle.py`, `assess_army_retreats.py` and
+`simulate_historical_battles.py`) reproduce prototype experiments.
+
 ## Native camera timings
 
 Close Civ4 and run `testing/Capture Native Camera Profile.cmd`. It launches the
@@ -253,12 +325,11 @@ confirm scenario setup for each game in the batch. An authenticated WorldBuilder
 hook restricts the human selector to the scenario observer, sets Prince/Normal, and signals the
 launcher when the correct scenario has loaded. Other civilizations still spawn
 and play normally. The launcher brings only its own game window forward and
-sends Enter's physical scan code to advance setup, with at most twelve attempts.
-Setup polling runs every 50 ms. Confirmation retries wait 1, 2, 4, 8 and then
-15 seconds after the preceding key release, following a 500 ms initial readiness
-delay. This spreads retries across slow parallel startup instead of exhausting
-them before the setup UI accepts input. Keyboard focus settles for 300 ms for
-each new game window, and Enter is held for 200 ms for DirectInput polling.
+sends Enter's physical scan code to advance setup. Setup polling runs every
+50 ms, with a 500 ms initial readiness delay. The launcher retries 500 ms
+after each key release, for up to two minutes after the first confirmation.
+Keyboard focus settles for 300 ms for each new game window, and Enter is held
+for 200 ms for DirectInput polling.
 After bringing the game forward it waits for keyboard focus to settle before
 pressing the key. `setup-input.log` records focus waits and each confirmation;
 the launcher prefers an already focused game window, restores minimized game
