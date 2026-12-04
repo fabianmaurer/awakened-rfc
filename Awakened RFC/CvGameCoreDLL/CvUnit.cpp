@@ -2427,6 +2427,7 @@ bool CvUnit::generatePath(const CvPlot* pToPlot, int iFlags, bool bReuse, int* p
 bool CvUnit::canEnterTerritory(TeamTypes eTeam, bool bIgnoreRightOfPassage) const
 {
 	if (!bIgnoreRightOfPassage && GC.getGameINLINE().hasCrusadeAccess(getTeam(), eTeam) && (canFight() || getDomainType() == DOMAIN_SEA)) return true;
+    if (!bIgnoreRightOfPassage && canFight() && GET_TEAM(getTeam()).hasTributaryAccess(eTeam)) return true;
 	if (GET_TEAM(getTeam()).isFriendlyTerritory(eTeam))
 	{
 		return true;

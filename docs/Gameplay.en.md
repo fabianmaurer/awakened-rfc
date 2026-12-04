@@ -133,18 +133,42 @@ base capacity, known technology bonuses and active civic and wonder modifiers.
 Positive modifiers are green; negative
 modifiers are red. The breakdown scrolls when needed.
 
-Non-capital cities may join an existing own vassal or revive an available extinct
-civilization whose historical birth/flip area includes the city. Otherwise,
-only direct independence is offered. Future spawns and human slots are protected.
-Every release resets stored city culture for all civilizations to zero.
-The AI considers vassal releases after sustained 25% overload; independence
-requires at least 50% overload and receives half the release score.
-Voluntary administrative releases cause no city-loss stability shock or
-acquisition stability bonus and do not count toward the city-count collapse check.
+Non-capital cities may be released as independents. Administrative releases
+reset all stored city culture and cause no national city-loss stability shock.
 Automatic secession from lost connectivity retains the ordinary city-loss rules.
-There is no reintegration action. The map symbol also
-marks administration on civic cards and in the city screen. Runtime behavior,
-balance and multiplayer remain unverified.
+
+### Tributary treaties
+
+In diplomacy, a country can offer to become a tributary, including as a peace
+term. Each country keeps its own diplomacy, research, treasury, and armies.
+The treaty grants reciprocal military access and obliges the hegemon to defend
+the tributary against new attacks. Existing wars continue, and the guarantee
+does not apply when the tributary starts a war. The pair can go to war once any
+active peace treaty expires. War between them ends the tribute treaty.
+
+The tribute type is fixed when signing. A tributary can offer to change it
+through diplomacy. AI hegemons weigh their attitude and their need for the new
+payment. In peacetime the AI requires a hegemon with at least 150% of the
+tributary's military power. Each reference turn beyond six adds five percentage
+points to that requirement. Travel uses the fastest route from a hegemon city
+to the tributary's capital, with access through both countries. Roads, harbors and
+transport technologies can shorten that journey. The AI needs a usable route.
+
+All levies are due on the same tenth turn. Two turns before payment, the
+tributary sees the quota and how much it could currently deliver. Gold uses
+average commerce before sliders. Military tribute accrues five hundredths of
+a unit per population per collection, with fractional units carried forward.
+Field units are selected before city garrisons. Food tribute is 25% of average
+base food yield per turn, apportioned by city yield and paid from food stores.
+The hegemon's fastest-growing cities receive it first. If the hegemon permits
+slavery, the tributary can send one slave per 25 population, rounded up, in
+place of that round's regular tribute. This costs local population.
+
+The hegemon sees one total receipt per collection. A shortfall worsens relations
+in proportion to its unpaid share. The hegemon can keep or cancel each treaty
+that fell short. Fully paid collections gradually improve relations. Explicit
+repudiation ends the treaty and costs the tributary 8 stability during its
+first 20 turns.
 
 During an active jihad event, administration penalties are suspended: no overload upkeep surcharge, stability loss or
 production penalty. The distance-based loss-of-control countdown pauses. The
@@ -162,11 +186,9 @@ and state-religion choices account for their actual overload effects.
 Road connections prioritize distant, populous cities, the capital and governor residences.
 For harbors and governor residences, the AI shortlists geographically
 promising locations, then evaluates the best candidate's actual travel-time
-and effort savings using the existing route network. After at least three
-reference turns at 25% or more overload, it may release a suitable peripheral
-city to a vassal, at most once per five reference turns. Capitals, holy cities
-and cities with world wonders are protected. Voluntary release requires an
-eligible vassal slot and avoids severely overloading the recipient.
+and effort savings using the existing route network. At sustained severe overload, the AI may release a suitable peripheral city as
+independent, at most once per five reference turns. Capitals, holy cities and
+cities with world wonders are protected.
 
 State-religion missionaries can target foreign religions in owned cities.
 Missionary demand accounts for these targets; removal weighs administrative

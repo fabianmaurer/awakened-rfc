@@ -140,7 +140,7 @@ HORSE	-3000	lower Volga Don	123	83
 RICE	-3000	Assam	158	63
 RICE	-3000	Bengal	153	62
 RICE	-3000	Odisha	153	61
-RICE	-3000	Yunnan	162	67
+RICE	-3000	Yunnan	160	66
 RICE	-3000	middle Ganges	150	64
 WHEAT	-3000	Gansu Hexi	158	78
 WHEAT	-3000	Shandong	171	76
@@ -164,7 +164,7 @@ HORSE	-3000	Mongolia	162	83
 HORSE	-3000	Ukraine	112	83
 HORSE	-3000	north China	166	78
 RICE	-3000	Mekong	165	56
-RICE	-3000	Red River	163	62
+RICE	-3000	Red River	163	60
 RICE	-3000	central Thailand	163	55
 RICE	-3000	lower Burma	158	57
 RICE	-3000	south India	149	54
@@ -1006,3 +1006,6 @@ SILVER	-3000	Fresnillo Zacatecas	30	65
 SILVER	-3000	Guanajuato La Luz	27	62
 SILVER	-3000	Banska Stiavnica	102	81
 SILVER	-3000	Japan Ikuno	181	73
+WHEAT	-3000	Yarlung valley grain	154	69
+SHEEP	-3000	Lhasa upland flocks	156	70
+HORSE	-3000	Lhasa upland horses	156	71

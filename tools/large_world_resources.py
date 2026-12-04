@@ -370,6 +370,11 @@ def place_resources(plots, origins, axis, data_dir, profile='Earth160x88', atlas
         fields[:] = [f for f in fields if not f.startswith('BonusType=')]
     reserved, additions, catalog, omitted, relief_edits = set(), [], [], [], []
     settlements = set(settlements)
+    homeland_rice = {'Red River': (163, 60), 'Yunnan': (160, 66)}
+    tibetan_bonuses = (('WHEAT', 'Yarlung valley grain', (154, 69)),
+                       ('SHEEP', 'Lhasa upland flocks', (156, 70)),
+                       ('HORSE', 'Lhasa upland horses', (156, 71)))
+    homeland_sites = set(homeland_rice.values()) | {pos for _, _, pos in tibetan_bonuses} if review else set()
     crete_land = {pos for pos, origin in origins.items()
                   if origin in ((68, 39), (69, 39)) and 'PlotType=3' not in plots[pos]} if review else set()
     width = max(x for x, y in plots) + 1
@@ -463,7 +468,7 @@ def place_resources(plots, origins, axis, data_dir, profile='Earth160x88', atlas
             # No long-distance relocation; each coordinate describes a local
             # regional envelope within 3.2 enlarged tiles of the anchor.
             if (abs(dx) > 3 or abs(dy) > 3 or dx*dx+dy*dy > 10
-                    or pos in reserved or pos in settlements):
+                    or pos in reserved or pos in settlements or pos in homeland_sites):
                 continue
             if any('_IMPASSABLE' in f or 'FEATURE_ICE' in f for f in fields) or 'PlotType=0' in fields:
                 continue
@@ -569,6 +574,23 @@ def place_resources(plots, origins, axis, data_dir, profile='Earth160x88', atlas
         review_xl_metals(plots, catalog, reserved, settlements)
         review_xl_bengal(plots, catalog, reserved, settlements)
         removals = review_xl_ivory(plots, catalog, reserved, settlements, additions)
+        # Keep the existing rice deposits in immediate reach of the two capitals.
+        for label, pos in sorted(homeland_rice.items()):
+            entry = next(site for site in catalog if site[:3] == ('RICE', -3000, label))
+            if pos in reserved or pos in settlements or 'PlotType=2' not in plots[pos]:
+                raise ValueError('Invalid homeland rice site: ' + label)
+            plots[entry[3]].remove('BonusType=BONUS_RICE')
+            reserved.remove(entry[3])
+            plots[pos].append('BonusType=BONUS_RICE')
+            reserved.add(pos)
+            catalog[catalog.index(entry)] = ('RICE', -3000, label, pos)
+        # The atlas has no barley bonus. Wheat represents the Yarlung grain crop.
+        for bonus, label, pos in tibetan_bonuses:
+            if pos in reserved or pos in settlements or pos not in accessible_land:
+                raise ValueError('Invalid Tibetan homeland resource: ' + label)
+            plots[pos].append('BonusType=BONUS_' + bonus)
+            reserved.add(pos)
+            catalog.append((bonus, -3000, label, pos))
         omitted[:] = [site for site in omitted if site not in XL_METAL_REPLACED]
     # Swamp is decorative terrain art, not a traded economic resource. Rebuild
     # it from the finished marsh rather than retaining source-map positions.

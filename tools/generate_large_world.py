@@ -27,6 +27,7 @@ DESCRIPTION = 'TXT_KEY_ARFC_LARGE_WORLD_DESC'
 ATLAS_NAME = 'LargeWorldResources.tsv'
 XL_CAPITAL_OVERRIDES = {4: (109, 67)}  # Athens on Attica's outer Aegean coast.
 XL_GREEK_CITY_STATES = (('Sparta', (105, 65)), ('Miletos', (112, 70)), ('Byzantion', (110, 73)))
+XL_FUTURE_CAPITALS = {(155, 70), (160, 67), (164, 60)}  # Lhasa, Nanzhao, Red River delta.
 
 
 def resource_free_settlements(profile_values):
@@ -1226,12 +1227,27 @@ def make_map(profile_values):
             if feature:
                 fields.append('FeatureType=FEATURE_%s, FeatureVariety=%d' % (feature, int(feature == 'FOREST')))
         barriers[region] += 1
+    if NAME == 'Earth200x110':
+        # Jerusalem sits in the Judean hills, west of the drier Jordan Valley.
+        relief = {(118, 62): ('PLAINS', 1), (120, 63): ('PLAINS', 2)}
+        # The Lhasa tributary and farmable pockets south of the plateau uplands.
+        relief.update({(154, 69): ('GRASS', 2), (155, 69): ('GRASS', 2),
+                       (155, 70): ('PLAINS', 2), (156, 71): ('PLAINS', 2)})
+        # Lake Erhai and the small basin below it, enclosed by the Yunnan ranges.
+        relief.update({(160, 68): ('COAST', 3), (160, 67): ('GRASS', 2),
+                       (160, 66): ('GRASS', 2)})
+        for pos, (terrain, plot) in relief.items():
+            fields = plots[pos]
+            fields[:] = [f for f in fields if not f.startswith(('TerrainType=', 'PlotType=', 'FeatureType='))]
+            fields.extend(('TerrainType=TERRAIN_' + terrain, 'PlotType=%d' % plot))
+        for y in range(68, 71):
+            plots[155, y].extend(('isWOfRiver', 'RiverNSDirection=2'))
     # Every major birth must remain a legal land start, including future civs.
     for pos in profile_values['Consts.tCapitals']:
         if not usable(plots[pos]) or any('_IMPASSABLE' in s for s in plots[pos]):
             raise ValueError('Invalid civilization start: ' + str(pos))
     if NAME == 'Earth200x110':
-        for pos in resource_free_settlements(profile_values) | event_sites:
+        for pos in resource_free_settlements(profile_values) | event_sites | XL_FUTURE_CAPITALS:
             if not usable(plots[pos]) or any('_IMPASSABLE' in s for s in plots[pos]):
                 raise ValueError('Invalid historical/setup site: ' + str(pos))
     # Resource history is a separate final authoring pass. It sees the finished
@@ -1262,6 +1278,8 @@ def make_map(profile_values):
                 continue
             fields.append('FeatureType=FEATURE_JUNGLE, FeatureVariety=0')
     valleys = correct_floodplains(plots, origins) if review else set()
+    if review:
+        valleys.update(((154, 69), (155, 69), (155, 70), (160, 66), (160, 67)))
     from large_world_resources import place_resources, FIELDS
     event_fisheries = ()
     if review:
@@ -1275,7 +1293,7 @@ def make_map(profile_values):
                     review=review, protected=protected, valleys=valleys,
                     event_fisheries=event_fisheries,
                     island_regions=island_regions,
-                    settlements=resource_free_settlements(profile_values) if review else ())
+                    settlements=(resource_free_settlements(profile_values) | XL_FUTURE_CAPITALS) if review else ())
     if review:
         # Open dry savanna replaces the Sahara's southern encroachment;
         # preserve genuine river floodplains and the inland delta's marsh.

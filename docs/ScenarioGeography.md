@@ -111,3 +111,10 @@ tiles on the eastern approach. These terrain changes apply across the standard,
 Large and XL scenarios. The large-world generator inherits them from the
 standard 3000 BC map; capital coordinates, resources and unique powers retain
 their existing rules.
+
+Both XL starts prepare four future homelands. Jerusalem `(118, 62)` sits on a
+hill with existing farms and pasture resources nearby. The Red River delta
+site `(164, 60)` has rice one tile west. Lhasa `(155, 70)` has a narrow river
+valley with grain, sheep and horses nearby. The future Nanzhao capital
+`(160, 67)` has Lake Erhai immediately north and a rice field immediately
+south, with mountains around the basin.

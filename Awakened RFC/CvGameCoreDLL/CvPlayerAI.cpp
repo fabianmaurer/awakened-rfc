@@ -38,6 +38,35 @@
 #define CIVIC_CHANGE_DELAY			(25)
 #define RELIGION_CHANGE_DELAY		(15)
 
+static int tributePreference(const CvPlayerAI& hegemon, int iType)
+{
+    switch (iType)
+    {
+    case CvTeam::TRIBUTE_GOLD:
+        return hegemon.AI_isFinancialTrouble() ? 9 : 5;
+    case CvTeam::TRIBUTE_MILITARY:
+        return GET_TEAM(hegemon.getTeam()).getAtWarCount(true) > 0 ? 8 : 3;
+    case CvTeam::TRIBUTE_FOOD:
+    {
+        int iLoop;
+        int surplus = 0;
+        for (CvCity* city = hegemon.firstCity(&iLoop); city; city = hegemon.nextCity(&iLoop))
+            surplus += city->foodDifference();
+        return surplus < hegemon.getNumCities() ? 7 : 3;
+    }
+    case CvTeam::TRIBUTE_SLAVES:
+        return hegemon.isCivic((CivicTypes)GC.getInfoTypeForString("CIVIC_SLAVERY")) ? 4 : 0;
+    default:
+        return 0;
+    }
+}
+
+static int preferredMilitaryTribute(const CvPlayerAI& hegemon)
+{
+    return tributePreference(hegemon, CvTeam::TRIBUTE_MILITARY) >
+        tributePreference(hegemon, CvTeam::TRIBUTE_GOLD) ? CvTeam::TRIBUTE_MILITARY : CvTeam::TRIBUTE_GOLD;
+}
+
 static bool isResearchingEndlessTech(const CvPlayer& kPlayer)
 {
     const TechTypes eTech = kPlayer.getCurrentResearch();
@@ -137,7 +166,7 @@ static void planMediterraneanWar(CvPlayerAI& player)
         if (ancient && !owner.isMinorCiv() && team.AI_getAttitude(owner.getTeam()) >= ATTITUDE_PLEASED)
             continue;
         // A shared independent slot can have cities well outside this theater.
-        if (!owner.isMinorCiv() && GET_TEAM(owner.getTeam()).getDefensivePower() > team.getPower(true))
+        if (!owner.isMinorCiv() && GET_TEAM(owner.getTeam()).getDefensivePower(team.getID()) > team.getPower(true))
             continue;
         int cityLoop;
         for (CvCity* city = owner.firstCity(&cityLoop); city; city = owner.nextCity(&cityLoop))
@@ -797,7 +826,7 @@ void CvPlayerAI::AI_doPeace()
 									{
 										bool bOffered = false;
 
-										setTradeItem(&item, TRADE_SURRENDER);
+										setTradeItem(&item, TRADE_SURRENDER, preferredMilitaryTribute(GET_PLAYER((PlayerTypes)iI)));
 
 										if (canTradeItem((PlayerTypes)iI, item, true))
 										{
@@ -6078,7 +6107,7 @@ bool CvPlayerAI::AI_demandRebukedSneak(PlayerTypes ePlayer) const
 
 	if (GC.getGameINLINE().getSorenRandNum(100, "AI Demand Rebuked") < GC.getLeaderHeadInfo(getPersonalityType()).getDemandRebukedSneakProb())
 	{
-		if (GET_TEAM(getTeam()).getPower(true) > GET_TEAM(GET_PLAYER(ePlayer).getTeam()).getDefensivePower())
+		if (GET_TEAM(getTeam()).getPower(true) > GET_TEAM(GET_PLAYER(ePlayer).getTeam()).getDefensivePower(getTeam()))
 		{
 			return true;
 		}
@@ -6101,7 +6130,7 @@ bool CvPlayerAI::AI_demandRebukedWar(PlayerTypes ePlayer) const
 	// needs to be async because it only happens on the computer of the player who is in diplomacy...
 	if (GC.getASyncRand().get(100, "AI Demand Rebuked ASYNC") < GC.getLeaderHeadInfo(getPersonalityType()).getDemandRebukedWarProb())
 	{
-		if (GET_TEAM(getTeam()).getPower(true) > GET_TEAM(GET_PLAYER(ePlayer).getTeam()).getDefensivePower())
+		if (GET_TEAM(getTeam()).getPower(true) > GET_TEAM(GET_PLAYER(ePlayer).getTeam()).getDefensivePower(getTeam()))
 		{
 			if (GET_TEAM(getTeam()).AI_isAllyLandTarget(GET_PLAYER(ePlayer).getTeam()))
 			{
@@ -7234,6 +7263,29 @@ bool CvPlayerAI::AI_goldDeal(const CLinkList<TradeData>* pList) const
 
 bool CvPlayerAI::AI_considerOffer(PlayerTypes ePlayer, const CLinkList<TradeData>* pTheirList, const CLinkList<TradeData>* pOurList, int iChange) const
 {
+    const CvPlayerAI& payer = GET_PLAYER(ePlayer);
+    for (CLLNode<TradeData>* offer = pTheirList->head(); offer; offer = pTheirList->next(offer))
+    {
+        const TradeData& item = offer->m_data;
+        if (item.m_eItemType == TRADE_VASSAL || item.m_eItemType == TRADE_SURRENDER)
+        {
+            if (!payer.canTradeItem(getID(), item, item.m_eItemType == TRADE_SURRENDER)) return false;
+            for (CLLNode<TradeData>* cost = pOurList->head(); cost; cost = pOurList->next(cost))
+            {
+                if (cost->m_data.m_eItemType != TRADE_PEACE_TREATY) return false;
+            }
+            if (item.m_eItemType == TRADE_VASSAL)
+            {
+                const int current = GET_TEAM(payer.getTeam()).getTributeType();
+                const int change = tributePreference(*this, item.m_iData) - tributePreference(*this, current);
+                return AI_getAttitude(ePlayer) >= ATTITUDE_CAUTIOUS &&
+                    (change >= 0 || (change >= -2 && AI_getAttitude(ePlayer) >= ATTITUDE_PLEASED));
+            }
+            return atWar(getTeam(), payer.getTeam()) ||
+                (AI_getAttitude(ePlayer) >= ATTITUDE_CAUTIOUS &&
+                 (!payer.isHuman() || canProtectTributary(payer)));
+        }
+    }
 	CLLNode<TradeData>* pNode;
 	int iThreshold;
 
@@ -13377,32 +13429,10 @@ void CvPlayerAI::AI_doDiplo()
 
 											if (!bOffered)
 											{
-												setTradeItem(&item, TRADE_VASSAL);
-
-												// Seek a trusted, substantially stronger protector only under a concrete military threat.
-												CvTeamAI& kOfferTeam = GET_TEAM(getTeam());
-												CvTeamAI& kMasterTeam = GET_TEAM(GET_PLAYER((PlayerTypes)iI).getTeam());
-												const int iOurPower = std::max(1, kOfferTeam.getPower(true));
-												bool bNeedsProtection = false;
-												if ((__int64)kMasterTeam.getPower(false) >= (__int64)2 * iOurPower &&
-												    kOfferTeam.AI_getAttitude(kMasterTeam.getID()) >= ATTITUDE_PLEASED)
-												{
-												    for (int iThreat = 0; iThreat < MAX_CIV_TEAMS && !bNeedsProtection; ++iThreat)
-												    {
-												        CvTeamAI& kThreat = GET_TEAM((TeamTypes)iThreat);
-												        if (!kThreat.isAlive() || kThreat.isMinorCiv() || kThreat.getID() == getTeam() ||
-												            kThreat.getID() == kMasterTeam.getID() || !kOfferTeam.isHasMet(kThreat.getID()) ||
-												            kThreat.isVassal(getTeam()) || kOfferTeam.isVassal(kThreat.getID())) continue;
-												        const int iThreatPower = kThreat.getPower(true);
-												        if (kOfferTeam.isAtWar(kThreat.getID()))
-												            bNeedsProtection = iThreatPower > iOurPower;
-												        else
-												            bNeedsProtection = (__int64)2 * iThreatPower >= (__int64)3 * iOurPower &&
-												                kThreat.AI_isLandTarget(getTeam()) && kThreat.AI_getAttitude(getTeam()) <= ATTITUDE_ANNOYED;
-												    }
-												}
-												if (bNeedsProtection && canTradeItem((PlayerTypes)iI, item, true) &&
-												    GC.getGameINLINE().getSorenRandNum(4 * historicalTurns(1), "AI offer voluntary vassalage") == 0)
+												setTradeItem(&item, TRADE_SURRENDER, preferredMilitaryTribute(GET_PLAYER((PlayerTypes)iI)));
+												if (canTradeItem((PlayerTypes)iI, item) &&
+												    GC.getGameINLINE().getSorenRandNum(4 * historicalTurns(1), "AI offer tributary treaty") == 0 &&
+												    (!GET_PLAYER((PlayerTypes)iI).isHuman() || getTradeDenial((PlayerTypes)iI, item) == NO_DENIAL))
 												{
 													ourList.clear();
 													theirList.clear();
@@ -13416,7 +13446,7 @@ void CvPlayerAI::AI_doDiplo()
 															AI_changeContactTimer(((PlayerTypes)iI), CONTACT_PERMANENT_ALLIANCE, GC.getLeaderHeadInfo(getPersonalityType()).getContactDelay(CONTACT_PERMANENT_ALLIANCE));
 															pDiplo = new CvDiploParameters(getID());
 															FAssertMsg(pDiplo != NULL, "pDiplo must be valid");
-															pDiplo->setDiploComment((DiploCommentTypes)GC.getInfoTypeForString("AI_DIPLOCOMMENT_OFFER_VASSAL"));
+															pDiplo->setDiploComment((DiploCommentTypes)GC.getInfoTypeForString("AI_DIPLOCOMMENT_OFFER_DEAL"));
 															pDiplo->setAIContact(true);
 															pDiplo->setOurOfferList(theirList);
 															pDiplo->setTheirOfferList(ourList);
@@ -13426,24 +13456,7 @@ void CvPlayerAI::AI_doDiplo()
 													}
 													else
 													{
-														bool bAccepted = true;
-														TeamTypes eMasterTeam = GET_PLAYER((PlayerTypes)iI).getTeam();
-														for (int iTeam = 0; iTeam < MAX_CIV_TEAMS; iTeam++)
-														{
-															if (GET_TEAM((TeamTypes)iTeam).isAlive())
-															{
-															if (iTeam != getTeam() && iTeam != eMasterTeam && atWar(getTeam(), (TeamTypes)iTeam) && !atWar(eMasterTeam, (TeamTypes)iTeam))
-															{
-																if (GET_TEAM(eMasterTeam).AI_declareWarTrade((TeamTypes)iTeam, getTeam(), false) != NO_DENIAL)
-																{
-																	bAccepted = false;
-																	break;
-																}
-															}
-														}
-														}
-
-														if (bAccepted)
+														if (GET_PLAYER((PlayerTypes)iI).AI_considerOffer(getID(), &ourList, &theirList))
 														{
 															GC.getGameINLINE().implementDeal(getID(), ((PlayerTypes)iI), &ourList, &theirList);
 														}
@@ -13710,7 +13723,7 @@ void CvPlayerAI::AI_doDiplo()
 									{
 										if (GET_TEAM(getTeam()).canDeclareWar(GET_PLAYER((PlayerTypes)iI).getTeam()) && !GET_TEAM(getTeam()).AI_isSneakAttackPreparing(GET_PLAYER((PlayerTypes)iI).getTeam()))
 										{
-											if (GET_TEAM(GET_PLAYER((PlayerTypes)iI).getTeam()).getDefensivePower() < GET_TEAM(getTeam()).getPower(true))
+											if (GET_TEAM(GET_PLAYER((PlayerTypes)iI).getTeam()).getDefensivePower(getTeam()) < GET_TEAM(getTeam()).getPower(true))
 											{
 												if (AI_getAttitude((PlayerTypes)iI) <= GC.getLeaderHeadInfo(GET_PLAYER((PlayerTypes)iI).getPersonalityType()).getDemandTributeAttitudeThreshold())
 												{
@@ -13752,7 +13765,7 @@ void CvPlayerAI::AI_doDiplo()
 									{
 										if (GET_TEAM(getTeam()).canDeclareWar(GET_PLAYER((PlayerTypes)iI).getTeam()) && !GET_TEAM(getTeam()).AI_isSneakAttackPreparing(GET_PLAYER((PlayerTypes)iI).getTeam()))
 										{
-											if (GET_TEAM(GET_PLAYER((PlayerTypes)iI).getTeam()).getDefensivePower() < GET_TEAM(getTeam()).getPower(true))
+											if (GET_TEAM(GET_PLAYER((PlayerTypes)iI).getTeam()).getDefensivePower(getTeam()) < GET_TEAM(getTeam()).getPower(true))
 											{
 												if (AI_getAttitude((PlayerTypes)iI) <= GC.getLeaderHeadInfo(GET_PLAYER((PlayerTypes)iI).getPersonalityType()).getDemandTributeAttitudeThreshold())
 												{
@@ -13790,7 +13803,7 @@ void CvPlayerAI::AI_doDiplo()
 									{
 										if (GET_TEAM(getTeam()).canDeclareWar(GET_PLAYER((PlayerTypes)iI).getTeam()) && !GET_TEAM(getTeam()).AI_isSneakAttackPreparing(GET_PLAYER((PlayerTypes)iI).getTeam()))
 										{
-											if (GET_TEAM(GET_PLAYER((PlayerTypes)iI).getTeam()).getDefensivePower() < GET_TEAM(getTeam()).getPower(true))
+											if (GET_TEAM(GET_PLAYER((PlayerTypes)iI).getTeam()).getDefensivePower(getTeam()) < GET_TEAM(getTeam()).getPower(true))
 											{
 												if (AI_getAttitude((PlayerTypes)iI) <= GC.getLeaderHeadInfo(GET_PLAYER((PlayerTypes)iI).getPersonalityType()).getDemandTributeAttitudeThreshold())
 												{
@@ -13850,7 +13863,7 @@ void CvPlayerAI::AI_doDiplo()
 									{
 										if (GET_TEAM(getTeam()).canDeclareWar(GET_PLAYER((PlayerTypes)iI).getTeam()) && !GET_TEAM(getTeam()).AI_isSneakAttackPreparing(GET_PLAYER((PlayerTypes)iI).getTeam()))
 										{
-											if (GET_TEAM(GET_PLAYER((PlayerTypes)iI).getTeam()).getDefensivePower() < GET_TEAM(getTeam()).getPower(true))
+											if (GET_TEAM(GET_PLAYER((PlayerTypes)iI).getTeam()).getDefensivePower(getTeam()) < GET_TEAM(getTeam()).getPower(true))
 											{
 												if (AI_getAttitude((PlayerTypes)iI) <= GC.getLeaderHeadInfo(GET_PLAYER((PlayerTypes)iI).getPersonalityType()).getDemandTributeAttitudeThreshold())
 												{
@@ -14726,7 +14739,7 @@ int CvPlayerAI::AI_eventValue(EventTypes eEvent, const EventTriggeredData& kTrig
 			case ATTITUDE_FURIOUS:
 			case ATTITUDE_ANNOYED:
 			case ATTITUDE_CAUTIOUS:
-				if (GET_TEAM(getTeam()).getDefensivePower() < GET_TEAM(GET_PLAYER(kTriggeredData.m_eOtherPlayer).getTeam()).getPower(true))
+				if (GET_TEAM(getTeam()).getDefensivePower(GET_PLAYER(kTriggeredData.m_eOtherPlayer).getTeam()) < GET_TEAM(GET_PLAYER(kTriggeredData.m_eOtherPlayer).getTeam()).getPower(true))
 				{
 					return -MAX_INT + 1;
 				}
@@ -15180,7 +15193,7 @@ int CvPlayerAI::AI_eventValue(EventTypes eEvent, const EventTriggeredData& kTrig
 
 		if (kEvent.isDeclareWar())
 		{
-			int iWarValue = (GET_TEAM(getTeam()).getDefensivePower() - GET_TEAM(GET_PLAYER(kTriggeredData.m_eOtherPlayer).getTeam()).getPower(true));// / std::max(1, GET_TEAM(getTeam()).getDefensivePower());
+			int iWarValue = (GET_TEAM(getTeam()).getDefensivePower(GET_PLAYER(kTriggeredData.m_eOtherPlayer).getTeam()) - GET_TEAM(GET_PLAYER(kTriggeredData.m_eOtherPlayer).getTeam()).getPower(true));// / std::max(1, GET_TEAM(getTeam()).getDefensivePower());
 			iWarValue -= 30 * AI_getAttitudeVal(kTriggeredData.m_eOtherPlayer);
 		}
 			

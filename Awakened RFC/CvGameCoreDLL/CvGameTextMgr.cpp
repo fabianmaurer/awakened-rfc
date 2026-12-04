@@ -11528,12 +11528,12 @@ void CvGameTextMgr::getTradeString(CvWStringBuffer& szBuffer, const TradeData& t
 	case TRADE_MAPS:
 		szBuffer.append(gDLL->getText("TXT_KEY_MISC_WORLD_MAP"));
 		break;
-	case TRADE_SURRENDER:
-		szBuffer.append(gDLL->getText("TXT_KEY_MISC_CAPITULATE"));
-		break;
-	case TRADE_VASSAL:
-		szBuffer.append(gDLL->getText("TXT_KEY_MISC_VASSAL"));
-		break;
+    case TRADE_SURRENDER:
+    case TRADE_VASSAL:
+        szBuffer.append(gDLL->getText(tradeData.m_eItemType == TRADE_SURRENDER ?
+            "TXT_KEY_TRIBUTE_OFFER" : "TXT_KEY_TRIBUTE_CHANGE",
+            gDLL->getText(CvTeam::tributeTypeText(tradeData.m_iData)).c_str()));
+        break;
     case TRADE_INTELLIGENCE_COOPERATION:
         szBuffer.append(gDLL->getText("TXT_KEY_INTEL_AGREEMENT"));
         break;
@@ -12238,6 +12238,24 @@ void CvGameTextMgr::parseLeaderLineHelp(CvWStringBuffer &szBuffer, PlayerTypes e
 
 void CvGameTextMgr::getActiveDealsString(CvWStringBuffer &szBuffer, PlayerTypes eThisPlayer, PlayerTypes eOtherPlayer)
 {
+    const CvTeam& team = GET_TEAM(GET_PLAYER(eThisPlayer).getTeam());
+    const CvTeam& other = GET_TEAM(GET_PLAYER(eOtherPlayer).getTeam());
+    if (team.getTributeHegemon() != NO_TEAM && other.isHasMet(team.getTributeHegemon()))
+    {
+        szBuffer.append(NEWLINE);
+        szBuffer.append(gDLL->getText("TXT_KEY_TRIBUTE_PAYS_TO", GET_TEAM(team.getTributeHegemon()).getName().GetCString()));
+        if (team.getTributeHegemon() == other.getID())
+        {
+            szBuffer.append(L" (");
+            szBuffer.append(gDLL->getText(CvTeam::tributeTypeText(team.getTributeType())));
+            szBuffer.append(L")");
+        }
+    }
+    else if (other.getTributeHegemon() == team.getID())
+    {
+        szBuffer.append(NEWLINE);
+        szBuffer.append(gDLL->getText("TXT_KEY_TRIBUTE_HEGEMON_OF", other.getName().GetCString()));
+    }
 	int iIndex;
 	CvDeal* pDeal = GC.getGameINLINE().firstDeal(&iIndex);
 	while (NULL != pDeal)

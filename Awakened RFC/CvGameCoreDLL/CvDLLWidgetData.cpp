@@ -3656,12 +3656,10 @@ void CvDLLWidgetData::parseTradeItem(CvWidgetDataStruct &widgetDataStruct, CvWSt
 		case TRADE_MAPS:
 			szBuffer.append(gDLL->getText("TXT_KEY_TRADE_MAPS"));
 			break;
-		case TRADE_SURRENDER:
-			szBuffer.append(gDLL->getText("TXT_KEY_TRADE_CAPITULATE"));
-			break;
-		case TRADE_VASSAL:
-			szBuffer.append(gDLL->getText("TXT_KEY_TRADE_VASSAL"));
-			break;
+        case TRADE_SURRENDER:
+        case TRADE_VASSAL:
+            szBuffer.append(gDLL->getText("TXT_KEY_TRIBUTE_TRADE_HELP"));
+            break;
         case TRADE_INTELLIGENCE_COOPERATION:
             szBuffer.append(gDLL->getText("TXT_KEY_INTEL_AGREEMENT_HELP"));
             break;

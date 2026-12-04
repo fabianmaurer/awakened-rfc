@@ -26,6 +26,7 @@ public:
 	python::dict getObserverArmyState();
 	bool isNone() { return (m_pUnit==NULL); }
 	void convert(CyUnit* pUnit);
+    bool transferAsTribute(int iRecipient);
 	void kill(bool bDelay, int /*PlayerTypes*/ ePlayer);
 
 	void NotifyEntity(int /*MissionTypes*/ eMission);

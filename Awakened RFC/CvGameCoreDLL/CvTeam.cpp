@@ -188,6 +188,9 @@ void CvTeam::reset(TeamTypes eID, bool bConstructorCall)
 
 	m_bMapCentering = false;
 	m_bCapitulated = false;
+    m_eTributeHegemon = NO_TEAM;
+    m_iTributeType = -1;
+    m_iTributeStartTurn = -1;
 
 	m_eID = eID;
 
@@ -1114,6 +1117,12 @@ bool CvTeam::canDeclareWar(TeamTypes eTeam) const
 		return false;
 	}
 
+    const TeamTypes eHegemon = GET_TEAM(eTeam).getTributeHegemon();
+    if (eHegemon != NO_TEAM && eHegemon != getID() && GET_TEAM(eHegemon).isAlive() &&
+        !isAtWar(eHegemon) && (isForcePeace(eHegemon) || !canChangeWarPeace(eHegemon, true) ||
+        GC.getGameINLINE().hasCrusadeAccess(getID(), eHegemon)))
+        return false;
+
 	for (int i = 0; i < MAX_TEAMS; ++i)
 	{
 		if (i != eTeam && i != getID() && GET_TEAM(eTeam).isVassal((TeamTypes)i))
@@ -1175,7 +1184,16 @@ void CvTeam::declareWar(TeamTypes eTeam, bool bNewDiplo, WarPlanTypes eWarPlan)
 	{
         // Penalize the initiator once; defensive-pact and vassal recursion are not new decisions.
         static int iDynasticDeclarationDepth = 0;
-        const bool bDynasticInitiator = (iDynasticDeclarationDepth++ == 0);
+        const bool bPrimaryDeclaration = iDynasticDeclarationDepth == 0;
+        const TeamTypes eProtector = GET_TEAM(eTeam).getTributeHegemon();
+        if (hasTributaryAccess(eTeam) && isForcePeace(eTeam)) return;
+        if (bPrimaryDeclaration && eProtector != NO_TEAM && eProtector != getID() &&
+            GET_TEAM(eProtector).isAlive() && !isAtWar(eProtector) &&
+            (isForcePeace(eProtector) || !canChangeWarPeace(eProtector, true) ||
+             GC.getGameINLINE().hasCrusadeAccess(getID(), eProtector)))
+            return;
+        ++iDynasticDeclarationDepth;
+        const bool bDynasticInitiator = bPrimaryDeclaration;
         if (bDynasticInitiator)
             for (int iPlayer = 0; iPlayer < NUM_MAJOR_PLAYERS; ++iPlayer)
                 if (GET_PLAYER((PlayerTypes)iPlayer).isAlive() && GET_PLAYER((PlayerTypes)iPlayer).getTeam() == getID())
@@ -1533,6 +1551,8 @@ void CvTeam::declareWar(TeamTypes eTeam, bool bNewDiplo, WarPlanTypes eWarPlan)
 		//Rhye - end
 
 		CvEventReporter::getInstance().changeWar(true, getID(), eTeam);
+        if (getTributeHegemon() == eTeam) setTributeTreaty(NO_TEAM, -1);
+        if (GET_TEAM(eTeam).getTributeHegemon() == getID()) GET_TEAM(eTeam).setTributeTreaty(NO_TEAM, -1);
 		
 
 		//cancelDefensivePacts(); //Rhye - comment (defensive pacts aren't canceled) 
@@ -1572,6 +1592,9 @@ void CvTeam::declareWar(TeamTypes eTeam, bool bNewDiplo, WarPlanTypes eWarPlan)
 				}
 			}
 		}
+        if (bPrimaryDeclaration && eProtector != NO_TEAM && eProtector != getID() &&
+            GET_TEAM(eProtector).isAlive() && !isAtWar(eProtector))
+            declareWar(eProtector, bNewDiplo, AI_getWarPlan(eTeam));
         --iDynasticDeclarationDepth;
 	}
 }
@@ -1923,7 +1946,7 @@ int CvTeam::getPower(bool bIncludeVassals) const
 }
 
 
-int CvTeam::getDefensivePower() const
+int CvTeam::getDefensivePower(TeamTypes eAttacker) const
 {
 	int iCount;
 	int iI;
@@ -1933,9 +1956,10 @@ int CvTeam::getDefensivePower() const
 	for (iI = 0; iI < MAX_CIV_TEAMS; iI++)
 	{
 		CvTeam& kLoopTeam = GET_TEAM((TeamTypes)iI);
-		if (kLoopTeam.isAlive() && !kLoopTeam.isAVassal())
+		if (iI != eAttacker && kLoopTeam.isAlive() && !kLoopTeam.isAVassal())
 		{
-			if (getID() == iI || isVassal((TeamTypes)iI) || isDefensivePact((TeamTypes)iI))
+			const bool bTributeProtection = (getTributeHegemon() == iI);
+			if (getID() == iI || bTributeProtection || isVassal((TeamTypes)iI) || isDefensivePact((TeamTypes)iI))
 			{
 				iCount += kLoopTeam.getPower(true);
 			}
@@ -3898,6 +3922,49 @@ void CvTeam::setIntelligenceCooperation(TeamTypes eIndex, bool bNewValue)
     gDLL->getInterfaceIFace()->setDirty(GameData_DIRTY_BIT, true);
 }
 
+const char* CvTeam::tributeTypeText(int iType)
+{
+    static const char* labels[] = { "TXT_KEY_TRIBUTE_GOLD", "TXT_KEY_TRIBUTE_MILITARY",
+        "TXT_KEY_TRIBUTE_FOOD", "TXT_KEY_TRIBUTE_SLAVES" };
+    return iType >= 0 && iType < NUM_TRIBUTE_TYPES ? labels[iType] : labels[TRIBUTE_GOLD];
+}
+
+bool CvTeam::hasTributaryAccess(TeamTypes eTeam) const
+{
+    return eTeam != NO_TEAM && GET_TEAM(eTeam).isAlive() && (getTributeHegemon() == eTeam ||
+        GET_TEAM(eTeam).getTributeHegemon() == getID());
+}
+
+bool CvTeam::canPayTributeType(TeamTypes eHegemon, int iType) const
+{
+    if (eHegemon == NO_TEAM || eHegemon == getID() || iType < 0 || iType >= NUM_TRIBUTE_TYPES)
+        return false;
+    if (iType != TRIBUTE_SLAVES)
+        return true;
+    const PlayerTypes eLeader = GET_TEAM(eHegemon).getLeaderID();
+    return eLeader != NO_PLAYER && GET_PLAYER(eLeader).isCivic((CivicTypes)GC.getInfoTypeForString("CIVIC_SLAVERY"));
+}
+
+void CvTeam::setTributeTreaty(TeamTypes eHegemon, int iType)
+{
+    if (eHegemon != NO_TEAM && (!canPayTributeType(eHegemon, iType) ||
+        !isAlive() || !GET_TEAM(eHegemon).isAlive() || isAtWar(eHegemon)))
+        return;
+    if (m_eTributeHegemon == eHegemon)
+    {
+        if (eHegemon != NO_TEAM) m_iTributeType = iType;
+        return;
+    }
+    m_eTributeHegemon = eHegemon;
+    m_iTributeType = eHegemon == NO_TEAM ? -1 : iType;
+    m_iTributeStartTurn = eHegemon == NO_TEAM ? -1 : GC.getGameINLINE().getGameTurn();
+    if (GC.getGameINLINE().isFinalInitialized())
+    {
+        GC.getMapINLINE().verifyUnitValidPlot();
+        gDLL->getInterfaceIFace()->setDirty(Score_DIRTY_BIT, true);
+    }
+}
+
 bool CvTeam::isOpenBorders(TeamTypes eIndex) const
 {
 	FAssertMsg(eIndex >= 0, "eIndex is expected to be non-negative (invalid Index)");
@@ -4037,6 +4104,7 @@ bool CvTeam::isVassal(TeamTypes eIndex) const
 
 void CvTeam::setVassal(TeamTypes eIndex, bool bNewValue, bool bCapitulated)
 {
+    if (bNewValue) return;
     Administration::invalidateNetwork();
 	if (bNewValue)
 	{
@@ -4340,38 +4408,10 @@ void CvTeam::setVassal(TeamTypes eIndex, bool bNewValue, bool bCapitulated)
 	}
 }
 
-void CvTeam::assignVassal(TeamTypes eVassal, bool bSurrender) const
+void CvTeam::assignVassal(TeamTypes, bool) const
 {
-	CLinkList<TradeData> ourList;
-	CLinkList<TradeData> theirList;
-	TradeData item;
-
-	GET_TEAM(eVassal).setVassal(getID(), true, bSurrender);
-
-	setTradeItem(&item, bSurrender ? TRADE_SURRENDER : TRADE_VASSAL);
-	item.m_iData = 1;
-
-	for (int iPlayer = 0; iPlayer < MAX_PLAYERS; iPlayer++)
-	{
-		CvPlayer& kLoopPlayer = GET_PLAYER((PlayerTypes)iPlayer);
-		if (kLoopPlayer.getTeam() == eVassal && kLoopPlayer.isAlive())
-		{
-			ourList.clear();
-			theirList.clear();
-
-			theirList.insertAtEnd(item);
-
-			for (int jPlayer = 0; jPlayer < MAX_PLAYERS; jPlayer++)
-			{
-				if (GET_PLAYER((PlayerTypes)jPlayer).getTeam() == getID())
-				{
-					GC.getGameINLINE().implementDeal(((PlayerTypes)jPlayer), ((PlayerTypes)iPlayer), &ourList, &theirList, true);
-				}
-			}
-		}
-	}
+    // Legacy callers cannot create diplomatic subjects.
 }
-
 
 void CvTeam::freeVassal(TeamTypes eVassal) const
 {
@@ -6472,6 +6512,9 @@ void CvTeam::read(FDataStreamBase* pStream)
 
 	pStream->Read(&m_bMapCentering);
 	pStream->Read(&m_bCapitulated);
+    pStream->Read((int*)&m_eTributeHegemon);
+    pStream->Read(&m_iTributeType);
+    pStream->Read(&m_iTributeStartTurn);
 
 	pStream->Read((int*)&m_eID);
 
@@ -6578,6 +6621,9 @@ void CvTeam::write(FDataStreamBase* pStream)
 
 	pStream->Write(m_bMapCentering);
 	pStream->Write(m_bCapitulated);
+    pStream->Write((int)m_eTributeHegemon);
+    pStream->Write(m_iTributeType);
+    pStream->Write(m_iTributeStartTurn);
 
 	pStream->Write(m_eID);
 

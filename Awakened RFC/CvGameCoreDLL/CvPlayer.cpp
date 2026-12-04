@@ -4225,6 +4225,20 @@ bool CvPlayer::canReceiveTradeCity() const
 	return true;
 }
 
+bool CvPlayer::canProtectTributary(const CvPlayer& tributary) const
+{
+    const CvCity* capital = tributary.getCapitalCity();
+    if (!capital) return false;
+
+    const int subjectPower = std::max(1, GET_TEAM(tributary.getTeam()).getPower(false));
+    const __int64 powerMargin = (__int64)100 * GET_TEAM(getTeam()).getPower(false) - (__int64)150 * subjectPower;
+    if (powerMargin < 0) return false;
+
+    // Six reference turns at 150% power, with another five percentage points per turn.
+    const int maxTravel100 = (int)std::min<__int64>(MAX_INT / 12 - 1, 600 + 20 * powerMargin / subjectPower);
+    return Administration::canReachForProtection(*this, *capital->plot(), maxTravel100);
+}
+
 bool CvPlayer::canTradeItem(PlayerTypes eWhoTo, TradeData item, bool bTestDenial) const
 {
 	const TeamTypes eOtherTeam = GET_PLAYER(eWhoTo).getTeam();
@@ -4348,30 +4362,27 @@ bool CvPlayer::canTradeItem(PlayerTypes eWhoTo, TradeData item, bool bTestDenial
 		}
 		break;
 
-	case TRADE_VASSAL:
-	case TRADE_SURRENDER:
-		if (GET_TEAM(getTeam()).isArabianJihadWar(GET_PLAYER(eWhoTo).getTeam())) return false;
-		if (!isHuman() || GET_PLAYER(eWhoTo).isHuman()) //  human can't be vassal of AI
-		{
-			CvTeam& kVassalTeam = GET_TEAM(getTeam());
-			CvTeam& kMasterTeam = GET_TEAM(GET_PLAYER(eWhoTo).getTeam());
-			if (kMasterTeam.isVassalStateTrading()) // the master must possess the tech
-			{
-				if (!kVassalTeam.isAVassal() && !kMasterTeam.isAVassal() && getTeam() != GET_PLAYER(eWhoTo).getTeam())
-				{
-					if ((kMasterTeam.isAtWar(getTeam()) || item.m_iData == 1) && item.m_eItemType == TRADE_SURRENDER)
-					{
-						return true;
-					}
+    case TRADE_VASSAL: // Renegotiate an existing tributary treaty.
+        return GET_TEAM(getTeam()).getTributeHegemon() == eOtherTeam &&
+            item.m_iData != GET_TEAM(getTeam()).getTributeType() &&
+            GET_TEAM(getTeam()).canPayTributeType(eOtherTeam, item.m_iData);
 
-					if (!kMasterTeam.isAtWar(getTeam()) && item.m_eItemType == TRADE_VASSAL)
-					{
-						return true;
-					}
-				}
-			}
-		}
-		break;
+    case TRADE_SURRENDER:
+    {
+        const CvTeam& payer = GET_TEAM(getTeam());
+        const CvTeam& hegemon = GET_TEAM(eOtherTeam);
+        if (!payer.isAlive() || !hegemon.isAlive() || payer.isMinorCiv() || hegemon.isMinorCiv() ||
+            payer.isBarbarian() || hegemon.isBarbarian() || payer.isArabianJihadWar(eOtherTeam) ||
+            GC.getGameINLINE().isOption(GAMEOPTION_NO_VASSAL_STATES) ||
+            !payer.canPayTributeType(eOtherTeam, item.m_iData) ||
+            payer.getTributeHegemon() != NO_TEAM || hegemon.getTributeHegemon() != NO_TEAM ||
+            (payer.isAtWar(eOtherTeam) && !payer.canChangeWarPeace(eOtherTeam)))
+            return false;
+        for (int i = 0; i < MAX_CIV_TEAMS; ++i)
+            if (GET_TEAM((TeamTypes)i).isAlive() && GET_TEAM((TeamTypes)i).getTributeHegemon() == getTeam())
+                return false;
+        return true;
+    }
 
 	case TRADE_PEACE:
 		if (GET_TEAM(getTeam()).isArabianJihadWar((TeamTypes)item.m_iData)) return false;
@@ -4557,13 +4568,25 @@ DenialTypes CvPlayer::getTradeDenial(PlayerTypes eWhoTo, TradeData item) const
 		return GET_TEAM(getTeam()).AI_mapTrade(GET_PLAYER(eWhoTo).getTeam());
 		break;
 
-	case TRADE_SURRENDER:
-		return GET_TEAM(getTeam()).AI_surrenderTrade(GET_PLAYER(eWhoTo).getTeam(), 140);
-		break;
+    case TRADE_SURRENDER:
+    {
+        if (isHuman() || eWhoTo == getID()) return NO_DENIAL;
+        const CvTeamAI& payer = GET_TEAM(getTeam());
+        const CvTeamAI& hegemon = GET_TEAM(GET_PLAYER(eWhoTo).getTeam());
+        const int ours = std::max(1, payer.getPower(false));
+        const int theirs = hegemon.getPower(false);
+        if (payer.isAtWar(hegemon.getID()))
+        {
+            const int losses = hegemon.AI_getWarSuccess(getTeam()) - payer.AI_getWarSuccess(hegemon.getID());
+            return theirs * 4 >= ours * 5 && (losses >= GC.getDefineINT("WAR_SUCCESS_CITY_CAPTURING") ||
+                theirs >= 2 * ours) ? NO_DENIAL : DENIAL_POWER_US;
+        }
+        if (AI_getAttitude(eWhoTo) < ATTITUDE_CAUTIOUS) return DENIAL_ATTITUDE;
+        return GET_PLAYER(eWhoTo).canProtectTributary(*this) ? NO_DENIAL : DENIAL_POWER_US;
+    }
 
-	case TRADE_VASSAL:
-		return GET_TEAM(getTeam()).AI_vassalTrade(GET_PLAYER(eWhoTo).getTeam());
-		break;
+    case TRADE_VASSAL:
+        return NO_DENIAL;
 
 	case TRADE_PEACE:
 		return GET_TEAM(getTeam()).AI_makePeaceTrade(((TeamTypes)(item.m_iData)), GET_PLAYER(eWhoTo).getTeam());
@@ -23085,12 +23108,13 @@ void CvPlayer::buildTradeTable(PlayerTypes eOtherPlayer, CLinkList<TradeData>& o
 		ourList.insertAtEnd(item);
 	}
 
-	//	Vassal
-	setTradeItem(&item, TRADE_VASSAL, 0);
-	if (canTradeItem(eOtherPlayer, item))
-	{
-		ourList.insertAtEnd(item);
-	}
+    for (int i = 0; i < CvTeam::NUM_TRIBUTE_TYPES; ++i)
+    {
+        setTradeItem(&item, TRADE_SURRENDER, i);
+        if (canTradeItem(eOtherPlayer, item)) ourList.insertAtEnd(item);
+        setTradeItem(&item, TRADE_VASSAL, i);
+        if (canTradeItem(eOtherPlayer, item)) ourList.insertAtEnd(item);
+    }
 
     setTradeItem(&item, TRADE_INTELLIGENCE_COOPERATION);
     if (canTradeItem(eOtherPlayer, item)) ourList.insertAtEnd(item);
@@ -23122,12 +23146,6 @@ void CvPlayer::buildTradeTable(PlayerTypes eOtherPlayer, CLinkList<TradeData>& o
 		setTradeItem(&item, TRADE_PEACE_TREATY);
 		ourList.insertAtEnd(item);
 
-		//	Capitulation
-		setTradeItem(&item, TRADE_SURRENDER, 0);
-		if (canTradeItem(eOtherPlayer, item))
-		{
-			ourList.insertAtEnd(item);
-		}
 	}
 
 	//	Initial build of the inventory lists and buttons.
@@ -23341,12 +23359,12 @@ bool CvPlayer::getItemTradeString(PlayerTypes eOtherPlayer, bool bOffer, bool bS
 	case TRADE_MAPS:
 		szString = gDLL->getText("TXT_KEY_TRADE_WORLD_MAP_STRING");
 		break;
-	case TRADE_VASSAL:
-		szString = gDLL->getText("TXT_KEY_TRADE_VASSAL_STRING");
-		break;
-	case TRADE_SURRENDER:
-		szString = gDLL->getText("TXT_KEY_TRADE_CAPITULATE_STRING");
-		break;
+    case TRADE_VASSAL:
+    case TRADE_SURRENDER:
+        szString = gDLL->getText(zTradeData.m_eItemType == TRADE_SURRENDER ?
+            "TXT_KEY_TRIBUTE_OFFER" : "TXT_KEY_TRIBUTE_CHANGE",
+            gDLL->getText(CvTeam::tributeTypeText(zTradeData.m_iData)).c_str());
+        break;
     case TRADE_INTELLIGENCE_COOPERATION:
         szString = gDLL->getText("TXT_KEY_INTEL_AGREEMENT");
         break;
@@ -23482,7 +23500,7 @@ void CvPlayer::updateTradeList(PlayerTypes eOtherPlayer, CLinkList<TradeData>& o
 		// Don't show peace treaties when not at war
 		if (!::atWar(getTeam(), GET_PLAYER(eOtherPlayer).getTeam()))
 		{
-			if (pNode->m_data.m_eItemType == TRADE_PEACE_TREATY || pNode->m_data.m_eItemType == TRADE_SURRENDER)
+			if (pNode->m_data.m_eItemType == TRADE_PEACE_TREATY)
 			{
 				pNode->m_data.m_bHidden = true;
 			}
@@ -23527,7 +23545,8 @@ void CvPlayer::updateTradeList(PlayerTypes eOtherPlayer, CLinkList<TradeData>& o
 				for (CLLNode<TradeData>* pOfferNode = ourOffer.head(); pOfferNode != NULL; pOfferNode = ourOffer.next(pOfferNode))
 				{
 					// Don't show peace deals if the other player is offering to be a vassal
-					if (CvDeal::isEndWar(pOfferNode->m_data.m_eItemType))
+					if (CvDeal::isEndWar(pOfferNode->m_data.m_eItemType) ||
+                        pOfferNode->m_data.m_eItemType == TRADE_VASSAL)
 					{
 						pNode->m_data.m_bHidden = true;
 						break;

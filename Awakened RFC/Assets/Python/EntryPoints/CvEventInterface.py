@@ -80,3 +80,11 @@ def recordReligionPurge(argsList):
     if REPORTING_ENABLED:
         import GameObserver
         GameObserver.record_religion_purge(*argsList)
+
+
+def recordTributeTreaty(argsList):
+    if REPORTING_ENABLED:
+        import GameObserver
+        payer, hegemon, kind, wasAtWar = argsList
+        GameObserver.record_mechanic('tribute_signed', payer,
+            {'hegemon': hegemon, 'tribute_type': kind, 'was_at_war': wasAtWar})

@@ -70731,7 +70731,7 @@ EndPlot
 BeginPlot
 	x=118,y=62
 	TerrainType=TERRAIN_PLAINS
-	PlotType=2
+	PlotType=1
 EndPlot
 BeginPlot
 	x=118,y=63
@@ -71945,7 +71945,7 @@ BeginPlot
 EndPlot
 BeginPlot
 	x=120,y=63
-	TerrainType=TERRAIN_GRASS
+	TerrainType=TERRAIN_PLAINS
 	PlotType=2
 EndPlot
 BeginPlot
@@ -92375,7 +92375,8 @@ EndPlot
 BeginPlot
 	x=154,y=69
 	TerrainType=TERRAIN_GRASS
-	PlotType=1
+	PlotType=2
+	BonusType=BONUS_WHEAT
 EndPlot
 BeginPlot
 	x=154,y=70
@@ -92963,16 +92964,22 @@ BeginPlot
 	RiverWEDirection=1
 	TerrainType=TERRAIN_GRASS
 	PlotType=1
+	RiverNSDirection=2
+	isWOfRiver
 EndPlot
 BeginPlot
 	x=155,y=69
 	TerrainType=TERRAIN_GRASS
-	PlotType=1
+	PlotType=2
+	RiverNSDirection=2
+	isWOfRiver
 EndPlot
 BeginPlot
 	x=155,y=70
 	TerrainType=TERRAIN_PLAINS
-	PlotType=1
+	PlotType=2
+	RiverNSDirection=2
+	isWOfRiver
 EndPlot
 BeginPlot
 	x=155,y=71
@@ -93559,11 +93566,13 @@ BeginPlot
 	x=156,y=70
 	TerrainType=TERRAIN_PLAINS
 	PlotType=1
+	BonusType=BONUS_SHEEP
 EndPlot
 BeginPlot
 	x=156,y=71
 	TerrainType=TERRAIN_PLAINS
-	PlotType=1
+	PlotType=2
+	BonusType=BONUS_HORSE
 EndPlot
 BeginPlot
 	x=156,y=72
@@ -95953,20 +95962,21 @@ BeginPlot
 	x=160,y=66
 	isWOfRiver
 	RiverNSDirection=2
-	TerrainType=TERRAIN_GRASS_IMPASSABLE
-	PlotType=0
+	TerrainType=TERRAIN_GRASS
+	PlotType=2
+	BonusType=BONUS_RICE
 EndPlot
 BeginPlot
 	x=160,y=67
 	isWOfRiver
 	RiverNSDirection=2
-	TerrainType=TERRAIN_GRASS_IMPASSABLE
-	PlotType=0
+	TerrainType=TERRAIN_GRASS
+	PlotType=2
 EndPlot
 BeginPlot
 	x=160,y=68
-	TerrainType=TERRAIN_GRASS
-	PlotType=0
+	TerrainType=TERRAIN_COAST
+	PlotType=3
 EndPlot
 BeginPlot
 	x=160,y=69
@@ -97222,7 +97232,6 @@ BeginPlot
 	RiverNSDirection=2
 	TerrainType=TERRAIN_GRASS
 	PlotType=2
-	BonusType=BONUS_RICE
 EndPlot
 BeginPlot
 	x=162,y=68
@@ -97809,6 +97818,7 @@ BeginPlot
 	isNOfRiver
 	RiverWEDirection=1
 	FeatureType=FEATURE_FLOOD_PLAINS, FeatureVariety=0
+	BonusType=BONUS_RICE
 EndPlot
 BeginPlot
 	x=163,y=61
@@ -97821,7 +97831,6 @@ BeginPlot
 	FeatureType=FEATURE_FLOOD_PLAINS, FeatureVariety=0
 	TerrainType=TERRAIN_GRASS
 	PlotType=2
-	BonusType=BONUS_RICE
 EndPlot
 BeginPlot
 	x=163,y=63

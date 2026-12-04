@@ -65,11 +65,11 @@ namespace
             if (city.getNumActiveBuilding((BuildingTypes)types[b]) > 0) return true;
         return false;
     }
-    bool permitted(const CvPlot* plot, TeamTypes team)
+    bool permitted(const CvPlot* plot, TeamTypes team, TeamTypes partner)
     {
         if (!plot || plot->isImpassable() || plot->isPeak()) return false;
         TeamTypes owner = plot->getTeam();
-        return owner == NO_TEAM || owner == team || GET_TEAM(team).isOpenBorders(owner)
+        return owner == NO_TEAM || owner == team || owner == partner || GET_TEAM(team).isOpenBorders(owner)
             || GET_TEAM(team).isVassal(owner) || GET_TEAM(owner).isVassal(team);
     }
     bool harbor(const CvPlot* plot)
@@ -128,14 +128,17 @@ namespace
         }
         return std::max(1, cost);
     }
-    void walkNetwork(const CvPlayer& player, std::vector<int>& distance, std::vector<int>& origins,
-        TravelQueue& queue, const std::vector<char>& ports, bool connections)
+    bool walkNetwork(const CvPlayer& player, std::vector<int>& distance, std::vector<int>& origins,
+        TravelQueue& queue, const std::vector<char>& ports, bool connections,
+        int destination = -1, TeamTypes partner = NO_TEAM, int travelLimit = INFINITY_TIME)
     {
         CvMap& map = GC.getMapINLINE();
         TeamTypes team = player.getTeam();
         const int movement = landMovement(team), seaStep = seaCost(team);
         int states = connections ? 7 : 5;
-        int limit = connections ? GC.getDefineINT("ARFC_ADMIN_LINK_TURNS") * 1200 : INFINITY_TIME;
+        const int limit = connections ? GC.getDefineINT("ARFC_ADMIN_LINK_TURNS") * 1200 : travelLimit;
+        const bool allowSea = destination < 0 ||
+            GET_TEAM(team).isHasTech((TechTypes)GC.getInfoTypeForString("TECH_SAILING"));
         while (!queue.empty())
         {
             Entry entry = queue.top(); queue.pop();
@@ -144,6 +147,7 @@ namespace
             int fromIndex = node / states;
             CvPlot* from = map.plotByIndexINLINE(fromIndex);
             bool land = state == 0 || (connections && state >= 5);
+            if (land && fromIndex == destination) return true;
             // Land cities renew land links. A town reached over sea cannot
             // renew a sea link until it has a harbor (land state 6).
             if (connections && land && from->getOwnerINLINE() == player.getID() && from->isCity())
@@ -160,7 +164,7 @@ namespace
             for (int dir = 0; dir < NUM_DIRECTION_TYPES; ++dir)
             {
                 CvPlot* to = plotDirection(from->getX_INLINE(), from->getY_INLINE(), (DirectionTypes)dir);
-                if (!permitted(to, team)) continue;
+                if (!permitted(to, team, partner)) continue;
                 int index = map.plotNumINLINE(to->getX_INLINE(), to->getY_INLINE());
                 int next = -1, value = limit;
                 if (land && !to->isWater())
@@ -170,7 +174,7 @@ namespace
                     if (connections && from->getOwnerINLINE() == player.getID() && to->getOwnerINLINE() == player.getID()) step = 0;
                     next = index * states + state; value = time + step;
                 }
-                else if (land && state != 6 && to->isWater() && oceanAllowed(team, to))
+                else if (land && allowSea && state != 6 && to->isWater() && oceanAllowed(team, to))
                 {
                     int departure = ports[fromIndex] ? 1 : 0;
                     for (int arrival = 0; arrival < 2; ++arrival)
@@ -199,18 +203,27 @@ namespace
                 }
             }
         }
+        return false;
     }
+    std::vector<char> harborPlots(const CvPlot* extraHarbor = NULL)
+    {
+        CvMap& map = GC.getMapINLINE();
+        int iterator;
+        std::vector<char> ports(map.numPlotsINLINE(), 0);
+        // Cache endpoint harbor flags once instead of looking up buildings per edge.
+        for (int owner = 0; owner < MAX_PLAYERS; ++owner)
+            for (CvCity* city = GET_PLAYER((PlayerTypes)owner).firstCity(&iterator); city; city = GET_PLAYER((PlayerTypes)owner).nextCity(&iterator))
+                if (harbor(city->plot()) || city->plot() == extraHarbor) ports[map.plotNumINLINE(city->getX_INLINE(), city->getY_INLINE())] = 1;
+        return ports;
+    }
+
     void buildNetwork(const CvPlayer& player, Network& cache, const CvPlot* extraResidence = NULL,
         const CvPlot* extraHarbor = NULL, const CvPlot* removedResidence = NULL)
     {
         PROFILE("Administration::buildNetwork");
         CvMap& map = GC.getMapINLINE();
         int count = map.numPlotsINLINE(), iterator;
-        std::vector<char> ports(count, 0);
-        // Cache endpoint harbor flags once instead of looking up buildings per edge.
-        for (int owner = 0; owner < MAX_PLAYERS; ++owner)
-            for (CvCity* city = GET_PLAYER((PlayerTypes)owner).firstCity(&iterator); city; city = GET_PLAYER((PlayerTypes)owner).nextCity(&iterator))
-                if (harbor(city->plot()) || city->plot() == extraHarbor) ports[map.plotNumINLINE(city->getX_INLINE(), city->getY_INLINE())] = 1;
+        const std::vector<char> ports = harborPlots(extraHarbor);
         std::vector<int> distance(count * 5, INFINITY_TIME), origins(count * 5, -1);
         TravelQueue queue;
         CvCity* capital = player.getCapitalCity();
@@ -319,6 +332,27 @@ namespace Administration
     int capitalTravelTime100(const CvPlayer& player, const CvPlot& plot)
     {
         return time100(currentNetwork(player).rawDistance[plotIndex(plot)]);
+    }
+    bool canReachForProtection(const CvPlayer& hegemon, const CvPlot& capital, int maxTravel100)
+    {
+        const int limit = maxTravel100 * 12 + 1; // Internal costs use 1,200 units per reference turn.
+        const int count = GC.getMapINLINE().numPlotsINLINE();
+        std::vector<int> distance(count * 5, limit), origins(count * 5, -1);
+        TravelQueue queue;
+        for (int i = 0; i < MAX_PLAYERS; ++i)
+        {
+            const CvPlayer& member = GET_PLAYER((PlayerTypes)i);
+            if (!member.isAlive() || member.getTeam() != hegemon.getTeam()) continue;
+            int iterator;
+            for (const CvCity* city = member.firstCity(&iterator); city; city = member.nextCity(&iterator))
+            {
+                const int start = plotIndex(*city->plot()) * 5;
+                distance[start] = 0;
+                queue.push(Entry(0, start));
+            }
+        }
+        return walkNetwork(hegemon, distance, origins, queue, harborPlots(), false,
+            plotIndex(capital), capital.getTeam(), limit);
     }
     bool isReachable(const CvPlayer& player, const CvPlot& plot, bool founding)
     {
@@ -661,33 +695,8 @@ int CvPlayer::getAdministrationValue(int kind, int cityID) const
     return 0;
 }
 
-int CvPlayer::getAdministrationReleaseTarget(int cityID) const
+int CvPlayer::getAdministrationReleaseTarget(int) const
 {
-    CvCity* city = getCity(cityID);
-    if (!city || city->isCapital() || getNumCities() < 2 || isMinorCiv() || isBarbarian()) return -1;
-    if (GET_TEAM(getTeam()).isAVassal() || GC.getGameINLINE().isOption(GAMEOPTION_NO_VASSAL_STATES)) return -1;
-    // Prefer an existing vassal of this owner. Never recycle a
-    // future spawn, a human connection, an occupied team or a reserved event slot.
-    for (int p = 0; p < NUM_MAJOR_PLAYERS; ++p)
-    {
-        const CvPlayer& target = GET_PLAYER((PlayerTypes)p);
-        if (target.getID() != getID() && target.isAlive()
-            && GET_TEAM(target.getTeam()).isVassal(getTeam())) return p;
-    }
-    for (int p = 0; p < NUM_MAJOR_PLAYERS; ++p)
-    {
-        const CvPlayer& target = GET_PLAYER((PlayerTypes)p);
-        if (target.getID() != getID() && !target.isAlive() && target.isEverAlive() && !target.isHuman()
-            && !GET_TEAM(target.getTeam()).isAlive() && target.getCivilizationType() != NO_CIVILIZATION
-            && GC.getGameINLINE().getGameTurn() >= historicalDateTurn(startingTurn[p]))
-        {
-            CyArgsList args;
-            args.add(p); args.add(city->getX_INLINE()); args.add(city->getY_INLINE());
-            long historical = 0;
-            gDLL->getPythonIFace()->callFunction(PYScreensModule, "isAdministrationHistoricalCity", args.makeFunctionArgs(), &historical);
-            if (historical) return p;
-        }
-    }
     return -1;
 }
 
@@ -695,25 +704,9 @@ bool CvPlayer::releaseAdministrationCity(int cityID, bool independent)
 {
     CvCity* city = getCity(cityID);
     if (!city || city->isCapital() || getNumCities() < 2 || isMinorCiv() || isBarbarian()) return false;
-    int targetID = independent ? (int)INDEPENDENT : getAdministrationReleaseTarget(cityID);
-    if (targetID < 0) return false;
-    CvPlayer& target = GET_PLAYER((PlayerTypes)targetID);
-    if (!independent && !target.isAlive())
-    {
-        CvTeam& team = GET_TEAM(target.getTeam());
-        for (int other = 0; other < MAX_TEAMS; ++other)
-            if (team.isAtWar((TeamTypes)other)) team.makePeace((TeamTypes)other);
-        for (int tech = 0; tech < GC.getNumTechInfos(); ++tech)
-            team.setHasTech((TechTypes)tech, GET_TEAM(getTeam()).isHasTech((TechTypes)tech), target.getID(), false, false);
-        for (int civic = 0; civic < GC.getNumCivicOptionInfos(); ++civic)
-            target.setCivics((CivicOptionTypes)civic, getCivics((CivicOptionTypes)civic));
-        target.setLastStateReligion(getStateReligion());
-        target.setParent(getID());
-        target.setGold(0);
-        target.changeAnarchyTurns(-target.getAnarchyTurns());
-        target.setRevolutionTimer(0);
-        target.setConversionTimer(0);
-    }
+    if (!independent) return false;
+    const PlayerTypes targetID = (PlayerTypes)INDEPENDENT;
+    CvPlayer& target = GET_PLAYER(targetID);
     CvPlot* cityPlot = city->plot();
     target.acquireCity(city, false, true, true);
     // A release establishes a new administration, without inherited city culture.
@@ -722,12 +715,6 @@ bool CvPlayer::releaseAdministrationCity(int cityID, bool independent)
     {
         for (int p = 0; p < MAX_PLAYERS; ++p)
             releasedCity->setCultureTimes100((PlayerTypes)p, 0, false, true);
-    }
-    if (!independent)
-    {
-        if (!target.getCapitalCity()) target.findNewCapital();
-        GET_TEAM(target.getTeam()).meet(getTeam(), false);
-        if (!GET_TEAM(target.getTeam()).isVassal(getTeam())) GET_TEAM(getTeam()).assignVassal(target.getTeam(), false);
     }
     Administration::invalidateNetwork();
     updateMaintenance();

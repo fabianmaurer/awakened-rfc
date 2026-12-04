@@ -1683,6 +1683,13 @@ bool CvDLLButtonPopup::launchDeclareWarMovePopup(CvPopup* pPopup, CvPopupInfo &i
 	{
 		szBuffer = gDLL->getText("TXT_KEY_POPUP_DOES_THIS_MEAN_WAR", GET_TEAM(eRivalTeam).getName().GetCString());
 	}
+    const TeamTypes eProtector = GET_TEAM(eRivalTeam).getTributeHegemon();
+    if (eProtector != NO_TEAM && eProtector != GC.getGameINLINE().getActiveTeam() &&
+        GET_TEAM(eProtector).isAlive() && !GET_TEAM(eProtector).isAtWar(GC.getGameINLINE().getActiveTeam()))
+    {
+        szBuffer += L"\n";
+        szBuffer += gDLL->getText("TXT_KEY_TRIBUTE_WAR_GUARANTEE", GET_TEAM(eProtector).getName().GetCString());
+    }
 	gDLL->getInterfaceIFace()->popupSetBodyString(pPopup, szBuffer);
 	gDLL->getInterfaceIFace()->popupAddGenericButton(pPopup, gDLL->getText("TXT_KEY_DECLARE_WAR_YES").c_str(), NULL, 0);
 	gDLL->getInterfaceIFace()->popupAddGenericButton(pPopup, gDLL->getText("TXT_KEY_DECLARE_WAR_NO").c_str());
