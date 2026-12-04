@@ -272,7 +272,7 @@ class Stability:
                                 self.setParameter(iPlayer, iParDiplomacyE, True, self.getStability(iPlayer) - iTempNormalizationThreshold)
 
 
-                if (((iGameTurn > con.i600BC and gc.getGame().getStartTurn() == 0) or (iGameTurn > geo.turns(181+20) and gc.getGame().getStartTurn() != 0)) and geo.historyTurn(iGameTurn) % 20 == 15): #late start condition
+                if (((iGameTurn > con.i600BC and gc.getGame().getStartTurn() == 0) or (iGameTurn > geo.dateTurn(181+20) and gc.getGame().getStartTurn() != 0)) and geo.historyTurn(iGameTurn) % 20 == 15): #late start condition
                 #if (iGameTurn > 0): #debug
                         self.continentsNormalization(iGameTurn)
                         self.normalization(iGameTurn)

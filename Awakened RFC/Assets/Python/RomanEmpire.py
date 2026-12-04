@@ -1,5 +1,5 @@
 # East-West Roman partition. Civ4 / Python 2.4.
-from CvPythonExtensions import CyGlobalContext
+from CvPythonExtensions import CyGlobalContext, CyInterface, CyTranslator, ColorTypes
 import ScenarioGeography as geo
 import cPickle as pickle
 import Consts as con
@@ -10,17 +10,47 @@ utils = RFCUtils.RFCUtils()
 
 partitioning = False
 COURTS = (con.iRome, con.iEasternRome)
+IMPERIUM_END = 395
+WESTERN_CRISIS_START = 430
+WESTERN_CRISIS_PEAK = 490
+WESTERN_CRISIS_RECOVERY = 510
+WESTERN_CRISIS_END = 540
 
 
-def checkPartition(turn):
-    global partitioning
+def westernCrisisStability(player):
+    if player != con.iRome:
+        return 0
+    year = gc.getGame().getGameTurnYear()
+    if not WESTERN_CRISIS_START < year < WESTERN_CRISIS_END or geo.base_profile_name() != 'Earth200x110':
+        return 0
+    peak = 2 * (WESTERN_CRISIS_PEAK - WESTERN_CRISIS_START)
+    if year >= WESTERN_CRISIS_RECOVERY:
+        return -(peak * (WESTERN_CRISIS_END - year) // (WESTERN_CRISIS_END - WESTERN_CRISIS_RECOVERY))
+    return -min(2 * (year - WESTERN_CRISIS_START), peak)
+
+
+def checkTurn(turn):
     if geo.base_profile_name() != 'Earth200x110':
         return
     game = gc.getGame()
     year = game.getGameTurnYear()
+    rome = gc.getPlayer(con.iRome)
+    if year >= IMPERIUM_END and rome.isRomanGoldenAge():
+        rome.setRomanGoldenAge(False)
+        rome.setIntelligenceStability(utils.getStability(con.iRome))
+    checkPartition(turn, game, year)
+    if (year >= WESTERN_CRISIS_START and game.getTurnYear(turn - 1) < WESTERN_CRISIS_START and
+        rome.isAlive() and game.getActivePlayer() == con.iRome):
+        CyInterface().addMessage(con.iRome, False, con.iDuration,
+            CyTranslator().getText('TXT_KEY_ROMAN_WESTERN_CRISIS_WARNING', ()),
+            '', 0, '', ColorTypes(-1), -1, -1, False, False)
+
+
+def checkPartition(turn, game, year):
+    global partitioning
     if not 385 <= year <= 425:
         return
-    if year < 395:
+    if year < IMPERIUM_END:
         if game.getTurnYear(turn - 1) < 385:
             game.partitionRome(True)
         return

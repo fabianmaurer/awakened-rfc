@@ -29,7 +29,7 @@ utils = RFCUtils.RFCUtils()
 iRebellionDelay = 15
 iEscapePeriod = 30
 tAIStopBirthThreshold = con.tAIStopBirthThreshold
-geo.bindTime(globals(), 'tBirth', con._timeValues['tBirth'])
+geo.bindDate(globals(), 'tBirth', con._timeValues['tBirth'])
 
 iWorker = con.iWorker
 iSettler = con.iSettler
@@ -513,7 +513,7 @@ class RiseAndFall:
                                 continue
                         # Keep localized, authored scenario ruler names.
                         # setLeader also resets LeaderName to the leaderhead.
-                        if gc.getGame().getStartTurn() == geo.turns(87) and i <= iJapan:
+                        if gc.getGame().getStartTurn() == geo.dateTurn(87) and i <= iJapan:
                                 continue
                         if (Scenario900AD.isScenario() and
                             (i in Scenario900AD.ACTIVE_PLAYERS or i == con.iCaliphateSlot2)):
@@ -598,7 +598,7 @@ class RiseAndFall:
                         # The birth phase can set the actual two-turn flip delay.
                         self.checkFlipUnrest(iGameTurn, iLoopCiv)
 
-                if (iGameTurn == geo.turns(87)):
+                if (iGameTurn == geo.dateTurn(87)):
                         if (gc.getGame().getStartTurn() != 0):  #late start condition (RFCMP) 800BC
                                 print ("late start")
                                 iNumAICitiesConverted, iNumHumanCitiesToConvert = self.convertSurroundingCities(iPersia, tCoreAreasTL[iPersia], tCoreAreasBR[iPersia])
@@ -606,16 +606,17 @@ class RiseAndFall:
                                 utils.flipUnitsInArea(tCoreAreasTL[iPersia], tCoreAreasBR[iPersia], iPersia, iBarbarian, False, True, bProtectForts=True) #remaining barbs in the region now belong to the new civ
                                 utils.flipUnitsInArea(tCoreAreasTL[iPersia], tCoreAreasBR[iPersia], iPersia, iIndependent, False, False, bProtectForts=True) #remaining independents in the region now belong to the new civ
                                 utils.flipUnitsInArea(tCoreAreasTL[iPersia], tCoreAreasBR[iPersia], iPersia, iIndependent2, False, False, bProtectForts=True) #remaining independents in the region now belong to the new civ
-                                iNumAICitiesConverted, iNumHumanCitiesToConvert = self.convertSurroundingCities(iRome, tCoreAreasTL[iRome], tCoreAreasBR[iRome])
-                                self.convertSurroundingPlotCulture(iRome, tCoreAreasTL[iRome], tCoreAreasBR[iRome])
-                                utils.flipUnitsInArea(tCoreAreasTL[iRome], tCoreAreasBR[iRome], iRome, iBarbarian, False, True, bProtectForts=True) #remaining barbs in the region now belong to the new civ
-                                utils.flipUnitsInArea(tCoreAreasTL[iRome], tCoreAreasBR[iRome], iRome, iIndependent, False, False, bProtectForts=True) #remaining independents in the region now belong to the new civ
-                                utils.flipUnitsInArea(tCoreAreasTL[iRome], tCoreAreasBR[iRome], iRome, iIndependent2, False, False, bProtectForts=True) #remaining independents in the region now belong to the new civ
+                                tRomanBirthTL, tRomanBirthBR = con.getBirthFlipArea(iRome)
+                                self.convertSurroundingCities(iRome, tRomanBirthTL, tRomanBirthBR)
+                                self.convertSurroundingPlotCulture(iRome, tRomanBirthTL, tRomanBirthBR)
+                                utils.flipUnitsInArea(tRomanBirthTL, tRomanBirthBR, iRome, iBarbarian, False, True, bProtectForts=True)
+                                utils.flipUnitsInArea(tRomanBirthTL, tRomanBirthBR, iRome, iIndependent, False, False, bProtectForts=True)
+                                utils.flipUnitsInArea(tRomanBirthTL, tRomanBirthBR, iRome, iIndependent2, False, False, bProtectForts=True)
 
 
 
 
-                if (iGameTurn == geo.turns(181)):
+                if (iGameTurn == geo.dateTurn(181)):
                         if (gc.getPlayer(con.iCeltia).getCivilizationType() == 4):  #late start condition (RFCMP)
                                 print ("late start")
                                 iNumAICitiesConverted, iNumHumanCitiesToConvert = self.convertSurroundingCities(iChina, tCoreAreasTL[iChina], tCoreAreasBR[iChina])
@@ -1201,7 +1202,7 @@ class RiseAndFall:
                         civType = gc.getCivilizationInfo(gc.getPlayer(iDeadCiv).getCivilizationType()).getType()
                         if civType in con.tNoRespawnCivilizations:
                                 continue
-                        if iDeadCiv == con.iEskimos and gc.getGame().getStartTurn() > geo.turns(87):
+                        if iDeadCiv == con.iEskimos and gc.getGame().getStartTurn() > geo.dateTurn(87):
                                 continue
                         if iDeadCiv == iMongolia and con.isMongolianBirthReplaced():
                                 continue
@@ -1535,9 +1536,9 @@ class RiseAndFall:
                         import Arctic
                         Arctic.spawn(iCurrentTurn)
                         return # The 800 BC start already contains its Arctic units.
-                if iCiv == con.iMaya and gc.getGame().getStartTurn() == geo.turns(87):
+                if iCiv == con.iMaya and gc.getGame().getStartTurn() == geo.dateTurn(87):
                         return # Preclassic Maya are already settled in this start.
-                if iCiv == con.iMississippians and gc.getGame().getStartTurn() >= geo.turns(211):
+                if iCiv == con.iMississippians and gc.getGame().getStartTurn() >= geo.dateTurn(211):
                         return # The late starts already contain this civilization.
                 if gc.getGame().isCrusadeHolyState(iCiv):
                         return
@@ -2259,6 +2260,9 @@ class RiseAndFall:
                                         if (pCiv.isHuman() or gc.getPlayer(iLoopCiv).isHuman()):
                                                 iLoopMin += 10
                                         if (utils.getFakeRandNum(100, 'loopCiv roll') >= iLoopMin): #RFCMP
+                                                # XL Roman wars start through diplomacy and military planning.
+                                                if iCiv == iRome and geo.base_profile_name() == 'Earth200x110':
+                                                        continue
                                                 teamLoopCiv = gc.getTeam(gc.getPlayer(iLoopCiv).getTeam())
                                                 bVassal = False
                                                 for iMaster in range(con.iNumMajorPlayers):

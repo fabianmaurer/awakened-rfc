@@ -86,6 +86,13 @@ public:
 	bool canJoin() const;																													// Exposed to Python
 
     int getGrowthRateTimes100() const;
+    static BuildingTypes getUrbanInfrastructureBuilding(int iTier);
+    static TechTypes getUrbanInfrastructureTechnology(int iTier);
+    static int getUrbanInfrastructureBuildingTier(BuildingTypes eBuilding);
+    int getUrbanInfrastructureTier() const;
+    int getSupportedPopulation() const;
+    int getUrbanCrowdingFood(int iPopulation) const;
+    int getUrbanInfrastructureUnlockTier() const;
     int getGrowthFoodTimes100() const;
     int getGrowthFoodStoredTimes100() const;
     int getGrowthFoodRemainder() const;

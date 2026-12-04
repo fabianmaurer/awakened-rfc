@@ -7,21 +7,22 @@ Archived source maps remain available to the XL authoring tools.
 
 ## XL pace and expansion
 
-Both XL starts use the XL game speed: 1,000 turns instead of 500, with half the
-calendar progression per turn. Production, research, food for growth, worker
-tasks, improvement upgrades, city Great People and culture thresholds use twice
-their ordinary requirements. Settlers retain their ordinary production cost;
-movement, per-turn yields and recurring upkeep retain their ordinary rates.
+Both XL starts use a 1,074-turn calendar. The Classical interval advances
+five years per turn from 520 BC to AD 590, where it rejoins the existing
+calendar. The game speed scales production, research, food for growth, worker
+tasks, improvement upgrades, city Great People and culture thresholds.
+Settlers retain their ordinary production cost. Movement, per-turn yields
+and recurring upkeep retain their ordinary rates.
 Golden ages, anarchy, anger and related timed effects follow the slower speed.
 Chops, Great Person missions and population rushing scale their rewards to match
 the larger requirements; military Great General experience follows the original
 game-speed formula.
 
 Historical births, religions, city foundations, leader dates and victory
-deadlines retain their calendar dates. Recurring RFC checks and raids run once
-per two XL turns, with the same unit counts per event. The XL 800 BC start is
-engine turn 174, corresponding to standard turn 87. Observer turn limits still
-count actual simulated turns, so 150 XL turns cover 75 standard turns of history.
+deadlines map to the nearest scheduled RFC turn to their authored dates.
+Recurring RFC checks and raids run once per two XL turns, with the same unit
+counts per event. The XL 800 BC start is engine turn 174, corresponding to
+standard turn 87. Observer turn limits count actual simulated turns.
 
 For the city-count stability penalty, XL uses two-thirds of the actual number
 of cities, rounded down. The penalty begins at 12 actual cities; 18 cities receive
@@ -43,7 +44,7 @@ retained only as an archived authoring template.
 
 Both XL selection menus use the historical country-name previews. The 800 BC
 XL start also uses the same starting civic profiles as standard 800 BC;
-its doubled engine turn is converted to the reference calendar for both.
+its opening turn still aligns with the reference calendar.
 
 Resources follow the XL atlas, with all BC introductions present from the
 start. Roads expand with the map; 50 starting improvements fit the local XL
@@ -170,6 +171,14 @@ for their founding-event fishing boats. All scripted raid areas have suitable
 terrain; ownership, culture and other normal gameplay conditions can still
 prevent an individual event. This is a static source/map review, not in-game
 or multiplayer validation.
+
+In the 3000 BC start, settlers can establish the Sardinian port ahead of
+Karalis's sixth-century BC foundation event. The event can found an
+independent port if the site remains open.
+Before 250 BC, Carthaginian expeditions scout nearby shores while their
+settlers are aboard and reassess newly surveyed sites. They seek a viable
+first foothold in southern Iberia, Sardinia or western Sicily using the
+ordinary founding and movement rules.
 
 Both ancient XL starts schedule four independent cities: Merv in 600 BC,
 Anuradhapura in 400 BC, Palembang in AD 700 and Great Zimbabwe in AD 1100.

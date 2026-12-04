@@ -15,6 +15,7 @@ BeginTeam
 EndTeam
 BeginTeam
 	Tech=TECH_AGRICULTURE
+	Tech=TECH_MASONRY
 EndTeam
 BeginTeam                 
 	Tech=TECH_AGRICULTURE
@@ -74945,6 +74946,7 @@ BeginPlot
 		BuildingType=BUILDING_BARRACKS
 		BuildingType=BUILDING_WALLS
 		BuildingType=BUILDING_OBELISK
+		BuildingType=BUILDING_URBAN_INFRASTRUCTURE_1
 	EndCity
 	BeginUnit
 		UnitType=UNIT_ARCHER, UnitOwner=39
@@ -83875,6 +83877,7 @@ BeginPlot
 		CityOwner=1
 		CityName=Mohenjo-daro
 		CityPopulation=4
+		BuildingType=BUILDING_URBAN_INFRASTRUCTURE_1
 	EndCity
 EndPlot
 BeginPlot
@@ -84502,6 +84505,8 @@ BeginPlot
 		CityName=Harappa
 		CityPopulation=6
 		BuildingType=BUILDING_PALACE
+		BuildingType=BUILDING_URBAN_INFRASTRUCTURE_1
+		BuildingType=BUILDING_URBAN_INFRASTRUCTURE_2
 	EndCity
 EndPlot
 BeginPlot
@@ -84528,6 +84533,7 @@ BeginPlot
 		CityOwner=1
 		CityName=Rakhigarhi
 		CityPopulation=5
+		BuildingType=BUILDING_URBAN_INFRASTRUCTURE_1
 	EndCity
 EndPlot
 BeginPlot

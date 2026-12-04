@@ -290,6 +290,13 @@ class Observer:
             self.version = get('ModVersion')
             self.fingerprint = get('RuntimeFingerprint')
             self.run_id = get('RunId')
+            self.resume_turn = None
+            self.resume_hash = None
+            if parser.has_option('Observer', 'ResumeTurn'):
+                self.resume_turn = int(get('ResumeTurn'))
+                self.resume_hash = get('ResumeSHA256')
+            self.naval_trace = (parser.has_option('Observer', 'NavalTrace') and
+                                parser.getboolean('Observer', 'NavalTrace'))
             if self.limit < 1 or self.record_interval < 1:
                 raise ValueError('Turns must be positive')
             if not os.path.isdir(self.output):
@@ -306,7 +313,6 @@ class Observer:
             # Before the base handler too: it otherwise queues human-only
             # introduction popups before the AI observer takes control.
             manager.EventHandlerMap['GameStart'].insert(0, self.prepare)
-            manager.addEventHandler('OnLoad', self.loaded_save)
 
     def install_after(self, manager):
         if self.enabled:
@@ -341,6 +347,7 @@ class Observer:
                             label = event + ':' + getattr(handler, '__module__', '') + '.' + getattr(handler, '__name__', 'handler')
                             handlers[index] = self.timed(label, handler)
             manager.addEventHandler('GameStart', self.start)
+            manager.addEventHandler('OnLoad', self.loaded_save)
             manager.addEventHandler('EndGameTurn', self.end_turn)
 
     def timed(self, label, function):
@@ -398,7 +405,32 @@ class Observer:
     def loaded_save(self, args):
         if self.enabled:
             try:
-                raise ValueError('Observer batches must start a new scenario, not load a save')
+                if self.resume_turn is None or self.started:
+                    raise ValueError('Loading a save requires a fresh checkpoint replay')
+                from CvPythonExtensions import CyGlobalContext, CommerceTypes
+                self.gc = CyGlobalContext()
+                self.game = self.gc.getGame()
+                self.research_commerce = CommerceTypes.COMMERCE_RESEARCH
+                self.espionage_commerce = CommerceTypes.COMMERCE_ESPIONAGE
+                game = self.game
+                expected_start = {'3000bc': 0, '800bc': 174}[self.scenario]
+                actual = (game.getStartTurn(), game.getGameTurn(), game.getActivePlayer(),
+                          self.gc.getGameSpeedInfo(game.getGameSpeedType()).getType())
+                if (game.isGameMultiPlayer() or game.isPitboss() or not self.autoplay or
+                    actual[:2] != (expected_start, self.resume_turn) or actual[3] != 'GAMESPEED_XL' or
+                    actual[2] not in (0, 2, 5, 26) or
+                    self.gc.getPlayer(26).getCivilizationType() != self.gc.getInfoTypeForString('CIVILIZATION_AMERICA')):
+                    raise ValueError('Checkpoint mismatch (start, turn, slot, speed): %r' % (actual,))
+                if actual[2] != 26:
+                    game.setActivePlayer(26, False)
+                    game.switchActivePlayer(actual[2], 26, False)
+                self.map_script = self.gc.getMap().getMapScriptName()
+                self.loaded_scenario = None
+                self.start_time = time.clock()
+                game.setObserverAutoPlay(True)
+                if self.reveal_map:
+                    game.setObserverRevealMap(True)
+                self.start(args)
             except:
                 self.fail('loaded_save')
 
@@ -406,6 +438,8 @@ class Observer:
         if not self.enabled:
             return
         try:
+            if self.resume_turn is not None:
+                raise ValueError('Checkpoint replay launched a new game')
             # Stop launcher setup input immediately, before RFC initialization.
             self.status('game-starting', {'pid': os.getpid()})
             from CvPythonExtensions import CyGlobalContext, CommerceTypes
@@ -548,6 +582,11 @@ class Observer:
                 enum = getattr(extensions, category)
                 enum_names[category] = dict([(str(int(getattr(enum, name))), name)
                                             for name in dir(enum) if name.startswith(prefix)])
+            seed_stage = 'GameStart, before RFC setup (map and initial placement already loaded)'
+            saved_rng = None
+            if self.resume_turn is not None:
+                seed_stage = 'Save load; retained checkpoint RNG state'
+                saved_rng = {'map': game.getMapRand().getSeed(), 'sync': game.getSorenRand().getSeed()}
             self.write({'kind': 'metadata', 'schema': SCHEMA, 'run_id': self.run_id,
                         'mode': self.mode, 'autoplay': self.autoplay, 'seed': self.seed,
                         'reveal_map': self.reveal_map, 'army_enum_names': enum_names,
@@ -559,7 +598,8 @@ class Observer:
                         'jihad_campaign_names': {'0': 'Khalid: Levant / Iraq',
                                                  '1': 'Amr: Egypt / North Africa',
                                                  '2': "Sa'd: Iraq / Persia"},
-                        'seed_applied_at': 'GameStart, before RFC setup (map and initial placement already loaded)',
+                        'seed_applied_at': seed_stage, 'resume_turn': self.resume_turn,
+                        'resume_sha256': self.resume_hash, 'saved_rng': saved_rng,
                         'mod_version': self.version, 'runtime_fingerprint': self.fingerprint,
                         'scenario': self.loaded_scenario, 'map_script': self.map_script,
                         'xl': self.xl,
@@ -582,6 +622,8 @@ class Observer:
             self.observe_players(False)
             self.observe_administration(True)
             self.snapshot('initial')
+            if self.naval_trace:
+                self.observe_naval_campaigns()
             self.checkpoint('initial')
             self.status('started', {'run_id': self.run_id, 'pid': os.getpid(), 'mode': self.mode})
         except:
@@ -816,6 +858,15 @@ class Observer:
                 'production': city.getYieldRate(1), 'commerce': city.getYieldRate(2),
                 'happiness': city.happyLevel() - city.unhappyLevel(0),
                 'health': city.goodHealth() - city.badHealth(False)}
+        infrastructure = getattr(self, 'urban_infrastructure_buildings', None)
+        if infrastructure is None:
+            infrastructure = [self.gc.getInfoTypeForString('BUILDING_URBAN_INFRASTRUCTURE_%d' % tier)
+                              for tier in range(1, 8)]
+            self.urban_infrastructure_buildings = infrastructure
+        tier = max([0] + [i + 1 for i in range(len(infrastructure))
+                          if infrastructure[i] >= 0 and city.getNumRealBuilding(infrastructure[i]) > 0])
+        data['infrastructure_tier'] = tier
+        data['crowding_food'] = 2 * max(0, data['population'] - 3 * (tier + 1))
         data['administration'] = self.administration_city(city, script)
         if diagnostic:
             player = self.gc.getPlayer(city.getOwner())
@@ -947,6 +998,66 @@ class Observer:
         self.last_snapshot = self.turns
         self.civic_exposure = {}
         self.events = []
+
+    def observe_naval_campaigns(self):
+        from CvPythonExtensions import DomainTypes, UnitAITypes
+        import Consts
+        civilizations = []
+        for owner in (Consts.iRome, Consts.iCarthage):
+            player = self.gc.getPlayer(owner)
+            team = self.gc.getTeam(player.getTeam())
+            units = []
+            war_plans = None
+            for unit in self.units(player):
+                role = unit.getUnitAIType()
+                if (unit.getDomainType() != DomainTypes.DOMAIN_SEA and
+                    role not in (UnitAITypes.UNITAI_SETTLE, UnitAITypes.UNITAI_ATTACK, UnitAITypes.UNITAI_ATTACK_CITY) and
+                    not unit.isCargo()):
+                    continue
+                group = unit.getGroup()
+                transport = None
+                if unit.isCargo():
+                    transport = unit.getTransportUnit().getID()
+                queue = [(group.getMissionType(i), group.getMissionData1(i), group.getMissionData2(i))
+                         for i in range(group.getLengthMissionQueue())]
+                native = unit.getObserverArmyState()
+                if war_plans is None and 'war_plans' in native:
+                    war_plans = native['war_plans']
+                decision = None
+                if native.get('decision_fresh'):
+                    decision = native.get('last_decision')
+                units.append({'id': unit.getID(), 'type': unit.getUnitType(), 'role': role,
+                              'x': unit.getX(), 'y': unit.getY(), 'capacity': unit.cargoSpace(),
+                              'cargo': unit.getCargo(), 'transport': transport, 'group': group.getID(),
+                              'plot_owner': unit.plot().getOwner(),
+                              'area_ai': unit.area().getAreaAIType(team.getID()),
+                              'decision': decision,
+                              'target_result': native.get('city_target_result'),
+                              'destination': native.get('mission_target'), 'mission_ai': native.get('mission_ai'),
+                              'activity': group.getActivityType(), 'queue': queue, 'damage': unit.getDamage()})
+            state = {'player': owner, 'units': units, 'war_plans': war_plans,
+                     'wars': [i for i in range(self.gc.getMAX_TEAMS()) if team.isAtWar(i)],
+                     'financial_trouble': player.isAlive() and player.AI_isFinancialTrouble()}
+            if owner == Consts.iRome:
+                state['imperium_romanum'] = player.isRomanGoldenAge()
+                state['city_orders'] = [(city.getX(), city.getY(), city.getProductionUnit(),
+                                         city.getProductionUnitAI(), city.getProduction(), city.getYieldRate(1))
+                                        for city in self.cities(player)]
+                state['administration_techs'] = [name for name in ('WRITING', 'CODE_OF_LAWS', 'CIVIL_SERVICE')
+                                                 if team.isHasTech(self.gc.getInfoTypeForString('TECH_' + name))]
+            if owner == Consts.iCarthage and player.isAlive():
+                sites = []
+                world = self.gc.getMap()
+                for west, east, south, north in ((81, 88, 65, 68), (93, 95, 67, 69), (96, 98, 65, 66)):
+                    for x in range(west, east + 1):
+                        for y in range(south, north + 1):
+                            plot = world.plot(x, y)
+                            if plot.isCoastalLand() and plot.isRevealed(team.getID(), False):
+                                sites.append((x, y, plot.getOwner(), player.canFound(x, y), plot.getFoundValue(owner)))
+                state['punic_sites'] = sites
+            civilizations.append(state)
+        self.write({'kind': 'naval_campaigns', 'turn': self.game.getGameTurn(),
+                    'year': self.game.getGameTurnYear(), 'players': civilizations})
 
     def observe_arabian_army(self):
         # Every boundary; observation reads state without evaluating AI or RNG.
@@ -1102,6 +1213,8 @@ class Observer:
             self.observe_arabian_army()
             if self.turns % self.record_interval == 0 or self.turns >= self.limit:
                 self.snapshot('turn')
+                if self.naval_trace:
+                    self.observe_naval_campaigns()
             if self.checkpoint_interval > 0 and self.turns % self.checkpoint_interval == 0:
                 self.checkpoint('periodic')
             self.status('heartbeat', {'turns_recorded': self.turns, 'turn': self.game.getGameTurn()})
@@ -1172,7 +1285,28 @@ class Observer:
                              'x': args[2].getX(), 'y': args[2].getY()})
             elif event in ('techAcquired', 'changeWar', 'religionFounded', 'victory', 'setPlayerAlive'):
                 item['args'] = list(args)
-            elif event == 'combatResult' and self.mode == 'diagnostics':
+            elif event == 'unitBuilt' and self.naval_trace:
+                import Consts
+                city, unit = args[:2]
+                if unit.getOwner() != Consts.iRome:
+                    return
+                item.update({'owner': unit.getOwner(), 'type': unit.getUnitType(),
+                             'role': unit.getUnitAIType(), 'settler': unit.isFound(),
+                             'x': city.getX(), 'y': city.getY()})
+            elif event == 'combatResult':
+                if self.naval_trace:
+                    import Consts
+                    from CvPythonExtensions import DomainTypes
+                    fleet = [unit for unit in args[:2] if unit.getOwner() in (Consts.iRome, Consts.iCarthage)
+                             and unit.getDomainType() == DomainTypes.DOMAIN_SEA]
+                    if fleet:
+                        item['naval_units'] = [(unit.getOwner(), unit.getID(), unit.getX(), unit.getY(), unit.getCargo())
+                                               for unit in fleet]
+                    if Consts.iRome in (args[0].getOwner(), args[1].getOwner()):
+                        item['roman_combat'] = (args[1].getX(), args[1].getY())
+                if (self.mode != 'diagnostics' and 'naval_units' not in item and
+                    'roman_combat' not in item):
+                    return
                 item['winner'] = [args[0].getOwner(), args[0].getUnitType()]
                 item['loser'] = [args[1].getOwner(), args[1].getUnitType()]
             else:

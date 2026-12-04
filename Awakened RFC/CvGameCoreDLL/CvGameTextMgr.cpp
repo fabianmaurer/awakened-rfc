@@ -3335,6 +3335,9 @@ void CvGameTextMgr::setCityBarHelp(CvWStringBuffer &szString, CvCity* pCity)
 	{
 		szString.append(gDLL->getText("TXT_KEY_CITY_BAR_FOOD_GROWTH", iFoodDifference, pCity->getFood(), pCity->growthThreshold(), pCity->getFoodTurnsLeft()));
 	}
+    szString.append(NEWLINE);
+    szString.append(gDLL->getText("TXT_KEY_URBAN_INFRASTRUCTURE_CITY", pCity->getSupportedPopulation(),
+        pCity->getUrbanCrowdingFood(pCity->getPopulation())));
 	if (pCity->getProductionNeeded() != MAX_INT)
 	{
 		iProductionDiffNoFood = pCity->getCurrentProductionDifference(true, true);
@@ -8002,6 +8005,21 @@ void CvGameTextMgr::setBuildingHelp(CvWStringBuffer &szBuffer, BuildingTypes eBu
 		szBuffer.append(NEWLINE);
 		szBuffer.append(gDLL->getText("TXT_KEY_AP_LIFECYCLE_HELP"));
 	}
+
+    const int iInfrastructureTier = CvCity::getUrbanInfrastructureBuildingTier(eBuilding);
+    if (iInfrastructureTier > 0)
+    {
+        CvString szKey;
+        szKey.Format("TXT_KEY_BUILDING_URBAN_INFRASTRUCTURE_%d_HELP", iInfrastructureTier);
+        szBuffer.append(NEWLINE);
+        szBuffer.append(gDLL->getText(szKey));
+        const TechTypes eTech = CvCity::getUrbanInfrastructureTechnology(iInfrastructureTier);
+        szBuffer.append(NEWLINE);
+        if (eTech == NO_TECH)
+            szBuffer.append(gDLL->getText("TXT_KEY_URBAN_INFRASTRUCTURE_CAPITAL"));
+        else
+            szBuffer.append(gDLL->getText("TXT_KEY_URBAN_INFRASTRUCTURE_UNLOCK", GC.getTechInfo(eTech).getDescription()));
+    }
 
 	if (!CvWString(kBuilding.getHelp()).empty())
 	{

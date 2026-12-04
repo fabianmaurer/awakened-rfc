@@ -25,6 +25,22 @@
     <Spanish>El Indo oriental se est&#225; secando. Una sequ&#237;a prolongada destruir&#225; para siempre algunas llanuras aluviales.</Spanish>
   </TEXT>
   <TEXT>
+    <Tag>TXT_KEY_DROUGHT_HARAPPA_CRISIS_WARNING</Tag>
+    <English>Keep the Indus cities fed. Losing %d1 population to famine in Harappa or across %d2 or more Indus cities can break up the state.</English>
+    <French>Nourrissez les villes de l&#8217;Indus. La perte de %d1 habitants par famine &#224; Harappa ou dans au moins %d2 villes de l&#8217;Indus peut disloquer l&#8217;&#201;tat.</French>
+    <German>Versorgt die Indusst&#228;dte mit Nahrung. Verhungern %d1 Einwohner in Harappa oder in mindestens %d2 Indusst&#228;dten, droht der Staat zu zerfallen.</German>
+    <Italian>Nutrite le citt&#224; dell&#8217;Indo. Perdere %d1 abitanti per carestia ad Harappa o in almeno %d2 citt&#224; dell&#8217;Indo pu&#242; disgregare lo Stato.</Italian>
+    <Spanish>Alimenta a las ciudades del Indo. Perder %d1 habitantes por hambruna en Harappa o en al menos %d2 ciudades del Indo puede desintegrar el Estado.</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_DROUGHT_HARAPPA_BREAKUP</Tag>
+    <English>The Indus famine has fractured Harappa.</English>
+    <French>La famine de l&#8217;Indus a divis&#233; Harappa.</French>
+    <German>Die Hungersnot am Indus hat Harappa gespalten.</German>
+    <Italian>La carestia dell&#8217;Indo ha diviso Harappa.</Italian>
+    <Spanish>La hambruna del Indo ha dividido Harappa.</Spanish>
+  </TEXT>
+  <TEXT>
     <Tag>TXT_KEY_DROUGHT_START</Tag>
     <English>Drought has reduced food from the river&#8217;s flood plains.</English>
     <French>La s&#233;cheresse r&#233;duit la nourriture des plaines inondables du fleuve.</French>

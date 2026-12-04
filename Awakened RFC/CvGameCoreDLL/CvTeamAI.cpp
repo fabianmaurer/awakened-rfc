@@ -1,6 +1,7 @@
 // teamAI.cpp
 
 #include "CvGameCoreDLL.h"
+#include "CvHistoricalCalendar.h"
 #include "CvTeamAI.h"
 #include "CvPlayerAI.h"
 #include "CvRandom.h"
@@ -1287,11 +1288,11 @@ DenialTypes CvTeamAI::AI_techTrade(TechTypes eTech, TeamTypes eTeam) const
 	}
 
 	//Rhye - start (no trading the first turns, for the exploit)
-	if ((GC.getGameINLINE().getGameTurn() / historicalTurns(1)) <= startingTurn[getID()]+2)
+	if ((historicalReferenceTurn(GC.getGameINLINE().getGameTurn())) <= startingTurn[getID()]+2)
 	{
 		return DENIAL_TECH_MONOPOLY;
 	}
-	if ((GC.getGameINLINE().getGameTurn() / historicalTurns(1)) <= startingTurn[eTeam]+2)
+	if ((historicalReferenceTurn(GC.getGameINLINE().getGameTurn())) <= startingTurn[eTeam]+2)
 	{
 		return DENIAL_TECH_WHORE;
 	}
@@ -1745,7 +1746,7 @@ DenialTypes CvTeamAI::AI_surrenderTrade(TeamTypes eTeam, int iPowerMultiplier) c
 	//Rhye - end
 
 	//Rhye - start (lower the first turns)
-	if ((GC.getGameINLINE().getGameTurn() / historicalTurns(1)) <= startingTurn[getID()]+5)
+	if ((historicalReferenceTurn(GC.getGameINLINE().getGameTurn())) <= startingTurn[getID()]+5)
 	{
 		iMasterPower /= 2;
 	}
@@ -2447,7 +2448,7 @@ int CvTeamAI::AI_defensivePactTradeVal(TeamTypes eTeam) const
 	if (isHasTech((TechTypes)ELECTRICITY) || isHasTech((TechTypes)ASSEMBLY_LINE)) {
 		modifier = 200;
 	}	
-	else if (GC.getGameINLINE().getGameTurn() > historicalTurns(400)) { //the last 100 turns, starting from 1900
+	else if (GC.getGameINLINE().getGameTurn() > historicalDateTurn(400)) { //the last 100 turns, starting from 1900
 		modifier = 160;
 	}	
 

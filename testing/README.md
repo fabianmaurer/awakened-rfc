@@ -242,9 +242,9 @@ Modes are `balance`, `diagnostics`, and `performance`. Starts are zero-based:
 Both supported starts always use XL. `--xl` remains accepted for existing
 commands, but there is no smaller-map fallback. Historical 600 AD commands and
 results later in this document are archived and no longer supported.
-XL uses its slower game speed automatically. `--turns` counts actual turns:
-150 XL turns cover the calendar progression of 75 standard turns. The 800 BC
-XL scenario starts at engine turn 174; its observer still uses America.
+XL uses its own calendar automatically. `--turns` counts simulated turns. The
+years covered depend on the calendar segment. The 800 BC XL scenario starts
+at engine turn 174 and its observer uses America.
 
 ```powershell
 .\testing\run-test --mode diagnostics --start 1 --xl --runs 1 --turns 150
@@ -257,6 +257,36 @@ checkpoint intervals. Without `--turns`, the local configuration applies,
 falling back to 500. Add the `testing` directory to your shell PATH yourself if
 you want to invoke bare `run-test` from any directory. The wrapper does not pause
 on completion and preserves the launcher's exit code.
+
+### Ancient balance milestones
+
+Use the 3000 BC XL start as the primary sample and the 800 BC XL start as a separate check on the Classical-era setup. Score each checkpoint at the last end-of-turn snapshot on or before its deadline. These are observer measurements. They confer no in-game rewards or penalties.
+
+| AI civilization | Deadline | Milestone | Target |
+| --- | --- | --- | --- |
+| Egypt | 1500 BC | Hold at least one city along the Upper Nile (XL x108–114, y50–55) and one in Lower Egypt (x109–116, y56–60). | Over 50% |
+| Greece | 400 BC | Hold Athens (109, 67) and at least two other cities in the Aegean (x105–114, y63–72). | Over 50% |
+| Persia | 400 BC | Hold at least one Persian heartland city (x128–136, y60–68) and Babylon (123, 65). | Over 50% |
+| Carthage | 250 BC | Hold Carthage (94, 63) and at least one western Mediterranean foothold in southern Iberia (x81–88, y65–68), Sardinia (x93–95, y67–69) or western Sicily (x96–98, y65–66). | Over 50% |
+| Rome | 250 BC | Hold Rome (97, 71) and at least two other cities on the Italian mainland (x94–101, y69–76). | Over 50% |
+| Rome | End of 1 BC | Hold Rome, Carthage, Athens and a Lower Egypt city. At least one of those overseas cities must have been acquired through conquest. | 25–50% |
+
+Run with `--record-interval 1` and use `python -B testing/score_ancient_balance.py <batch folder>` to score the recordings. The current calendar needs at least 317 simulated turns from 3000 BC or 143 from 800 BC to cover the final checkpoint. The report includes each Roman overseas objective and whether Rome holds Athens or Carthage at their own earlier checkpoints. Results are grouped by start and runtime fingerprint. A missed milestone counts as a failure even if the civilization never establishes. A run that falls short of a checkpoint is excluded from that checkpoint, and a checkpoint with an earlier observer error is reported separately.
+
+To diagnose a campaign, replay the same observer checkpoint with each build. Pass the checkpoint from the original run's `saves` directory, set `--start` to the original XL start and keep the turn limit fixed.
+
+```powershell
+python -B testing/run_observer.py --mode balance --start 0 --resume <checkpoint-path> --naval-trace --turns 52 --checkpoint-interval 0
+```
+
+The replay retains the saved RNG state and records the checkpoint hash. The optional naval trace records ship positions, unit roles, cargo, queued missions and known western settlement sites. Use fresh starts to measure milestone rates.
+
+Repeat `--resume` and set `--jobs` to replay several checkpoints together.
+The same trace records Roman production queues, trained settlers, administration
+techs and combat. Compare results at the same calendar dates with
+`python -B testing/analyze_roman_expansion.py <batch folder>`. Its western and
+northern frontier counts use coarse XL regions covering Iberia, Gaul, Britain
+and the land north of Italy.
 
 ### Parallel mechanics and balance runs
 

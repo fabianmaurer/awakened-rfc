@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Civ4GameText xmlns="http://www.firaxis.com">
+  <TEXT>
+    <Tag>TXT_KEY_BUILDING_URBAN_INFRASTRUCTURE_1</Tag>
+    <English>Infrastructure I</English>
+    <French>Infrastructure I</French>
+    <German>Infrastruktur I</German>
+    <Italian>Infrastrutture I</Italian>
+    <Spanish>Infraestructura I</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_BUILDING_URBAN_INFRASTRUCTURE_1_HELP</Tag>
+    <English>Supports 6 population.</English>
+    <French>Peut accueillir 6 habitants.</French>
+    <German>Versorgt 6 Einwohner.</German>
+    <Italian>Sostiene 6 abitanti.</Italian>
+    <Spanish>Admite 6 habitantes.</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_BUILDING_URBAN_INFRASTRUCTURE_2</Tag>
+    <English>Infrastructure II</English>
+    <French>Infrastructure II</French>
+    <German>Infrastruktur II</German>
+    <Italian>Infrastrutture II</Italian>
+    <Spanish>Infraestructura II</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_BUILDING_URBAN_INFRASTRUCTURE_2_HELP</Tag>
+    <English>Supports 9 population.</English>
+    <French>Peut accueillir 9 habitants.</French>
+    <German>Versorgt 9 Einwohner.</German>
+    <Italian>Sostiene 9 abitanti.</Italian>
+    <Spanish>Admite 9 habitantes.</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_BUILDING_URBAN_INFRASTRUCTURE_3</Tag>
+    <English>Infrastructure III</English>
+    <French>Infrastructure III</French>
+    <German>Infrastruktur III</German>
+    <Italian>Infrastrutture III</Italian>
+    <Spanish>Infraestructura III</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_BUILDING_URBAN_INFRASTRUCTURE_3_HELP</Tag>
+    <English>Supports 12 population.</English>
+    <French>Peut accueillir 12 habitants.</French>
+    <German>Versorgt 12 Einwohner.</German>
+    <Italian>Sostiene 12 abitanti.</Italian>
+    <Spanish>Admite 12 habitantes.</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_BUILDING_URBAN_INFRASTRUCTURE_4</Tag>
+    <English>Infrastructure IV</English>
+    <French>Infrastructure IV</French>
+    <German>Infrastruktur IV</German>
+    <Italian>Infrastrutture IV</Italian>
+    <Spanish>Infraestructura IV</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_BUILDING_URBAN_INFRASTRUCTURE_4_HELP</Tag>
+    <English>Supports 15 population.</English>
+    <French>Peut accueillir 15 habitants.</French>
+    <German>Versorgt 15 Einwohner.</German>
+    <Italian>Sostiene 15 abitanti.</Italian>
+    <Spanish>Admite 15 habitantes.</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_BUILDING_URBAN_INFRASTRUCTURE_5</Tag>
+    <English>Infrastructure V</English>
+    <French>Infrastructure V</French>
+    <German>Infrastruktur V</German>
+    <Italian>Infrastrutture V</Italian>
+    <Spanish>Infraestructura V</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_BUILDING_URBAN_INFRASTRUCTURE_5_HELP</Tag>
+    <English>Supports 18 population.</English>
+    <French>Peut accueillir 18 habitants.</French>
+    <German>Versorgt 18 Einwohner.</German>
+    <Italian>Sostiene 18 abitanti.</Italian>
+    <Spanish>Admite 18 habitantes.</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_BUILDING_URBAN_INFRASTRUCTURE_6</Tag>
+    <English>Infrastructure VI</English>
+    <French>Infrastructure VI</French>
+    <German>Infrastruktur VI</German>
+    <Italian>Infrastrutture VI</Italian>
+    <Spanish>Infraestructura VI</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_BUILDING_URBAN_INFRASTRUCTURE_6_HELP</Tag>
+    <English>Supports 21 population.</English>
+    <French>Peut accueillir 21 habitants.</French>
+    <German>Versorgt 21 Einwohner.</German>
+    <Italian>Sostiene 21 abitanti.</Italian>
+    <Spanish>Admite 21 habitantes.</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_BUILDING_URBAN_INFRASTRUCTURE_7</Tag>
+    <English>Infrastructure VII</English>
+    <French>Infrastructure VII</French>
+    <German>Infrastruktur VII</German>
+    <Italian>Infrastrutture VII</Italian>
+    <Spanish>Infraestructura VII</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_BUILDING_URBAN_INFRASTRUCTURE_7_HELP</Tag>
+    <English>Supports 24 population.</English>
+    <French>Peut accueillir 24 habitants.</French>
+    <German>Versorgt 24 Einwohner.</German>
+    <Italian>Sostiene 24 abitanti.</Italian>
+    <Spanish>Admite 24 habitantes.</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_URBAN_INFRASTRUCTURE_CITY</Tag>
+    <English>Supported population: %d1. Extra food consumed: %d2.</English>
+    <French>Population prise en charge : %d1. Nourriture suppl&#233;mentaire : %d2.</French>
+    <German>Versorgte Bev&#246;lkerung: %d1. Zus&#228;tzlicher Nahrungsverbrauch: %d2.</German>
+    <Italian>Popolazione sostenuta: %d1. Cibo aggiuntivo: %d2.</Italian>
+    <Spanish>Poblaci&#243;n admitida: %d1. Consumo adicional de alimentos: %d2.</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_URBAN_INFRASTRUCTURE_UNLOCK</Tag>
+    <English>Unlocked by %s1. Capitals may build one tier ahead.</English>
+    <French>D&#233;bloqu&#233;e par %s1. Les capitales peuvent construire un niveau en avance.</French>
+    <German>Freigeschaltet durch %s1. Hauptst&#228;dte d&#252;rfen eine Stufe fr&#252;her bauen.</German>
+    <Italian>Sbloccata da %s1. Le capitali possono costruire con un livello di anticipo.</Italian>
+    <Spanish>Se desbloquea con %s1. Las capitales pueden construir un nivel por adelantado.</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_URBAN_INFRASTRUCTURE_CAPITAL</Tag>
+    <English>Capital only after Infrastructure VI unlocks.</English>
+    <French>R&#233;serv&#233;e &#224; la capitale apr&#232;s le d&#233;blocage de l&#8217;infrastructure VI.</French>
+    <German>Nur in der Hauptstadt nach Freischaltung von Infrastruktur VI.</German>
+    <Italian>Riservata alla capitale dopo lo sblocco di Infrastrutture VI.</Italian>
+    <Spanish>Solo en la capital tras desbloquear Infraestructura VI.</Spanish>
+  </TEXT>
+</Civ4GameText>

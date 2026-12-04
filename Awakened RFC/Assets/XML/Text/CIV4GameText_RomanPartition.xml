@@ -40,4 +40,20 @@
         <Italian>Impero romano d'Oriente</Italian>
         <Spanish>Imperio romano de Oriente</Spanish>
     </TEXT>
+    <TEXT>
+        <Tag>TXT_KEY_ROMAN_WESTERN_CRISIS_WARNING</Tag>
+        <English>Imperial authority is weakening. Rome faces mounting instability over the next decades.</English>
+        <French>L&#8217;autorit&#233; imp&#233;riale s&#8217;affaiblit. Rome conna&#238;tra une instabilit&#233; croissante au cours des prochaines d&#233;cennies.</French>
+        <German>Die kaiserliche Autorit&#228;t schwindet. Rom droht in den kommenden Jahrzehnten zunehmende Instabilit&#228;t.</German>
+        <Italian>L&#8217;autorit&#224; imperiale si indebolisce. Nei prossimi decenni Roma affronter&#224; una crescente instabilit&#224;.</Italian>
+        <Spanish>La autoridad imperial se debilita. Roma afrontar&#225; una inestabilidad creciente en las pr&#243;ximas d&#233;cadas.</Spanish>
+    </TEXT>
+    <TEXT>
+        <Tag>TXT_KEY_ROMAN_WESTERN_CRISIS_LABEL</Tag>
+        <English>Decline of the western empire</English>
+        <French>D&#233;clin de l&#8217;Empire d&#8217;Occident</French>
+        <German>Niedergang des Westreichs</German>
+        <Italian>Declino dell&#8217;Impero d&#8217;Occidente</Italian>
+        <Spanish>Declive del Imperio de Occidente</Spanish>
+    </TEXT>
 </Civ4GameText>

@@ -83,8 +83,15 @@ class RFCUtils:
                         return 20
                 return 0
 
+        def getRomanWesternCrisisStability(self, iCiv):
+                if iCiv == con.iRome:
+                        import RomanEmpire
+                        return RomanEmpire.westernCrisisStability(iCiv)
+                return 0
+
         def getStabilityModifier(self, iCiv):
-                return gc.getPlayer(iCiv).getAdministrationValue(3, -1) + self.getRomanGoldenAgeStability(iCiv)
+                return (gc.getPlayer(iCiv).getAdministrationValue(3, -1) + self.getRomanGoldenAgeStability(iCiv) +
+                        self.getRomanWesternCrisisStability(iCiv))
 
         def checkRomanGoldenAge(self):
                 rome = gc.getPlayer(con.iRome)
@@ -228,7 +235,9 @@ class RFCUtils:
             return total
                 
         def getParExpansion(self):
-            iAdministration = gc.getActivePlayer().getAdministrationValue(3, -1)
+            player = gc.getGame().getActivePlayer()
+            iAdministration = (gc.getPlayer(player).getAdministrationValue(3, -1) +
+                self.getRomanWesternCrisisStability(player))
             if (self.getStabilityParameters(con.iParExpansionE) > 7):
                     return self.getStabilityParameters(con.iParExpansion3) + self.getStabilityParameters(con.iParExpansion1) + self.getStabilityParameters(con.iParExpansionE) - gc.getActivePlayer().getCurrentEra() + iAdministration
             elif (self.getStabilityParameters(con.iParExpansionE) < -7):

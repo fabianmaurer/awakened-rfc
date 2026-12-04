@@ -77484,6 +77484,7 @@ BeginCity
 		BuildingType=BUILDING_HARBOR
 		BuildingType=BUILDING_BARRACKS
 		Player4Culture=24
+		BuildingType=BUILDING_URBAN_INFRASTRUCTURE_1
 	EndCity
 EndPlot
 BeginPlot
@@ -78941,6 +78942,7 @@ BeginCity
 		BuildingType=BUILDING_EGYPTIAN_OBELISK
 		BuildingType=BUILDING_PYRAMID
 		Player0Culture=430
+		BuildingType=BUILDING_URBAN_INFRASTRUCTURE_1
 	EndCity
 EndPlot
 BeginPlot
@@ -87661,6 +87663,7 @@ BeginCity
 		BuildingType=BUILDING_GRANARY
 		BuildingType=BUILDING_HANGING_GARDEN
 		Player3Culture=181
+		BuildingType=BUILDING_URBAN_INFRASTRUCTURE_1
 	EndCity
 EndPlot
 BeginPlot
@@ -103327,6 +103330,7 @@ BeginCity
 		ReligionType=RELIGION_HINDUISM
 		ReligionType=RELIGION_BUDDHISM
 		Player33Culture=391
+		BuildingType=BUILDING_URBAN_INFRASTRUCTURE_1
 	EndCity
 EndPlot
 BeginPlot
@@ -117768,6 +117772,7 @@ BeginCity
 		HolyCityReligionType=RELIGION_CONFUCIANISM
 		ReligionType=RELIGION_TAOISM
 		Player2Culture=296
+		BuildingType=BUILDING_URBAN_INFRASTRUCTURE_1
 	EndCity
 EndPlot
 BeginPlot
@@ -122824,6 +122829,7 @@ BeginCity
 		CityPopulation=4
 		ReligionType=RELIGION_CONFUCIANISM
 		Player2Culture=34
+		BuildingType=BUILDING_URBAN_INFRASTRUCTURE_1
 	EndCity
 EndPlot
 BeginPlot

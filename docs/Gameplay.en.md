@@ -47,9 +47,10 @@ confirmation. Multiplayer turn completion uses the normal synchronized command.
 
 Administration replaces stability penalties for city count, foreign territory
 and uncontrolled homeland cities. Base capacity is **40 on XL**, otherwise
-**33**. Writing, Code of Laws, Civil Service, Printing Press, Constitution,
-Radio and Computers each add **20 base capacity**. These bonuses
-add together, reaching +140 with all seven technologies; eras grant no capacity.
+**33**. Code of Laws adds **35 base capacity**. Writing, Civil Service, Printing
+Press, Constitution, Radio and Computers each add **20 base capacity**. These
+bonuses add together, reaching +155 with all seven technologies. Eras grant no
+capacity.
 Known starting technologies also count. Civic and wonder percentages add together
 before modifying the technology-adjusted base.
 
@@ -179,6 +180,9 @@ citizens matters more than adding spare happiness.
 These are planning heuristics; their balance has not been validated in-game.
 
 ## Apostolic council
+
+Papal State founding is temporarily paused in new games during the Roman
+balance review. The rules below describe the mechanic when enabled.
 
 The Apostolic Palace **cannot be constructed**. Once Christianity is present in
 the city of Rome at (60,44), the Papal State founding event becomes eligible:
@@ -674,6 +678,21 @@ Historical starting technology grants carry the mounted, siege, and courthouse
 splits forward for civilizations that already received the older prerequisite.
 Scripted starts that grant Engineering or Compass also grant Hydraulics or
 Maritime Trade, respectively.
+
+## Urban infrastructure
+
+A city supports three population without infrastructure. Each infrastructure
+tier adds three supported population. Cities can grow past that level by
+consuming two extra food each turn per population above it. Upgrades are built
+in order and cost `20 + 10 × tier²` base production each.
+
+Masonry, Hydraulics, Engineering, Chemistry, Medicine and Refrigeration
+unlock tiers I through VI. The capital can build one tier ahead, including
+tier VII after Refrigeration. Built tiers stay with the city through conquest or
+capital relocation. The ground paving shows the highest completed upgrade.
+
+Starting XL cities have enough infrastructure for their opening population.
+Harappa starts with Masonry, tier I in its Indus cities and tier II in its capital.
 
 ## Technology-based growth
 
@@ -1282,6 +1301,11 @@ becomes available for multiplayer joining. It receives the eastern cities and
 their defending garrisons, Roman technology and a share of the treasury
 based on population. The two courts start at peace and receive a short
 grace period before stability can fragment them.
+
+Imperium Romanum ends by AD 395 even if Rome remains united. From AD 430,
+the original Roman state faces a growing stability penalty that peaks at −120
+from AD 490 to 510 and fades by AD 540. The ordinary civil-war rules determine
+whether Rome fragments. Eastern Rome does not receive this penalty.
 
 The XL division follows a provincial boundary through the Balkans and
 North Africa and continues east across the map. Roman holdings in the
@@ -2433,7 +2457,12 @@ its homeland, including the lower Indus and tributaries. A warning begins in
 followed by weak flooding until 1700 BC. These fixed historical phases replace
 the short, local core-and-halo cycle used by random events. Scripted conditions
 override random fertility and suppress random flood damage across their active
-footprint.
+footprint. Starvation losses in the three original Indus cities accumulate
+through the recovery. If four or more population starve in the original capital
+or across at least two Indus cities by 1700 BC, AI Harappa fragments. Human
+Harappa keeps its loyal cities
+under the usual civil-war rule. Supplying the cities through the famine prevents
+this drought-driven breakup.
 Five added floodplains at `(141, 63)`, `(141, 66)`, `(142, 66)`,
 `(140, 62)` and `(141, 62)` disappear permanently from 1950 BC.
 This includes Rakhigarhi's and Mohenjo-daro's centres. These tiles retain their

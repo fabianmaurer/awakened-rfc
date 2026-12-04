@@ -1,4 +1,5 @@
 #include "CvGameCoreDLL.h"
+#include "CvHistoricalCalendar.h"
 #include "CvAdministration.h"
 #include "CvCity.h"
 #include "CvPlayer.h"
@@ -14,10 +15,16 @@
 
 namespace
 {
-    const char* capacityTechs[] = { "TECH_WRITING", "TECH_CODE_OF_LAWS", "TECH_CIVIL_SERVICE",
-        "TECH_PRINTING_PRESS", "TECH_CONSTITUTION", "TECH_RADIO", "TECH_COMPUTERS" };
+    const struct CapacityTechnology
+    {
+        const char* type;
+        int points;
+    } capacityTechs[] = {
+        { "TECH_WRITING", 20 }, { "TECH_CODE_OF_LAWS", 35 }, { "TECH_CIVIL_SERVICE", 20 },
+        { "TECH_PRINTING_PRESS", 20 }, { "TECH_CONSTITUTION", 20 },
+        { "TECH_RADIO", 20 }, { "TECH_COMPUTERS", 20 }
+    };
     const int capacityTechCount = sizeof(capacityTechs) / sizeof(capacityTechs[0]);
-    const int capacityPerTech = 20;
     // Keep the hundredths API: capacity uses whole points, city effort tenths.
     int roundedAdministration100(__int64 numerator, int denominator, int step = 100)
     {
@@ -284,7 +291,7 @@ namespace Administration
     int capacityTechModifier(TechTypes tech)
     {
         for (int i = 0; i < capacityTechCount; ++i)
-            if (tech == GC.getInfoTypeForString(capacityTechs[i])) return capacityPerTech;
+            if (tech == GC.getInfoTypeForString(capacityTechs[i].type)) return capacityTechs[i].points;
         return 0;
     }
     int seaMovement100(TechTypes tech)
@@ -397,7 +404,8 @@ namespace Administration
     {
         int base = baseCapacity();
         for (int t = 0; t < capacityTechCount; ++t)
-            if (GET_TEAM(player.getTeam()).isHasTech((TechTypes)GC.getInfoTypeForString(capacityTechs[t]))) base += capacityPerTech;
+            if (GET_TEAM(player.getTeam()).isHasTech((TechTypes)GC.getInfoTypeForString(capacityTechs[t].type)))
+                base += capacityTechs[t].points;
         int percent = 100 + extraPercent + romanCapacityModifier(player);
         for (int c = 0; c < GC.getNumCivicOptionInfos(); ++c) percent += civicModifier(player, player.getCivics((CivicOptionTypes)c));
         const char* wonders[] = { "BUILDING_PYRAMID", "BUILDING_GREAT_LIBRARY", "BUILDING_VERSAILLES" };
@@ -671,7 +679,7 @@ int CvPlayer::getAdministrationReleaseTarget(int cityID) const
         const CvPlayer& target = GET_PLAYER((PlayerTypes)p);
         if (target.getID() != getID() && !target.isAlive() && target.isEverAlive() && !target.isHuman()
             && !GET_TEAM(target.getTeam()).isAlive() && target.getCivilizationType() != NO_CIVILIZATION
-            && GC.getGameINLINE().getGameTurn() >= historicalTurns(startingTurn[p]))
+            && GC.getGameINLINE().getGameTurn() >= historicalDateTurn(startingTurn[p]))
         {
             CyArgsList args;
             args.add(p); args.add(city->getX_INLINE()); args.add(city->getY_INLINE());

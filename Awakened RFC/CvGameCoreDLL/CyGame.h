@@ -104,6 +104,7 @@ public:
 	int getGameTurn();
 	void setGameTurn(int iNewValue);
 	int getTurnYear(int iGameTurn);
+	int getHistoricalDateTurn(int iReferenceTurn);
 	int getGameTurnYear();
 	
 	int getElapsedGameTurns();

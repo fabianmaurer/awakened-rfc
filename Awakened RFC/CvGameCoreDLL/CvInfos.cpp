@@ -10,6 +10,7 @@
 //  Copyright (c) 2003 Firaxis Games, Inc. All rights reserved.
 //------------------------------------------------------------------------------------------------
 #include "CvGameCoreDLL.h"
+#include "CvHistoricalCalendar.h"
 #include "CvInfos.h"
 #include "CvGlobals.h"
 #include "CvArtFileMgr.h"
@@ -10113,7 +10114,7 @@ int CvHandicapInfo::getResearchPercentByID(PlayerTypes pl) const
 	for (int iLoop = 0; iLoop < NUM_MAJOR_PLAYERS; iLoop++) //Rhye
 		{
 		if (GET_PLAYER((PlayerTypes)iLoop).isHuman()) {
-			if ((GC.getGameINLINE().getGameTurn() / historicalTurns(1)) >= startingTurn[iLoop]) {
+			if ((historicalReferenceTurn(GC.getGameINLINE().getGameTurn())) >= startingTurn[iLoop]) {
 				researchPercent *= humanContributionPercent;
 				researchPercent /= 100;
 			}

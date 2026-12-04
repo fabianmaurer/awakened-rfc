@@ -1,6 +1,7 @@
 // playerAI.cpp
 
 #include "CvGameCoreDLL.h"
+#include "CvHistoricalCalendar.h"
 #include "CvAdministration.h"
 #include "CvHunCampaign.h"
 #include "CvUnitMastery.h"
@@ -57,19 +58,72 @@ static bool isRomanEasternObjective(const CvCity& city)
         (x >= 105 && x <= 113 && y >= 63 && y <= 64);
 }
 
-static void planRomanEasternWar(CvPlayerAI& rome)
+bool isPunicFoothold(int x, int y)
 {
-    CvTeamAI& team = GET_TEAM(rome.getTeam());
-    if (team.isHuman() || team.isAVassal() || rome.getNumCities() < 2)
+    return (x >= 81 && x <= 88 && y >= 65 && y <= 68) ||
+        (x >= 93 && x <= 95 && y >= 67 && y <= 69) ||
+        (x >= 96 && x <= 98 && y >= 65 && y <= 66);
+}
+
+static bool isRomanEgyptianObjective(const CvCity& city)
+{
+    const int x = city.getX_INLINE();
+    const int y = city.getY_INLINE();
+    return x >= 109 && x <= 116 && y >= 56 && y <= 60;
+}
+
+static const int ROMAN_EGYPT_CAMPAIGN_YEAR = -150;
+
+bool isAncientRomanNavalCampaign(const CvPlayer& player)
+{
+    if (player.getID() != ROME || player.isHuman() || historicalTurns(1) != 2)
+        return false;
+    const int year = GC.getGameINLINE().getGameTurnYear();
+    if (year < -400 || year > 0)
+        return false;
+
+    const int rivals[] = {CARTHAGE, GREECE, EGYPT};
+    for (unsigned int i = 0; i < sizeof(rivals) / sizeof(rivals[0]); ++i)
+    {
+        const CvPlayer& rival = GET_PLAYER((PlayerTypes)rivals[i]);
+        if (rival.isAlive() && (atWar(player.getTeam(), rival.getTeam()) ||
+            GET_TEAM(player.getTeam()).AI_isChosenWar(rival.getTeam())))
+            return true;
+    }
+    return false;
+}
+
+static bool isCityAt(const CvCity& city, const std::vector<int>& site)
+{
+    return site.size() == 2 && city.getX_INLINE() == site[0] && city.getY_INLINE() == site[1];
+}
+
+static void planMediterraneanWar(CvPlayerAI& player)
+{
+    CvTeamAI& team = GET_TEAM(player.getTeam());
+    if (team.isHuman() || team.isAVassal())
         return;
+
+    const int year = GC.getGameINLINE().getGameTurnYear();
+    const bool ancient = year <= 0;
+    const bool punic = player.getID() == CARTHAGE;
+    if (punic ? (year < -650 || year > -250 || player.getNumCities() < 1)
+              : (year < -300 || player.getNumCities() < 2))
+        return;
+    if (ancient)
+    {
+        if (team.getAtWarCount(true) > (punic ? 0 : 1))
+            return;
+        for (int i = 0; i < MAX_CIV_TEAMS; ++i)
+            if (!team.isAtWar((TeamTypes)i) && team.AI_isChosenWar((TeamTypes)i))
+                return;
+    }
 
     CvMap& map = GC.getMapINLINE();
-    const std::vector<int>& site = scenarioGeographyValues("World.byzantion");
-    if (site.size() != 2)
-        return;
-    const CvPlot* byzantion = map.plotINLINE(site[0], site[1]);
+    const std::vector<int>& byzantion = scenarioGeographyValues("World.byzantion");
+    const std::vector<int>& carthage = scenarioGeographyValues("World.carthage");
 
-    const bool hasTransports = rome.AI_countCargoSpace(UNITAI_ASSAULT_SEA) >= 3;
+    const bool hasTransports = player.AI_countCargoSpace(UNITAI_ASSAULT_SEA) >= (punic ? 2 : 3);
     TeamTypes target = NO_TEAM;
     int bestValue = 0;
     for (int i = 0; i < MAX_CIV_PLAYERS; ++i)
@@ -78,33 +132,62 @@ static void planRomanEasternWar(CvPlayerAI& rome)
         if (!owner.isAlive() || owner.getTeam() == team.getID() ||
             (!team.isAtWar(owner.getTeam()) && !team.canDeclareWar(owner.getTeam())))
             continue;
+        if ((ancient && team.isAtWar(owner.getTeam())) || (punic && !owner.isMinorCiv()))
+            continue;
+        if (ancient && !owner.isMinorCiv() && team.AI_getAttitude(owner.getTeam()) >= ATTITUDE_PLEASED)
+            continue;
         // A shared independent slot can have cities well outside this theater.
         if (!owner.isMinorCiv() && GET_TEAM(owner.getTeam()).getDefensivePower() > team.getPower(true))
             continue;
         int cityLoop;
         for (CvCity* city = owner.firstCity(&cityLoop); city; city = owner.nextCity(&cityLoop))
         {
-            if (!isRomanEasternObjective(*city))
-                continue;
+            int priority = 0;
+            if (punic)
+            {
+                if (!city->plot()->isRevealed(team.getID(), false) || !city->plot()->isCoastalLand() ||
+                    !isPunicFoothold(city->getX_INLINE(), city->getY_INLINE()))
+                    continue;
+            }
+            else if (ancient)
+            {
+                if (!city->plot()->isRevealed(team.getID(), false))
+                    continue;
+                if (isCityAt(*city, carthage) || (owner.getID() == CARTHAGE && city->isCapital()))
+                    priority = 30;
+                else if (year >= -200 && isRomanEasternObjective(*city))
+                    priority = city->getX_INLINE() == 109 && city->getY_INLINE() == 67 ? 25 : 10;
+                else if (year >= ROMAN_EGYPT_CAMPAIGN_YEAR && isRomanEgyptianObjective(*city))
+                    priority = 15;
+                else
+                    continue;
+            }
+            else
+            {
+                if (!isRomanEasternObjective(*city))
+                    continue;
+                if (isCityAt(*city, byzantion))
+                    priority = 40;
+            }
             int distance = MAX_INT;
             int originLoop;
-            for (CvCity* origin = rome.firstCity(&originLoop); origin; origin = rome.nextCity(&originLoop))
+            for (CvCity* origin = player.firstCity(&originLoop); origin; origin = player.nextCity(&originLoop))
             {
                 const CvArea* land = origin->area();
-                if (land->getNumAIUnits(rome.getID(), UNITAI_ATTACK_CITY) +
-                    land->getNumAIUnits(rome.getID(), UNITAI_ATTACK) < 3)
+                if (land->getNumAIUnits(player.getID(), UNITAI_ATTACK_CITY) +
+                    land->getNumAIUnits(player.getID(), UNITAI_ATTACK) < (punic ? 2 : 3))
                     continue;
                 const int landDistance = map.calculatePathDistance(origin->plot(), city->plot());
                 if (landDistance >= 0)
                     distance = std::min(distance, landDistance);
                 CvArea* sea = origin->waterArea();
-                if (hasTransports && sea && city->plot()->isAdjacentToArea(sea))
-                    distance = std::min(distance, 5 + plotDistance(origin->getX_INLINE(), origin->getY_INLINE(),
+                if ((ancient || hasTransports) && sea && city->plot()->isAdjacentToArea(sea))
+                    distance = std::min(distance, (hasTransports ? 5 : 12) + plotDistance(origin->getX_INLINE(), origin->getY_INLINE(),
                         city->getX_INLINE(), city->getY_INLINE()));
             }
             if (distance > 40)
                 continue;
-            const int value = 41 - distance + (city->plot() == byzantion ? 40 : 0);
+            const int value = 41 - distance + priority;
             if (value > bestValue)
             {
                 bestValue = value;
@@ -113,7 +196,12 @@ static void planRomanEasternWar(CvPlayerAI& rome)
         }
     }
     if (target != NO_TEAM && !team.isAtWar(target))
-        team.declareWar(target, true, WARPLAN_LIMITED);
+    {
+        if (ancient)
+            team.AI_setWarPlan(target, WARPLAN_PREPARING_LIMITED);
+        else
+            team.declareWar(target, true, WARPLAN_LIMITED);
+    }
 }
 
 // statics
@@ -423,10 +511,11 @@ void CvPlayerAI::AI_doTurnPre()
 		return;
 	}
 
-	if (getID() == ROME && historicalTurns(1) == 2 && isRomanGoldenAge() &&
-		GC.getGameINLINE().getGameTurnYear() < 395)
+	if ((getID() == CARTHAGE ||
+		(getID() == ROME && isRomanGoldenAge() && GC.getGameINLINE().getGameTurnYear() < 395)) &&
+		historicalTurns(1) == 2)
 	{
-		planRomanEasternWar(*this);
+		planMediterraneanWar(*this);
 	}
 }
 
@@ -473,8 +562,13 @@ void CvPlayerAI::AI_doTurnUnitsPre()
     // starting-location recalculations remain immediate. Human players are
     // unchanged; a civilization with settlers refreshes more often.
     const bool fastSites = !isHuman() && fastLateGame();
+    // Early Punic voyages can sail past a newly surveyed island before the
+    // next scheduled refresh. Reassess known sites while an expedition is available.
+    const bool punicExpedition = fastSites && getID() == CARTHAGE && historicalTurns(1) == 2 &&
+        GC.getGameINLINE().getGameTurnYear() <= -250 && AI_getNumAIUnits(UNITAI_SETTLER_SEA) > 0 &&
+        AI_getNumAIUnits(UNITAI_SETTLE) > 0;
     const int settleInterval = fastSites && AI_totalUnitAIs(UNITAI_SETTLE) > 0 ? 8 : 16;
-    if (!fastSites || GC.getGameINLINE().getGameTurn() <= GC.getGameINLINE().getStartTurn() + 1 ||
+    if (!fastSites || punicExpedition || GC.getGameINLINE().getGameTurn() <= GC.getGameINLINE().getStartTurn() + 1 ||
         fastLateDue(getID(), settleInterval)) {
         observerPerformanceCount(fastSites ? "count.fast.foundRefresh" : "count.fast.foundRegularRefresh");
         AI_updateFoundValues();
@@ -1042,14 +1136,17 @@ void CvPlayerAI::AI_updateFoundValues(bool bStartingLoc) const
 			AI_updateCitySites(AI_getMinFoundValue(), iMaxCityCount);
 			// Keep one known coastal overseas opportunity in the shared site list,
 			// even when stronger home sites occupy the ordinary shortlist.
-			if (!isHuman() && !isMinorCiv() && getCapitalCity() != NULL &&
-				GET_TEAM(getTeam()).isHasTech((TechTypes)OPTICS))
+			const bool punicColonies = getID() == CARTHAGE && historicalTurns(1) == 2 &&
+				GC.getGameINLINE().getGameTurnYear() <= -250 && GET_TEAM(getTeam()).isHasTech((TechTypes)SAILING);
+			const bool hasOptics = GET_TEAM(getTeam()).isHasTech((TechTypes)OPTICS);
+			if (!isHuman() && !isMinorCiv() && getCapitalCity() != NULL && (hasOptics || punicColonies))
 			{
 				bool bHasOverseas = false;
 				for (int iSite = 0; iSite < AI_getNumCitySites(); ++iSite)
 				{
 					CvPlot* pSite = AI_getCitySite(iSite);
-					if (pSite->getArea() != getCapitalCity()->getArea() && pSite->isCoastalLand())
+					if (pSite->getArea() != getCapitalCity()->getArea() && pSite->isCoastalLand() &&
+						(hasOptics || isPunicFoothold(pSite->getX_INLINE(), pSite->getY_INLINE())))
 						bHasOverseas = true;
 				}
 				if (!bHasOverseas)
@@ -1061,6 +1158,7 @@ void CvPlayerAI::AI_updateFoundValues(bool bStartingLoc) const
 						CvPlot* pCandidate = GC.getMapINLINE().plotByIndexINLINE(iPlot);
 						if (!pCandidate->isRevealed(getTeam(), false) || !pCandidate->isCoastalLand() ||
 							pCandidate->getArea() == getCapitalCity()->getArea() || AI_isPlotCitySite(pCandidate)) continue;
+						if (!hasOptics && !isPunicFoothold(pCandidate->getX_INLINE(), pCandidate->getY_INLINE())) continue;
 						int iFoundValue = pCandidate->getFoundValue(getID());
 						if (iFoundValue > iBestOverseasValue)
 						{
@@ -3156,12 +3254,16 @@ int CvPlayerAI::AI_foundValue(int iX, int iY, int iMinRivalRange, bool bStarting
 	int tempY = pPlot->getY_INLINE();
 
 
-	iValue *= getSettlerMapValue(getID(), GC.getMapINLINE().getGridHeightINLINE() - 1 - tempY, tempX);
+	int settlementWeight = getSettlerMapValue(getID(), GC.getMapINLINE().getGridHeightINLINE() - 1 - tempY, tempX);
+	if (getID() == CARTHAGE && !isHuman() && historicalTurns(1) == 2 && !bStartingLoc && !bAdvancedStart &&
+		GC.getGameINLINE().getGameTurnYear() <= -250 && pPlot->isCoastalLand() && isPunicFoothold(tempX, tempY))
+		settlementWeight = std::max(260, settlementWeight);
+	iValue *= settlementWeight;
 	iValue /= 100;
 
-	if (getSettlerMapValue(getID(), GC.getMapINLINE().getGridHeightINLINE() - 1 - tempY, tempX) <= 3)
+	if (settlementWeight <= 3)
 		iValue /= 2;
-	if (getSettlerMapValue(getID(), GC.getMapINLINE().getGridHeightINLINE() - 1 - tempY, tempX) <= 60)
+	if (settlementWeight <= 60)
 		iValue /= 2;
 	/*if (getSettlerMapValue(getID(), GC.getMapINLINE().getGridHeightINLINE() - 1 - tempY, tempX) >= 200) {
 		iValue *= 11;
@@ -3171,7 +3273,7 @@ int CvPlayerAI::AI_foundValue(int iX, int iY, int iMinRivalRange, bool bStarting
 		iValue *= 11;
 		iValue /= 10;
 	}*/
-	if (getSettlerMapValue(getID(), GC.getMapINLINE().getGridHeightINLINE() - 1 - tempY, tempX) > 60)
+	if (settlementWeight > 60)
 	//	iValue += GC.getGameINLINE().getSorenRandNum(1000, "Random Value");
 	{
 		//iValue *= 100 + GC.getASyncRand().get(40, "Random Value");
@@ -3266,9 +3368,10 @@ bool CvPlayerAI::AI_isRomanConquestTarget(const CvCity& city) const
 
 	const std::vector<int>& carthage = scenarioGeographyValues("World.carthage");
 	const std::vector<int>& byzantion = scenarioGeographyValues("World.byzantion");
-	return (carthage.size() == 2 && city.getX_INLINE() == carthage[0] && city.getY_INLINE() == carthage[1]) ||
-		(byzantion.size() == 2 && city.getX_INLINE() == byzantion[0] && city.getY_INLINE() == byzantion[1]) ||
-		(GC.getGameINLINE().getGameTurnYear() <= 425 && isRomanEasternObjective(city));
+	const int year = GC.getGameINLINE().getGameTurnYear();
+	return isCityAt(city, carthage) || isCityAt(city, byzantion) ||
+		(year <= 425 && isRomanEasternObjective(city)) ||
+		(year >= ROMAN_EGYPT_CAMPAIGN_YEAR && year <= 0 && isRomanEgyptianObjective(city));
 }
 
 int CvPlayerAI::AI_targetCityValue(CvCity* pCity, bool bRandomize, bool bIgnoreAttackers) const
@@ -3514,6 +3617,15 @@ int CvPlayerAI::AI_targetCityValue(CvCity* pCity, bool bRandomize, bool bIgnoreA
 	{
 		iValue = std::max(1, iValue) * 3;
 	}
+	if (getID() == CARTHAGE && !isHuman() && historicalTurns(1) == 2 &&
+		GC.getGameINLINE().getGameTurnYear() <= -250 && pCity->getTeam() != getTeam() &&
+		pCity->plot()->isCoastalLand() && isPunicFoothold(pCity->getX_INLINE(), pCity->getY_INLINE()))
+		iValue = std::max(1, iValue) * 3;
+	// The Achaemenid army should prioritize Babylon over frontier territory.
+	if (getID() == PERSIA && !isHuman() && historicalTurns(1) == 2 &&
+		GC.getGameINLINE().getGameTurnYear() <= -400 && pCity->getTeam() != getTeam() &&
+		pCity->getX_INLINE() == 123 && pCity->getY_INLINE() == 65)
+		iValue = std::max(1, iValue) * 3;
 	if (bRandomize)
 	{
 		//iValue += GC.getGameINLINE().getSorenRandNum(((pCity->getPopulation() / 2) + 1), "AI Target City Value");
@@ -3873,7 +3985,7 @@ bool CvPlayerAI::AI_isFinancialTrouble() const
 	//if (getCommercePercent(COMMERCE_GOLD) > 50)
 	{
 		//Rhye - start
-		int iGameTurn = GC.getGameINLINE().getGameTurn() / historicalTurns(1);
+		int iGameTurn = historicalReferenceTurn(GC.getGameINLINE().getGameTurn());
 		if (iGameTurn == startingTurn[getID()] || iGameTurn == startingTurn[getID()] + 1 || iGameTurn == startingTurn[getID()] + 2)
 			return false;
 		if ((GET_PLAYER((PlayerTypes)CELTIA).getCivilizationType() == (CivilizationTypes)4 && iGameTurn <= 181+2) || 
@@ -3999,6 +4111,15 @@ TechTypes CvPlayerAI::AI_bestTech(int iMaxPathLength, bool bIgnoreCost, bool bAs
 	int iCityCount = getNumCities();
 	int iTeamCityCount = kTeam.getNumCities();
 
+	// Value the administration a growing Rome can actually research and use.
+	const bool bRomanAdministration = getID() == ROME && !isHuman() &&
+		historicalTurns(1) == 2 && !Administration::penaltiesSuspended(*this);
+	const int iRomanCapacity = bRomanAdministration ? Administration::capacity100(*this) : 0;
+	const int iRomanDemand = bRomanAdministration ? Administration::totalEffort100(*this) +
+		std::min(iRomanCapacity / 4, iCityCount * 150) : 0;
+	const int iRomanBurden = bRomanAdministration ? Administration::burdenValue(*this, iRomanDemand, iRomanCapacity) : 0;
+	const int iMedievalEra = iRomanBurden > 0 ? GC.getInfoTypeForString("ERA_MEDIEVAL") : -1;
+
 	int iBestValue = 0;
 	TechTypes eBestTech = NO_TECH;
 	
@@ -4086,6 +4207,17 @@ TechTypes CvPlayerAI::AI_bestTech(int iMaxPathLength, bool bIgnoreCost, bool bAs
 								iValue += iRandomFactor;
 
 								iValue += kTeam.getResearchProgress((TechTypes)iI);
+
+								if (iRomanBurden > 0 && GC.getTechInfo((TechTypes)iI).getEra() < iMedievalEra)
+								{
+									const int iCapacityPoints = Administration::capacityTechModifier((TechTypes)iI);
+									if (iCapacityPoints > 0)
+									{
+										const int iRelief = iRomanBurden - Administration::burdenValue(
+											*this, iRomanDemand, iRomanCapacity + 100 * iCapacityPoints);
+										iValue += 8 * iRelief;
+									}
+								}
 
 								if (GC.getTechInfo((TechTypes)iI).isExtraWaterSeeFrom())
 								{
@@ -5814,6 +5946,18 @@ void CvPlayerAI::AI_chooseResearch()
 //		gDLL->getPythonIFace()->callFunction(PYGameModule, "AI_chooseTech", argsList.makeFunctionArgs(), &lResult);
 //		eBestTech = ((TechTypes)lResult);
         eBestTech = NO_TECH;
+        if (getID() == ROME && !isHuman() && historicalTurns(1) == 2 && getNumCities() >= 4)
+        {
+            const TechTypes eCodeOfLaws = (TechTypes)GC.getInfoTypeForString("TECH_CODE_OF_LAWS");
+            const int iCapacity = Administration::capacity100(*this);
+            const int iProjectedEffort = Administration::totalEffort100(*this) + 300 * getNumCities();
+            if (eCodeOfLaws != NO_TECH && !GET_TEAM(getTeam()).isHasTech(eCodeOfLaws) &&
+                iProjectedEffort * 4 >= iCapacity * 3 && canEverResearch(eCodeOfLaws) &&
+                findPathLength(eCodeOfLaws, false) <= 3)
+            {
+                eBestTech = eCodeOfLaws; // pushResearch queues any missing prerequisites.
+            }
+        }
 //Speed: End Modify
 		//Rhye - end
 

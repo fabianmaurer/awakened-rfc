@@ -36,7 +36,7 @@ class Resources:
         def checkTurn(self, iGameTurn):
 
 
-                if (iGameTurn == geo.turns(5)): #otherwise it's picked by Portugal at the beginning
+                if (iGameTurn == geo.dateTurn(5)): #otherwise it's picked by Portugal at the beginning
                         gc.getMap().plot(*geo.value('Resources.plot_1')).setImprovementType(con.iHut)
 
                 if geo.base_profile_name() in ('Earth160x88', 'Earth200x110'):

@@ -3,12 +3,14 @@
 // 
 
 #include "CvGameCoreDLL.h"
+#include "CvHistoricalCalendar.h"
 #include "CyGame.h"
 #include "CvLandBattle.h"
 #include "CvUnitMastery.h"
 #include "CvDLLEngineIFaceBase.h"
 #include "CvDLLInterfaceIFaceBase.h"
 #include "CvGameAI.h"
+#include "CvRhyes.h"
 #include "CyGlobalContext.h"
 #include "CyPlayer.h"
 //#include "CvEnums.h"
@@ -567,6 +569,11 @@ void CyGame::setGameTurn(int iNewValue)
 {
 	if (m_pGame)
 		m_pGame->setGameTurn(iNewValue);
+}
+
+int CyGame::getHistoricalDateTurn(int iReferenceTurn)
+{
+	return historicalDateTurn(iReferenceTurn);
 }
 
 int CyGame::getTurnYear(int iGameTurn)

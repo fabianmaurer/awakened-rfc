@@ -445,6 +445,9 @@ def getBirthFlipArea(iCiv, tTL=None, tBR=None):
                 # Arabian Peninsula only: exclude Egypt, Sinai, Levant and Iraq.
                 west, south, east, north = geo.value("Consts.arabianBirthArea")
                 return (max(west, tTL[0]), max(south, tTL[1])), (min(east, tBR[0]), min(north, tBR[1]))
+        if iCiv == iRome and geo.base_profile_name() == 'Earth200x110':
+                # The peninsula reaches row 66. Sicily is outside Rome's birth area.
+                return (tTL[0], max(66, tTL[1])), tBR
         return tTL, tBR
 
 
@@ -1608,7 +1611,7 @@ for _name, _value in list(globals().items()):
             and _name[1:-2].isdigit()):
                 _timeValues[_name] = _value
 for _name, _value in _timeValues.items():
-        geo.bindTime(globals(), _name, _value)
+        geo.bindDate(globals(), _name, _value)
 
 # Leader tables mix dates with IDs, probabilities and eras. Scale only dates.
 _referenceLateLeaders = tLateLeaders
@@ -1617,7 +1620,7 @@ def getLateLeaders():
         for leaders in _referenceLateLeaders:
                 values = list(leaders)
                 for index in range(1, len(values), 4):
-                        values[index] = geo.turns(values[index])
+                        values[index] = geo.dateTurn(values[index])
                 result.append(tuple(values))
         return tuple(result)
 

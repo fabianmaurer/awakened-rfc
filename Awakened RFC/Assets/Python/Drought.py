@@ -4,10 +4,17 @@ import cPickle as pickle
 import ScenarioGeography as geo
 import Consts as con
 import DroughtModel as model
-from IndianCivsData import HARAPPAN_DRYING
+from IndianCivsData import HARAPPAN_CITIES, HARAPPAN_DRYING
 
 gc = CyGlobalContext()
 WARNING = 1
+INDUS_DROUGHT_START = -2000
+INDUS_RECOVERY = -1800
+INDUS_RECOVERY_END = -1700
+HARAPPA_COLLAPSE_LOSSES = 4
+HARAPPA_COLLAPSE_SITES = 2
+HARAPPA_CAPITAL = dict([(name, site) for name, site, population in HARAPPAN_CITIES])['Harappa']
+HARAPPA_HOMELAND = tuple([site for name, site, population in HARAPPAN_CITIES])
 
 
 def featureTypes():
@@ -267,16 +274,59 @@ def advance(region, turn, protected):
 
 
 
+def recordHarappanStarvation(script, site, populationLost):
+    """Keep actual homeland starvation losses through the scripted recovery."""
+    if site not in HARAPPA_HOMELAND or geo.profile_name() != 'Earth200x110Harappa':
+        return
+    year = gc.getGame().getGameTurnYear()
+    if INDUS_DROUGHT_START <= year < INDUS_RECOVERY_END:
+        losses = script.setdefault('harappanDroughtLosses', {})
+        losses[site] = losses.get(site, 0) + populationLost
+
+
+def resolveHarappanDrought(game, data):
+    if data.get('harappanCrisisResolved'):
+        return
+    data['harappanCrisisResolved'] = True
+    harappa = gc.getPlayer(con.iIndia)
+    if not harappa.isAlive() or harappa.getNumCities() == 0:
+        return
+    script = pickle.loads(game.getScriptData())
+    losses = script.get('harappanDroughtLosses', {})
+    capitalCrisis = losses.get(HARAPPA_CAPITAL, 0) >= HARAPPA_COLLAPSE_LOSSES
+    regionalCrisis = len(losses) >= HARAPPA_COLLAPSE_SITES and sum(losses.values()) >= HARAPPA_COLLAPSE_LOSSES
+    if not (capitalCrisis or regionalCrisis):
+        return
+    if game.getActivePlayer() == con.iIndia:
+        CyInterface().addMessage(con.iIndia, True, con.iDuration,
+            CyTranslator().getText('TXT_KEY_DROUGHT_HARAPPA_BREAKUP', ()),
+            '', 0, '', ColorTypes(-1), -1, -1, False, False)
+    import RFCUtils
+    utils = RFCUtils.RFCUtils()
+    other = con.iBarbarian
+    if harappa.isHuman():
+        other = -1
+    utils.pickFragmentation(con.iIndia, con.iIndependent, con.iIndependent2, other,
+                            harappa.isHuman(), reason='harappan_drought')
+    if harappa.isHuman() and harappa.isAlive():
+        utils.setStartingStabilityParameters(con.iIndia)
+
+
 def historicalEvent(data, regions, year):
     """A prolonged, basin-wide historical drought, independent of random phases."""
     if geo.profile_name() != 'Earth200x110Harappa': return {}
     sites = currentSites(historicalEdges(regions))
-    if -2100 <= year < -2000 and not data['droughtScriptWarned']:
+    if -2100 <= year < INDUS_DROUGHT_START and not data['droughtScriptWarned']:
         notify(sites, 'TXT_KEY_DROUGHT_HARAPPA_WARNING')
+        if gc.getGame().getActivePlayer() == con.iIndia:
+            CyInterface().addMessage(con.iIndia, True, con.iDuration,
+                CyTranslator().getText('TXT_KEY_DROUGHT_HARAPPA_CRISIS_WARNING',
+                    (HARAPPA_COLLAPSE_LOSSES, HARAPPA_COLLAPSE_SITES)),
+                '', 0, '', ColorTypes(-1), -1, -1, False, False)
         data['droughtScriptWarned'] = True
     level = model.NORMAL
-    if -2000 <= year < -1800: level = model.DROUGHT
-    elif -1800 <= year < -1700: level = model.WEAK
+    if INDUS_DROUGHT_START <= year < INDUS_RECOVERY: level = model.DROUGHT
+    elif INDUS_RECOVERY <= year < INDUS_RECOVERY_END: level = model.WEAK
     data['droughtScriptLevel'] = level
     if level == model.NORMAL: return {}
     return dict([(index, level) for index in sites])
@@ -339,4 +389,7 @@ def checkTurn(turn):
     for state, key in ((model.NORMAL, 'TXT_KEY_DROUGHT_END'),
         (model.DROUGHT, 'TXT_KEY_DROUGHT_START'), (model.EXTREME, 'TXT_KEY_FLOODPLAIN_EXTREME')):
         notify(notices[state], key)
+    checkHarappa = year >= INDUS_RECOVERY_END and geo.profile_name() == 'Earth200x110Harappa'
+    if checkHarappa:
+        resolveHarappanDrought(game, data)
     game.setDroughtData(pickle.dumps(data, 2))

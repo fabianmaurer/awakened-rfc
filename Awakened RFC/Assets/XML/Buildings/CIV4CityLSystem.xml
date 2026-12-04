@@ -2101,27 +2101,11 @@
 		<Attribute Class="Scalar">bGoalOnly:1</Attribute>
 		<To Name="Leaf_4x2"/>
 		<ArtRef Name="decoration:all_city_lot_4x2.nif">
-			<Attribute Class="Era">ERA_ANCIENT,ERA_CLASSICAL,ERA_MEDIEVAL</Attribute>
+			<Attribute Class="Era">ERA_ALL</Attribute>
 		<Attribute Class="ArtStyle">ARTSTYLE_EUROPEAN,ARTSTYLE_ASIAN,ARTSTYLE_SOUTH_AMERICA,ARTSTYLE_MIDDLE_EAST,ARTSTYLE_GRECO_ROMAN,ARTSTYLE_BARBARIAN,ARTSTYLE_AFRICAN</Attribute>
 		</ArtRef>
 		<ArtRef Name="decoration:arctic_all_city_lot_4x2.nif">
-			<Attribute Class="Era">ERA_ANCIENT,ERA_CLASSICAL,ERA_MEDIEVAL</Attribute>
-		<Attribute Class="ArtStyle">ARTSTYLE_ARCTIC</Attribute>
-		</ArtRef>
-		<ArtRef Name="decoration:ren_city_lot.nif::4x2">
-			<Attribute Class="Era">ERA_RENAISSANCE</Attribute>
-		<Attribute Class="ArtStyle">ARTSTYLE_EUROPEAN,ARTSTYLE_ASIAN,ARTSTYLE_SOUTH_AMERICA,ARTSTYLE_MIDDLE_EAST,ARTSTYLE_GRECO_ROMAN,ARTSTYLE_BARBARIAN,ARTSTYLE_AFRICAN</Attribute>
-		</ArtRef>
-		<ArtRef Name="decoration:arctic_ren_city_lot.nif::4x2">
-			<Attribute Class="Era">ERA_RENAISSANCE</Attribute>
-		<Attribute Class="ArtStyle">ARTSTYLE_ARCTIC</Attribute>
-		</ArtRef>
-		<ArtRef Name="decoration:mod_city_lot.nif::4x2">
-			<Attribute Class="Era">ERA_INDUSTRIAL,ERA_MODERN,ERA_FUTURE</Attribute>
-		<Attribute Class="ArtStyle">ARTSTYLE_EUROPEAN,ARTSTYLE_ASIAN,ARTSTYLE_SOUTH_AMERICA,ARTSTYLE_MIDDLE_EAST,ARTSTYLE_GRECO_ROMAN,ARTSTYLE_BARBARIAN,ARTSTYLE_AFRICAN</Attribute>
-		</ArtRef>
-		<ArtRef Name="decoration:arctic_mod_city_lot.nif::4x2">
-			<Attribute Class="Era">ERA_INDUSTRIAL,ERA_MODERN,ERA_FUTURE</Attribute>
+			<Attribute Class="Era">ERA_ALL</Attribute>
 		<Attribute Class="ArtStyle">ARTSTYLE_ARCTIC</Attribute>
 		</ArtRef>
 		</LProduction>
@@ -2194,27 +2178,11 @@
 		<Attribute Class="Scalar">bGoalOnly:1</Attribute>
 		<To Name="Leaf_3x2"/>
 		<ArtRef Name="decoration:all_city_lot_3x2.nif">
-			<Attribute Class="Era">ERA_ANCIENT,ERA_CLASSICAL,ERA_MEDIEVAL</Attribute>
+			<Attribute Class="Era">ERA_ALL</Attribute>
 		<Attribute Class="ArtStyle">ARTSTYLE_EUROPEAN,ARTSTYLE_ASIAN,ARTSTYLE_SOUTH_AMERICA,ARTSTYLE_MIDDLE_EAST,ARTSTYLE_GRECO_ROMAN,ARTSTYLE_BARBARIAN,ARTSTYLE_AFRICAN</Attribute>
 		</ArtRef>
 		<ArtRef Name="decoration:arctic_all_city_lot_3x2.nif">
-			<Attribute Class="Era">ERA_ANCIENT,ERA_CLASSICAL,ERA_MEDIEVAL</Attribute>
-		<Attribute Class="ArtStyle">ARTSTYLE_ARCTIC</Attribute>
-		</ArtRef>
-		<ArtRef Name="decoration:ren_city_lot.nif::3x2">
-			<Attribute Class="Era">ERA_RENAISSANCE</Attribute>
-		<Attribute Class="ArtStyle">ARTSTYLE_EUROPEAN,ARTSTYLE_ASIAN,ARTSTYLE_SOUTH_AMERICA,ARTSTYLE_MIDDLE_EAST,ARTSTYLE_GRECO_ROMAN,ARTSTYLE_BARBARIAN,ARTSTYLE_AFRICAN</Attribute>
-		</ArtRef>
-		<ArtRef Name="decoration:arctic_ren_city_lot.nif::3x2">
-			<Attribute Class="Era">ERA_RENAISSANCE</Attribute>
-		<Attribute Class="ArtStyle">ARTSTYLE_ARCTIC</Attribute>
-		</ArtRef>
-		<ArtRef Name="decoration:mod_city_lot.nif::3x2">
-			<Attribute Class="Era">ERA_INDUSTRIAL,ERA_MODERN,ERA_FUTURE</Attribute>
-		<Attribute Class="ArtStyle">ARTSTYLE_EUROPEAN,ARTSTYLE_ASIAN,ARTSTYLE_SOUTH_AMERICA,ARTSTYLE_MIDDLE_EAST,ARTSTYLE_GRECO_ROMAN,ARTSTYLE_BARBARIAN,ARTSTYLE_AFRICAN</Attribute>
-		</ArtRef>
-		<ArtRef Name="decoration:arctic_mod_city_lot.nif::3x2">
-			<Attribute Class="Era">ERA_INDUSTRIAL,ERA_MODERN,ERA_FUTURE</Attribute>
+			<Attribute Class="Era">ERA_ALL</Attribute>
 		<Attribute Class="ArtStyle">ARTSTYLE_ARCTIC</Attribute>
 		</ArtRef>
 		</LProduction>
@@ -2254,7 +2222,7 @@
 		</To>
 	</LProduction>
 	<LProduction From="Node_4x1">
-		<Attribute Class="Era">ERA_ANCIENT,ERA_CLASSICAL,ERA_MEDIEVAL</Attribute>
+		<Attribute Class="Era">ERA_ALL</Attribute>
 		<To Name="Leaf_1x1">
 			<Translate>-1.5,0</Translate>
 		</To>
@@ -2265,27 +2233,11 @@
 			<Translate>1.5,0</Translate>
 		</To>
 		<ArtRef Name="decoration:all_city_lot_4x1.nif">
-			<Attribute Class="Era">ERA_ANCIENT,ERA_CLASSICAL,ERA_MEDIEVAL</Attribute>
+			<Attribute Class="Era">ERA_ALL</Attribute>
 		<Attribute Class="ArtStyle">ARTSTYLE_EUROPEAN,ARTSTYLE_ASIAN,ARTSTYLE_SOUTH_AMERICA,ARTSTYLE_MIDDLE_EAST,ARTSTYLE_GRECO_ROMAN,ARTSTYLE_BARBARIAN,ARTSTYLE_AFRICAN</Attribute>
 		</ArtRef>
 		<ArtRef Name="decoration:arctic_all_city_lot_4x1.nif">
-			<Attribute Class="Era">ERA_ANCIENT,ERA_CLASSICAL,ERA_MEDIEVAL</Attribute>
-		<Attribute Class="ArtStyle">ARTSTYLE_ARCTIC</Attribute>
-		</ArtRef>
-		<ArtRef Name="decoration:ren_city_lot.nif::4x1">
-			<Attribute Class="Era">ERA_RENAISSANCE</Attribute>
-		<Attribute Class="ArtStyle">ARTSTYLE_EUROPEAN,ARTSTYLE_ASIAN,ARTSTYLE_SOUTH_AMERICA,ARTSTYLE_MIDDLE_EAST,ARTSTYLE_GRECO_ROMAN,ARTSTYLE_BARBARIAN,ARTSTYLE_AFRICAN</Attribute>
-		</ArtRef>
-		<ArtRef Name="decoration:arctic_ren_city_lot.nif::4x1">
-			<Attribute Class="Era">ERA_RENAISSANCE</Attribute>
-		<Attribute Class="ArtStyle">ARTSTYLE_ARCTIC</Attribute>
-		</ArtRef>
-		<ArtRef Name="decoration:mod_city_lot.nif::4x1">
-			<Attribute Class="Era">ERA_INDUSTRIAL,ERA_MODERN,ERA_FUTURE</Attribute>
-		<Attribute Class="ArtStyle">ARTSTYLE_EUROPEAN,ARTSTYLE_ASIAN,ARTSTYLE_SOUTH_AMERICA,ARTSTYLE_MIDDLE_EAST,ARTSTYLE_GRECO_ROMAN,ARTSTYLE_BARBARIAN,ARTSTYLE_AFRICAN</Attribute>
-		</ArtRef>
-		<ArtRef Name="decoration:arctic_mod_city_lot.nif::4x1">
-			<Attribute Class="Era">ERA_INDUSTRIAL,ERA_MODERN,ERA_FUTURE</Attribute>
+			<Attribute Class="Era">ERA_ALL</Attribute>
 		<Attribute Class="ArtStyle">ARTSTYLE_ARCTIC</Attribute>
 		</ArtRef>
 		</LProduction>
@@ -2309,44 +2261,44 @@
 	</LProduction>
 	<!-- 3x1 node ***************************** -->
 	<LProduction From="Node_3x1">
-		<Attribute Class="Era">ERA_ANCIENT,ERA_CLASSICAL,ERA_MEDIEVAL</Attribute>
+		<Attribute Class="Era">ERA_ALL</Attribute>
 		<To Name="Leaf_3x1">
 			<Translate>0,0</Translate>
 		</To>
 		<ArtRef Name="decoration:all_city_lot_3x1.nif">
-			<Attribute Class="Era">ERA_ANCIENT,ERA_CLASSICAL,ERA_MEDIEVAL</Attribute>
+			<Attribute Class="Era">ERA_ALL</Attribute>
 		<Attribute Class="ArtStyle">ARTSTYLE_EUROPEAN,ARTSTYLE_ASIAN,ARTSTYLE_SOUTH_AMERICA,ARTSTYLE_MIDDLE_EAST,ARTSTYLE_GRECO_ROMAN,ARTSTYLE_BARBARIAN,ARTSTYLE_AFRICAN</Attribute>
 		</ArtRef>
 		<ArtRef Name="decoration:arctic_all_city_lot_3x1.nif">
-			<Attribute Class="Era">ERA_ANCIENT,ERA_CLASSICAL,ERA_MEDIEVAL</Attribute>
+			<Attribute Class="Era">ERA_ALL</Attribute>
 		<Attribute Class="ArtStyle">ARTSTYLE_ARCTIC</Attribute>
 		</ArtRef>
 		</LProduction>
 	<LProduction From="Node_3x1">
-		<Attribute Class="Era">ERA_ANCIENT,ERA_CLASSICAL,ERA_MEDIEVAL</Attribute>
+		<Attribute Class="Era">ERA_ALL</Attribute>
 		<To Name="Leaf_3x1">
 			<Translate>0,0</Translate>
 		</To>
 		<ArtRef Name="decoration:all_city_lot_3x1.nif">
-			<Attribute Class="Era">ERA_ANCIENT,ERA_CLASSICAL,ERA_MEDIEVAL</Attribute>
+			<Attribute Class="Era">ERA_ALL</Attribute>
 		<Attribute Class="ArtStyle">ARTSTYLE_EUROPEAN,ARTSTYLE_ASIAN,ARTSTYLE_SOUTH_AMERICA,ARTSTYLE_MIDDLE_EAST,ARTSTYLE_GRECO_ROMAN,ARTSTYLE_BARBARIAN,ARTSTYLE_AFRICAN</Attribute>
 		</ArtRef>
 		<ArtRef Name="decoration:arctic_all_city_lot_3x1.nif">
-			<Attribute Class="Era">ERA_ANCIENT,ERA_CLASSICAL,ERA_MEDIEVAL</Attribute>
+			<Attribute Class="Era">ERA_ALL</Attribute>
 		<Attribute Class="ArtStyle">ARTSTYLE_ARCTIC</Attribute>
 		</ArtRef>
 		</LProduction>
 	<LProduction From="Node_3x1">
-		<Attribute Class="Era">ERA_ANCIENT,ERA_CLASSICAL,ERA_MEDIEVAL</Attribute>
+		<Attribute Class="Era">ERA_ALL</Attribute>
 		<To Name="Leaf_3x1">
 			<Translate>0,0</Translate>
 		</To>
 		<ArtRef Name="decoration:all_city_lot_3x1.nif">
-			<Attribute Class="Era">ERA_ANCIENT,ERA_CLASSICAL,ERA_MEDIEVAL</Attribute>
+			<Attribute Class="Era">ERA_ALL</Attribute>
 		<Attribute Class="ArtStyle">ARTSTYLE_EUROPEAN,ARTSTYLE_ASIAN,ARTSTYLE_SOUTH_AMERICA,ARTSTYLE_MIDDLE_EAST,ARTSTYLE_GRECO_ROMAN,ARTSTYLE_BARBARIAN,ARTSTYLE_AFRICAN</Attribute>
 		</ArtRef>
 		<ArtRef Name="decoration:arctic_all_city_lot_3x1.nif">
-			<Attribute Class="Era">ERA_ANCIENT,ERA_CLASSICAL,ERA_MEDIEVAL</Attribute>
+			<Attribute Class="Era">ERA_ALL</Attribute>
 		<Attribute Class="ArtStyle">ARTSTYLE_ARCTIC</Attribute>
 		</ArtRef>
 		</LProduction>
@@ -2358,27 +2310,11 @@
 			<Translate>0.5,0</Translate>
 		</To>
 		<ArtRef Name="decoration:all_city_lot_3x1.nif">
-			<Attribute Class="Era">ERA_ANCIENT,ERA_CLASSICAL,ERA_MEDIEVAL</Attribute>
+			<Attribute Class="Era">ERA_ALL</Attribute>
 		<Attribute Class="ArtStyle">ARTSTYLE_EUROPEAN,ARTSTYLE_ASIAN,ARTSTYLE_SOUTH_AMERICA,ARTSTYLE_MIDDLE_EAST,ARTSTYLE_GRECO_ROMAN,ARTSTYLE_BARBARIAN,ARTSTYLE_AFRICAN</Attribute>
 		</ArtRef>
 		<ArtRef Name="decoration:arctic_all_city_lot_3x1.nif">
-			<Attribute Class="Era">ERA_ANCIENT,ERA_CLASSICAL,ERA_MEDIEVAL</Attribute>
-		<Attribute Class="ArtStyle">ARTSTYLE_ARCTIC</Attribute>
-		</ArtRef>
-		<ArtRef Name="decoration:ren_city_lot.nif::3x1">
-			<Attribute Class="Era">ERA_RENAISSANCE</Attribute>
-		<Attribute Class="ArtStyle">ARTSTYLE_EUROPEAN,ARTSTYLE_ASIAN,ARTSTYLE_SOUTH_AMERICA,ARTSTYLE_MIDDLE_EAST,ARTSTYLE_GRECO_ROMAN,ARTSTYLE_BARBARIAN,ARTSTYLE_AFRICAN</Attribute>
-		</ArtRef>
-		<ArtRef Name="decoration:arctic_ren_city_lot.nif::3x1">
-			<Attribute Class="Era">ERA_RENAISSANCE</Attribute>
-		<Attribute Class="ArtStyle">ARTSTYLE_ARCTIC</Attribute>
-		</ArtRef>
-		<ArtRef Name="decoration:mod_city_lot.nif::3x1">
-			<Attribute Class="Era">ERA_INDUSTRIAL,ERA_MODERN,ERA_FUTURE</Attribute>
-		<Attribute Class="ArtStyle">ARTSTYLE_EUROPEAN,ARTSTYLE_ASIAN,ARTSTYLE_SOUTH_AMERICA,ARTSTYLE_MIDDLE_EAST,ARTSTYLE_GRECO_ROMAN,ARTSTYLE_BARBARIAN,ARTSTYLE_AFRICAN</Attribute>
-		</ArtRef>
-		<ArtRef Name="decoration:arctic_mod_city_lot.nif::3x1">
-			<Attribute Class="Era">ERA_INDUSTRIAL,ERA_MODERN,ERA_FUTURE</Attribute>
+			<Attribute Class="Era">ERA_ALL</Attribute>
 		<Attribute Class="ArtStyle">ARTSTYLE_ARCTIC</Attribute>
 		</ArtRef>
 		</LProduction>
@@ -2390,27 +2326,11 @@
 			<Translate>-0.5,0</Translate>
 		</To>
 		<ArtRef Name="decoration:all_city_lot_3x1.nif">
-			<Attribute Class="Era">ERA_ANCIENT,ERA_CLASSICAL,ERA_MEDIEVAL</Attribute>
+			<Attribute Class="Era">ERA_ALL</Attribute>
 		<Attribute Class="ArtStyle">ARTSTYLE_EUROPEAN,ARTSTYLE_ASIAN,ARTSTYLE_SOUTH_AMERICA,ARTSTYLE_MIDDLE_EAST,ARTSTYLE_GRECO_ROMAN,ARTSTYLE_BARBARIAN,ARTSTYLE_AFRICAN</Attribute>
 		</ArtRef>
 		<ArtRef Name="decoration:arctic_all_city_lot_3x1.nif">
-			<Attribute Class="Era">ERA_ANCIENT,ERA_CLASSICAL,ERA_MEDIEVAL</Attribute>
-		<Attribute Class="ArtStyle">ARTSTYLE_ARCTIC</Attribute>
-		</ArtRef>
-		<ArtRef Name="decoration:ren_city_lot.nif::3x1">
-			<Attribute Class="Era">ERA_RENAISSANCE</Attribute>
-		<Attribute Class="ArtStyle">ARTSTYLE_EUROPEAN,ARTSTYLE_ASIAN,ARTSTYLE_SOUTH_AMERICA,ARTSTYLE_MIDDLE_EAST,ARTSTYLE_GRECO_ROMAN,ARTSTYLE_BARBARIAN,ARTSTYLE_AFRICAN</Attribute>
-		</ArtRef>
-		<ArtRef Name="decoration:arctic_ren_city_lot.nif::3x1">
-			<Attribute Class="Era">ERA_RENAISSANCE</Attribute>
-		<Attribute Class="ArtStyle">ARTSTYLE_ARCTIC</Attribute>
-		</ArtRef>
-		<ArtRef Name="decoration:mod_city_lot.nif::3x1">
-			<Attribute Class="Era">ERA_INDUSTRIAL,ERA_MODERN,ERA_FUTURE</Attribute>
-		<Attribute Class="ArtStyle">ARTSTYLE_EUROPEAN,ARTSTYLE_ASIAN,ARTSTYLE_SOUTH_AMERICA,ARTSTYLE_MIDDLE_EAST,ARTSTYLE_GRECO_ROMAN,ARTSTYLE_BARBARIAN,ARTSTYLE_AFRICAN</Attribute>
-		</ArtRef>
-		<ArtRef Name="decoration:arctic_mod_city_lot.nif::3x1">
-			<Attribute Class="Era">ERA_INDUSTRIAL,ERA_MODERN,ERA_FUTURE</Attribute>
+			<Attribute Class="Era">ERA_ALL</Attribute>
 		<Attribute Class="ArtStyle">ARTSTYLE_ARCTIC</Attribute>
 		</ArtRef>
 		</LProduction>
@@ -2420,27 +2340,11 @@
 			<Translate>0,0</Translate>
 		</To>
 		<ArtRef Name="decoration:all_city_lot_2x2.nif">
-			<Attribute Class="Era">ERA_ANCIENT,ERA_CLASSICAL,ERA_MEDIEVAL</Attribute>
+			<Attribute Class="Era">ERA_ALL</Attribute>
 		<Attribute Class="ArtStyle">ARTSTYLE_EUROPEAN,ARTSTYLE_ASIAN,ARTSTYLE_SOUTH_AMERICA,ARTSTYLE_MIDDLE_EAST,ARTSTYLE_GRECO_ROMAN,ARTSTYLE_BARBARIAN,ARTSTYLE_AFRICAN</Attribute>
 		</ArtRef>
 		<ArtRef Name="decoration:arctic_all_city_lot_2x2.nif">
-			<Attribute Class="Era">ERA_ANCIENT,ERA_CLASSICAL,ERA_MEDIEVAL</Attribute>
-		<Attribute Class="ArtStyle">ARTSTYLE_ARCTIC</Attribute>
-		</ArtRef>
-		<ArtRef Name="decoration:ren_city_lot.nif::2x2">
-			<Attribute Class="Era">ERA_RENAISSANCE</Attribute>
-		<Attribute Class="ArtStyle">ARTSTYLE_EUROPEAN,ARTSTYLE_ASIAN,ARTSTYLE_SOUTH_AMERICA,ARTSTYLE_MIDDLE_EAST,ARTSTYLE_GRECO_ROMAN,ARTSTYLE_BARBARIAN,ARTSTYLE_AFRICAN</Attribute>
-		</ArtRef>
-		<ArtRef Name="decoration:arctic_ren_city_lot.nif::2x2">
-			<Attribute Class="Era">ERA_RENAISSANCE</Attribute>
-		<Attribute Class="ArtStyle">ARTSTYLE_ARCTIC</Attribute>
-		</ArtRef>
-		<ArtRef Name="decoration:mod_city_lot.nif::2x2">
-			<Attribute Class="Era">ERA_INDUSTRIAL,ERA_MODERN,ERA_FUTURE</Attribute>
-		<Attribute Class="ArtStyle">ARTSTYLE_EUROPEAN,ARTSTYLE_ASIAN,ARTSTYLE_SOUTH_AMERICA,ARTSTYLE_MIDDLE_EAST,ARTSTYLE_GRECO_ROMAN,ARTSTYLE_BARBARIAN,ARTSTYLE_AFRICAN</Attribute>
-		</ArtRef>
-		<ArtRef Name="decoration:arctic_mod_city_lot.nif::2x2">
-			<Attribute Class="Era">ERA_INDUSTRIAL,ERA_MODERN,ERA_FUTURE</Attribute>
+			<Attribute Class="Era">ERA_ALL</Attribute>
 		<Attribute Class="ArtStyle">ARTSTYLE_ARCTIC</Attribute>
 		</ArtRef>
 		</LProduction>
@@ -2498,27 +2402,11 @@
 			<Translate>0.5,0</Translate>
 		</To>
 		<ArtRef Name="decoration:all_city_lot_2x1.nif">
-			<Attribute Class="Era">ERA_ANCIENT,ERA_CLASSICAL,ERA_MEDIEVAL</Attribute>
+			<Attribute Class="Era">ERA_ALL</Attribute>
 		<Attribute Class="ArtStyle">ARTSTYLE_EUROPEAN,ARTSTYLE_ASIAN,ARTSTYLE_SOUTH_AMERICA,ARTSTYLE_MIDDLE_EAST,ARTSTYLE_GRECO_ROMAN,ARTSTYLE_BARBARIAN,ARTSTYLE_AFRICAN</Attribute>
 		</ArtRef>
 		<ArtRef Name="decoration:arctic_all_city_lot_2x1.nif">
-			<Attribute Class="Era">ERA_ANCIENT,ERA_CLASSICAL,ERA_MEDIEVAL</Attribute>
-		<Attribute Class="ArtStyle">ARTSTYLE_ARCTIC</Attribute>
-		</ArtRef>
-		<ArtRef Name="decoration:ren_city_lot.nif::2x1">
-			<Attribute Class="Era">ERA_RENAISSANCE</Attribute>
-		<Attribute Class="ArtStyle">ARTSTYLE_EUROPEAN,ARTSTYLE_ASIAN,ARTSTYLE_SOUTH_AMERICA,ARTSTYLE_MIDDLE_EAST,ARTSTYLE_GRECO_ROMAN,ARTSTYLE_BARBARIAN,ARTSTYLE_AFRICAN</Attribute>
-		</ArtRef>
-		<ArtRef Name="decoration:arctic_ren_city_lot.nif::2x1">
-			<Attribute Class="Era">ERA_RENAISSANCE</Attribute>
-		<Attribute Class="ArtStyle">ARTSTYLE_ARCTIC</Attribute>
-		</ArtRef>
-		<ArtRef Name="decoration:mod_city_lot.nif::2x1">
-			<Attribute Class="Era">ERA_INDUSTRIAL,ERA_MODERN,ERA_FUTURE</Attribute>
-		<Attribute Class="ArtStyle">ARTSTYLE_EUROPEAN,ARTSTYLE_ASIAN,ARTSTYLE_SOUTH_AMERICA,ARTSTYLE_MIDDLE_EAST,ARTSTYLE_GRECO_ROMAN,ARTSTYLE_BARBARIAN,ARTSTYLE_AFRICAN</Attribute>
-		</ArtRef>
-		<ArtRef Name="decoration:arctic_mod_city_lot.nif::2x1">
-			<Attribute Class="Era">ERA_INDUSTRIAL,ERA_MODERN,ERA_FUTURE</Attribute>
+			<Attribute Class="Era">ERA_ALL</Attribute>
 		<Attribute Class="ArtStyle">ARTSTYLE_ARCTIC</Attribute>
 		</ArtRef>
 		</LProduction>
@@ -2527,27 +2415,11 @@
 			<Translate>0,0</Translate>
 		</To>
 		<ArtRef Name="decoration:all_city_lot_2x1.nif">
-			<Attribute Class="Era">ERA_ANCIENT,ERA_CLASSICAL,ERA_MEDIEVAL</Attribute>
+			<Attribute Class="Era">ERA_ALL</Attribute>
 		<Attribute Class="ArtStyle">ARTSTYLE_EUROPEAN,ARTSTYLE_ASIAN,ARTSTYLE_SOUTH_AMERICA,ARTSTYLE_MIDDLE_EAST,ARTSTYLE_GRECO_ROMAN,ARTSTYLE_BARBARIAN,ARTSTYLE_AFRICAN</Attribute>
 		</ArtRef>
 		<ArtRef Name="decoration:arctic_all_city_lot_2x1.nif">
-			<Attribute Class="Era">ERA_ANCIENT,ERA_CLASSICAL,ERA_MEDIEVAL</Attribute>
-		<Attribute Class="ArtStyle">ARTSTYLE_ARCTIC</Attribute>
-		</ArtRef>
-		<ArtRef Name="decoration:ren_city_lot.nif::2x1">
-			<Attribute Class="Era">ERA_RENAISSANCE</Attribute>
-		<Attribute Class="ArtStyle">ARTSTYLE_EUROPEAN,ARTSTYLE_ASIAN,ARTSTYLE_SOUTH_AMERICA,ARTSTYLE_MIDDLE_EAST,ARTSTYLE_GRECO_ROMAN,ARTSTYLE_BARBARIAN,ARTSTYLE_AFRICAN</Attribute>
-		</ArtRef>
-		<ArtRef Name="decoration:arctic_ren_city_lot.nif::2x1">
-			<Attribute Class="Era">ERA_RENAISSANCE</Attribute>
-		<Attribute Class="ArtStyle">ARTSTYLE_ARCTIC</Attribute>
-		</ArtRef>
-		<ArtRef Name="decoration:mod_city_lot.nif::2x1">
-			<Attribute Class="Era">ERA_INDUSTRIAL,ERA_MODERN,ERA_FUTURE</Attribute>
-		<Attribute Class="ArtStyle">ARTSTYLE_EUROPEAN,ARTSTYLE_ASIAN,ARTSTYLE_SOUTH_AMERICA,ARTSTYLE_MIDDLE_EAST,ARTSTYLE_GRECO_ROMAN,ARTSTYLE_BARBARIAN,ARTSTYLE_AFRICAN</Attribute>
-		</ArtRef>
-		<ArtRef Name="decoration:arctic_mod_city_lot.nif::2x1">
-			<Attribute Class="Era">ERA_INDUSTRIAL,ERA_MODERN,ERA_FUTURE</Attribute>
+			<Attribute Class="Era">ERA_ALL</Attribute>
 		<Attribute Class="ArtStyle">ARTSTYLE_ARCTIC</Attribute>
 		</ArtRef>
 		</LProduction>
@@ -2557,27 +2429,11 @@
 			<Translate>0,0</Translate>
 		</To>
 		<ArtRef Name="decoration:all_city_lot_2x1.nif">
-			<Attribute Class="Era">ERA_ANCIENT,ERA_CLASSICAL,ERA_MEDIEVAL</Attribute>
+			<Attribute Class="Era">ERA_ALL</Attribute>
 		<Attribute Class="ArtStyle">ARTSTYLE_EUROPEAN,ARTSTYLE_ASIAN,ARTSTYLE_SOUTH_AMERICA,ARTSTYLE_MIDDLE_EAST,ARTSTYLE_GRECO_ROMAN,ARTSTYLE_BARBARIAN,ARTSTYLE_AFRICAN</Attribute>
 		</ArtRef>
 		<ArtRef Name="decoration:arctic_all_city_lot_2x1.nif">
-			<Attribute Class="Era">ERA_ANCIENT,ERA_CLASSICAL,ERA_MEDIEVAL</Attribute>
-		<Attribute Class="ArtStyle">ARTSTYLE_ARCTIC</Attribute>
-		</ArtRef>
-		<ArtRef Name="decoration:ren_city_lot.nif::2x1">
-			<Attribute Class="Era">ERA_RENAISSANCE</Attribute>
-		<Attribute Class="ArtStyle">ARTSTYLE_EUROPEAN,ARTSTYLE_ASIAN,ARTSTYLE_SOUTH_AMERICA,ARTSTYLE_MIDDLE_EAST,ARTSTYLE_GRECO_ROMAN,ARTSTYLE_BARBARIAN,ARTSTYLE_AFRICAN</Attribute>
-		</ArtRef>
-		<ArtRef Name="decoration:arctic_ren_city_lot.nif::2x1">
-			<Attribute Class="Era">ERA_RENAISSANCE</Attribute>
-		<Attribute Class="ArtStyle">ARTSTYLE_ARCTIC</Attribute>
-		</ArtRef>
-		<ArtRef Name="decoration:mod_city_lot.nif::2x1">
-			<Attribute Class="Era">ERA_INDUSTRIAL,ERA_MODERN,ERA_FUTURE</Attribute>
-		<Attribute Class="ArtStyle">ARTSTYLE_EUROPEAN,ARTSTYLE_ASIAN,ARTSTYLE_SOUTH_AMERICA,ARTSTYLE_MIDDLE_EAST,ARTSTYLE_GRECO_ROMAN,ARTSTYLE_BARBARIAN,ARTSTYLE_AFRICAN</Attribute>
-		</ArtRef>
-		<ArtRef Name="decoration:arctic_mod_city_lot.nif::2x1">
-			<Attribute Class="Era">ERA_INDUSTRIAL,ERA_MODERN,ERA_FUTURE</Attribute>
+			<Attribute Class="Era">ERA_ALL</Attribute>
 		<Attribute Class="ArtStyle">ARTSTYLE_ARCTIC</Attribute>
 		</ArtRef>
 		</LProduction>

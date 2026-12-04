@@ -23,11 +23,14 @@
 #include "CvDLLInterfaceIFaceBase.h"
 #include "CvGlobals.h"
 
+bool observerNavalCampaignTrace(PlayerTypes owner);
+
 python::dict CyUnit::getObserverArmyState()
 {
 	python::dict data;
 	if (m_pUnit == NULL || !GC.getGameINLINE().isObserverAutoPlay() || g_observerPerformance) return data;
-    if (m_pUnit->getOwnerINLINE() != ARABIA && !GET_PLAYER(m_pUnit->getOwnerINLINE()).isArabianJihadActive()) return data;
+    if (m_pUnit->getOwnerINLINE() != ARABIA && !GET_PLAYER(m_pUnit->getOwnerINLINE()).isArabianJihadActive() &&
+        !observerNavalCampaignTrace(m_pUnit->getOwnerINLINE())) return data;
 	// CvPlayer stores units as CvUnitAI (m_units); no AI evaluation is invoked.
 	const CvUnitAI* unit = static_cast<const CvUnitAI*>(m_pUnit);
 	CvSelectionGroup* group = m_pUnit->getGroup();

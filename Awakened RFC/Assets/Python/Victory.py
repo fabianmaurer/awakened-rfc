@@ -22,48 +22,48 @@ PyPlayer = PyHelpers.PyPlayer
 
 ### Constants ###
 
-geo.bindTime(globals(), 'i850BC', con._timeValues['i850BC']) #new timeline
-geo.bindTime(globals(), 'i700BC', con._timeValues['i700BC'])
-geo.bindTime(globals(), 'i250BC', con._timeValues['i250BC']) #new timeline
-geo.bindTime(globals(), 'i100BC', con._timeValues['i100BC']) #new timeline
-geo.bindTime(globals(), 'i50AD', con._timeValues['i50AD'])
-geo.bindTime(globals(), 'i140AD', con._timeValues['i140AD']) #new timeline
-geo.bindTime(globals(), 'i170AD', con._timeValues['i170AD'])
-geo.bindTime(globals(), 'i200AD', con._timeValues['i200AD']) #new timeline
-geo.bindTime(globals(), 'i250AD', con._timeValues['i250AD'])
-geo.bindTime(globals(), 'i350AD', con._timeValues['i350AD'])
-geo.bindTime(globals(), 'i450AD', con._timeValues['i450AD'])
-geo.bindTime(globals(), 'i470AD', con._timeValues['i470AD']) #new timeline
-geo.bindTime(globals(), 'i500AD', con._timeValues['i500AD']) #new timeline
-geo.bindTime(globals(), 'i600AD', con._timeValues['i600AD'])
-geo.bindTime(globals(), 'i700AD', con._timeValues['i700AD'])
-geo.bindTime(globals(), 'i900AD', con._timeValues['i900AD'])
-geo.bindTime(globals(), 'i1000AD', con._timeValues['i1000AD'])
-geo.bindTime(globals(), 'i1200AD', con._timeValues['i1200AD'])
-geo.bindTime(globals(), 'i1300AD', con._timeValues['i1300AD'])
-geo.bindTime(globals(), 'i1400AD', con._timeValues['i1400AD'])
-geo.bindTime(globals(), 'i1450AD', con._timeValues['i1450AD'])
-geo.bindTime(globals(), 'i1500AD', con._timeValues['i1500AD'])
-geo.bindTime(globals(), 'i1600AD', con._timeValues['i1600AD'])
-geo.bindTime(globals(), 'i1650AD', con._timeValues['i1650AD'])
-geo.bindTime(globals(), 'i1700AD', con._timeValues['i1700AD'])
-geo.bindTime(globals(), 'i1715AD', con._timeValues['i1715AD'])
-geo.bindTime(globals(), 'i1730AD', con._timeValues['i1730AD'])
-geo.bindTime(globals(), 'i1745AD', con._timeValues['i1745AD'])
-geo.bindTime(globals(), 'i1760AD', con._timeValues['i1760AD'])
-geo.bindTime(globals(), 'i1775AD', con._timeValues['i1775AD'])
-geo.bindTime(globals(), 'i1800AD', con._timeValues['i1800AD'])
-geo.bindTime(globals(), 'i1820AD', con._timeValues['i1820AD'])
-geo.bindTime(globals(), 'i1850AD', con._timeValues['i1850AD'])
-geo.bindTime(globals(), 'i1860AD', con._timeValues['i1860AD'])
-geo.bindTime(globals(), 'i1870AD', con._timeValues['i1870AD'])
-geo.bindTime(globals(), 'i1880AD', con._timeValues['i1880AD'])
-geo.bindTime(globals(), 'i1900AD', con._timeValues['i1900AD'])
-geo.bindTime(globals(), 'i1910AD', con._timeValues['i1910AD'])
-geo.bindTime(globals(), 'i1930AD', con._timeValues['i1930AD'])
-geo.bindTime(globals(), 'i1940AD', con._timeValues['i1940AD'])
-geo.bindTime(globals(), 'i1950AD', con._timeValues['i1950AD'])
-geo.bindTime(globals(), 'i2000AD', con._timeValues['i2000AD'])
+geo.bindDate(globals(), 'i850BC', con._timeValues['i850BC']) #new timeline
+geo.bindDate(globals(), 'i700BC', con._timeValues['i700BC'])
+geo.bindDate(globals(), 'i250BC', con._timeValues['i250BC']) #new timeline
+geo.bindDate(globals(), 'i100BC', con._timeValues['i100BC']) #new timeline
+geo.bindDate(globals(), 'i50AD', con._timeValues['i50AD'])
+geo.bindDate(globals(), 'i140AD', con._timeValues['i140AD']) #new timeline
+geo.bindDate(globals(), 'i170AD', con._timeValues['i170AD'])
+geo.bindDate(globals(), 'i200AD', con._timeValues['i200AD']) #new timeline
+geo.bindDate(globals(), 'i250AD', con._timeValues['i250AD'])
+geo.bindDate(globals(), 'i350AD', con._timeValues['i350AD'])
+geo.bindDate(globals(), 'i450AD', con._timeValues['i450AD'])
+geo.bindDate(globals(), 'i470AD', con._timeValues['i470AD']) #new timeline
+geo.bindDate(globals(), 'i500AD', con._timeValues['i500AD']) #new timeline
+geo.bindDate(globals(), 'i600AD', con._timeValues['i600AD'])
+geo.bindDate(globals(), 'i700AD', con._timeValues['i700AD'])
+geo.bindDate(globals(), 'i900AD', con._timeValues['i900AD'])
+geo.bindDate(globals(), 'i1000AD', con._timeValues['i1000AD'])
+geo.bindDate(globals(), 'i1200AD', con._timeValues['i1200AD'])
+geo.bindDate(globals(), 'i1300AD', con._timeValues['i1300AD'])
+geo.bindDate(globals(), 'i1400AD', con._timeValues['i1400AD'])
+geo.bindDate(globals(), 'i1450AD', con._timeValues['i1450AD'])
+geo.bindDate(globals(), 'i1500AD', con._timeValues['i1500AD'])
+geo.bindDate(globals(), 'i1600AD', con._timeValues['i1600AD'])
+geo.bindDate(globals(), 'i1650AD', con._timeValues['i1650AD'])
+geo.bindDate(globals(), 'i1700AD', con._timeValues['i1700AD'])
+geo.bindDate(globals(), 'i1715AD', con._timeValues['i1715AD'])
+geo.bindDate(globals(), 'i1730AD', con._timeValues['i1730AD'])
+geo.bindDate(globals(), 'i1745AD', con._timeValues['i1745AD'])
+geo.bindDate(globals(), 'i1760AD', con._timeValues['i1760AD'])
+geo.bindDate(globals(), 'i1775AD', con._timeValues['i1775AD'])
+geo.bindDate(globals(), 'i1800AD', con._timeValues['i1800AD'])
+geo.bindDate(globals(), 'i1820AD', con._timeValues['i1820AD'])
+geo.bindDate(globals(), 'i1850AD', con._timeValues['i1850AD'])
+geo.bindDate(globals(), 'i1860AD', con._timeValues['i1860AD'])
+geo.bindDate(globals(), 'i1870AD', con._timeValues['i1870AD'])
+geo.bindDate(globals(), 'i1880AD', con._timeValues['i1880AD'])
+geo.bindDate(globals(), 'i1900AD', con._timeValues['i1900AD'])
+geo.bindDate(globals(), 'i1910AD', con._timeValues['i1910AD'])
+geo.bindDate(globals(), 'i1930AD', con._timeValues['i1930AD'])
+geo.bindDate(globals(), 'i1940AD', con._timeValues['i1940AD'])
+geo.bindDate(globals(), 'i1950AD', con._timeValues['i1950AD'])
+geo.bindDate(globals(), 'i2000AD', con._timeValues['i2000AD'])
 
 
 iAncient = con.iAncient

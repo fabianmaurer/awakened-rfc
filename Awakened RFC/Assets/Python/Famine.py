@@ -124,6 +124,9 @@ def recordPopulationLoss(iPlayer, iCity, losses, capital, starvation, population
         required = max(3, (7 * population + 9) // 10)
         abandon = sum([1 for lostTurn in turns if turn - lostTurn < window]) >= required
     data['cityStarvationLossTurns'] = recent
+    if starvation and iPlayer == con.iIndia:
+        import Drought
+        Drought.recordHarappanStarvation(data, cityKey[:2], losses)
     if iPlayer < con.iNumMajorPlayers:
         # Expiration is handled after paused decay clocks advance in updatePenalty.
         history = data['lPopulationLossHistory'][iPlayer]

@@ -75,10 +75,10 @@ def apply_indian_civs(text, xl=False):
             str(33 if int(n) == 1 else int(n)) for n in m[1].split(',') if n.strip()) + ',', text)
         text = re.sub(r'BeginCity\b.*?EndCity', gangetic_palace, text, flags=re.S)
     else:
-        text = replace_block(text, 'Team', 1, 'BeginTeam\n\tTech=TECH_AGRICULTURE\nEndTeam')
+        text = replace_block(text, 'Team', 1, 'BeginTeam\n\tTech=TECH_AGRICULTURE\n\tTech=TECH_MASONRY\nEndTeam')
         text = add_harappa_cities(text)
         text = add_ganges_units(text)
-    return text
+    return seed_urban_infrastructure(text, late)
 
 
 def empty_player(slot):
@@ -125,6 +125,24 @@ def gangetic_palace(match):
     if 'Patliputra' in block or 'Pataliputra' in block:
         block = block.replace('EndCity', '\t\tBuildingType=BUILDING_PALACE, BuildDate=-800\n\tEndCity')
     return block
+
+
+def seed_urban_infrastructure(text, late):
+    """Cover existing XL city populations and grant Harappa its unlocked tiers."""
+    def seed(match):
+        block = match[0]
+        population = int(re.search(r'\bCityPopulation=(\d+)', block)[1])
+        owner = int(re.search(r'\bCityOwner=(\d+)', block)[1])
+        tier = (population - 1) // 3
+        if not late and owner == 1:
+            tier = 2 if 'CityName=Harappa' in block else 1
+        for level in range(1, tier + 1):
+            building = 'BuildingType=BUILDING_URBAN_INFRASTRUCTURE_%d' % level
+            if building not in block:
+                end = block.rfind('\n') + 1
+                block = block[:end] + '\t\t' + building + '\n' + block[end:]
+        return block
+    return re.sub(r'BeginCity\b.*?EndCity', seed, text, flags=re.S)
 
 
 def add_harappa_cities(text):

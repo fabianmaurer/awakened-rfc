@@ -9934,6 +9934,7 @@ bool CvGame::isPapalState(PlayerTypes ePlayer) const { return ePlayer != NO_PLAY
 
 bool CvGame::canFoundPapacy(PlayerTypes ePlayer) const
 {
+	if (GC.getDefineINT("AP_PAPAL_STATE_ENABLED") == 0) return false;
 	// All founding paths, including Independent Rome, respect the interval
 	// after refusal or dissolution rather than recreating the state at once.
 	if (m_bPapalExile || GC.getInitCore().getGameTurn() < m_iPapalRetryTurn) return false;
@@ -10126,6 +10127,7 @@ void CvGame::doPapalLifecycle()
 
 void CvGame::doPapalFounding()
 {
+    if (GC.getDefineINT("AP_PAPAL_STATE_ENABLED") == 0) return;
     doPapalLifecycle();
     if (m_iPapalRefuser != NO_PLAYER && getPapalRefusalTurns((PlayerTypes)m_iPapalRefuser) == 0) m_iPapalRefuser = NO_PLAYER;
     refreshPapalPalaceEffects();

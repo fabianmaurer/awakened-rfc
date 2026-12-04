@@ -10,6 +10,10 @@ NATIVE = copy.deepcopy(base.NATIVE)
 # Jinsha emerges around 1200 BC; the later start spawns it in its opening turns.
 VALUES['Barbs.lJinsha'][2] = 66
 
+# Give settlers a chance to establish Sardinia's Phoenician port. If the
+# site stays open, an independent Karalis emerges in the sixth century BC.
+VALUES['Barbs.lKaralis'][2] = 105
+
 # Kachi Plain, near the eastern outlet of the Bolan Pass.
 VALUES['Barbs.Pirak'] = (137, 64)
 

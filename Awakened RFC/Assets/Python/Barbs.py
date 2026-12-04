@@ -115,9 +115,8 @@ class Barbs:
                 #self.foundCity(lCarthage, "Qart-Hadasht", iGameTurn, 2, -1, -1)
                 if (gc.getGame().getStartTurn() == 0):  #late start 800BC condition (RFCMP)
                         self.foundCity(iCeltia, lMilan, "Melpum", iGameTurn, 2, con.iArcher, 2)
-                        # An inhabited island to contest, rather than empty land
-                        # for a Roman or Carthaginian settler. Existing ownership
-                        # and nearby cities prevent the normal optional founding.
+                        # Found an independent port if settlers have left the
+                        # Sardinian site open at its scheduled date.
                         if (self.foundCity(iIndependent2, lKaralis, "Karalis", iGameTurn, 2, con.iArcher, 1)):
                                 # The small island needs its existing clam bed to
                                 # support an inhabited town without mainland imports.
@@ -160,7 +159,7 @@ class Barbs:
                 self.foundCity(iBarbarian, lKazan, "Kazan", iGameTurn, 2, con.iHorseArcher, 1)
                 self.foundCity(iNative, lKongo, "Mbanza Kongo", iGameTurn, 1, con.iZuluImpi, 1)
 
-                if (geo.base_profile_name() == 'Earth200x110' and gc.getGame().getStartTurn() in (0, geo.turns(87))):
+                if (geo.base_profile_name() == 'Earth200x110' and gc.getGame().getStartTurn() in (0, geo.dateTurn(87))):
                         # Optional regional centres for both ancient XL starts.
                         # Use the shared ownership, nearby-city and retry checks.
                         self.foundCity(iIndependent, lKnossos, "Knossos", iGameTurn, 2, con.iArcher, 1)

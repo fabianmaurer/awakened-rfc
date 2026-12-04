@@ -1,6 +1,7 @@
 // team.cpp
 
 #include "CvGameCoreDLL.h"
+#include "CvHistoricalCalendar.h"
 #include "CvAdministration.h"
 #include "CvUnitMastery.h"
 #include "ObserverPerformance.h"
@@ -2677,9 +2678,10 @@ int CvTeam::getResearchCost(TechTypes eTech) const
 		}	
 		//discount for new born civs
 		int iTurnModifier = 5*(int)GET_PLAYER((PlayerTypes)getID()).getCurrentEra(); //0-5-10-15-20-25-30
-		if ((GC.getGameINLINE().getGameTurn() / historicalTurns(1)) <= startingTurn[getID()] + iTurnModifier) {
+		const int iReferenceTurn = historicalReferenceTurn(GC.getGameINLINE().getGameTurn());
+		if (iReferenceTurn <= startingTurn[getID()] + iTurnModifier) {
 			
-			iCost *= 100 - ((startingTurn[getID()] + iTurnModifier) - (GC.getGameINLINE().getGameTurn() / historicalTurns(1)));
+			iCost *= 100 - (startingTurn[getID()] + iTurnModifier - iReferenceTurn);
 			iCost /= 100;
 		}
 	}

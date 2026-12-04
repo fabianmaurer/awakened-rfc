@@ -1,6 +1,7 @@
 // city.cpp
 
 #include "CvGameCoreDLL.h"
+#include "CvHistoricalCalendar.h"
 #include "CvAdministration.h"
 #include "TradePlanning.h"
 #include "CityAssignmentTradeCache.h"
@@ -2046,6 +2047,14 @@ bool CvCity::canConstruct(BuildingTypes eBuilding, bool bContinue, bool bTestVis
 		return false;
 	}
 
+    const int iInfrastructureTier = getUrbanInfrastructureBuildingTier(eBuilding);
+    if (iInfrastructureTier > 0 &&
+        (iInfrastructureTier > getUrbanInfrastructureUnlockTier() ||
+         (!bTestVisible && iInfrastructureTier != getUrbanInfrastructureTier() + 1)))
+    {
+        return false;
+    }
+
 	// Civic prerequisites govern construction, including queued production.
 	// Existing wonders retain their effects after a government change.
 	if (!bTestVisible)
@@ -2153,7 +2162,7 @@ bool CvCity::canConstruct(BuildingTypes eBuilding, bool bContinue, bool bTestVis
 			return false;
 		if ((GET_TEAM(getTeam()).isAtWar((TeamTypes)((int)eBuilding - NUM_BUILDINGS_PLAGUE))))
 			return false;
-		if ((GC.getGameINLINE().getGameTurn() / historicalTurns(1)) <= startingTurn[eBuilding - NUM_BUILDINGS_PLAGUE] + 2)
+		if ((historicalReferenceTurn(GC.getGameINLINE().getGameTurn())) <= startingTurn[eBuilding - NUM_BUILDINGS_PLAGUE] + 2)
 			return false;
 		int iEspionagePoints = GET_TEAM(getTeam()).getEspionagePointsAgainstTeam((TeamTypes)((int)eBuilding - NUM_BUILDINGS_PLAGUE));
 		int iCost = 10;
@@ -5056,6 +5065,91 @@ int CvCity::healthRate(bool bNoAngry, int iExtra) const
 }
 
 
+namespace
+{
+    const int NUM_URBAN_INFRASTRUCTURE_TIERS = 7;
+
+    const BuildingTypes* urbanInfrastructureBuildings()
+    {
+        static const BuildingTypes buildings[] = {
+            (BuildingTypes)GC.getInfoTypeForString("BUILDING_URBAN_INFRASTRUCTURE_1"),
+            (BuildingTypes)GC.getInfoTypeForString("BUILDING_URBAN_INFRASTRUCTURE_2"),
+            (BuildingTypes)GC.getInfoTypeForString("BUILDING_URBAN_INFRASTRUCTURE_3"),
+            (BuildingTypes)GC.getInfoTypeForString("BUILDING_URBAN_INFRASTRUCTURE_4"),
+            (BuildingTypes)GC.getInfoTypeForString("BUILDING_URBAN_INFRASTRUCTURE_5"),
+            (BuildingTypes)GC.getInfoTypeForString("BUILDING_URBAN_INFRASTRUCTURE_6"),
+            (BuildingTypes)GC.getInfoTypeForString("BUILDING_URBAN_INFRASTRUCTURE_7")
+        };
+        return buildings;
+    }
+}
+
+BuildingTypes CvCity::getUrbanInfrastructureBuilding(int iTier)
+{
+    return iTier > 0 && iTier <= NUM_URBAN_INFRASTRUCTURE_TIERS ?
+        urbanInfrastructureBuildings()[iTier - 1] : NO_BUILDING;
+}
+
+int CvCity::getUrbanInfrastructureBuildingTier(BuildingTypes eBuilding)
+{
+    if (eBuilding != NO_BUILDING)
+    {
+        const BuildingTypes* buildings = urbanInfrastructureBuildings();
+        for (int i = 0; i < NUM_URBAN_INFRASTRUCTURE_TIERS; ++i)
+        {
+            if (eBuilding == buildings[i])
+                return i + 1;
+        }
+    }
+    return 0;
+}
+
+int CvCity::getUrbanInfrastructureTier() const
+{
+    for (int iTier = NUM_URBAN_INFRASTRUCTURE_TIERS; iTier > 0; --iTier)
+    {
+        const BuildingTypes eBuilding = getUrbanInfrastructureBuilding(iTier);
+        if (eBuilding != NO_BUILDING && getNumRealBuilding(eBuilding) > 0)
+            return iTier;
+    }
+    return 0;
+}
+
+int CvCity::getSupportedPopulation() const
+{
+    return 3 * (getUrbanInfrastructureTier() + 1);
+}
+
+int CvCity::getUrbanCrowdingFood(int iPopulation) const
+{
+    return 2 * std::max(0, iPopulation - getSupportedPopulation());
+}
+
+TechTypes CvCity::getUrbanInfrastructureTechnology(int iTier)
+{
+    static const TechTypes technologies[] = {
+        (TechTypes)GC.getInfoTypeForString("TECH_MASONRY"),
+        (TechTypes)GC.getInfoTypeForString("TECH_HYDRAULICS"),
+        (TechTypes)GC.getInfoTypeForString("TECH_ENGINEERING"),
+        (TechTypes)GC.getInfoTypeForString("TECH_CHEMISTRY"),
+        (TechTypes)GC.getInfoTypeForString("TECH_MEDICINE"),
+        (TechTypes)GC.getInfoTypeForString("TECH_REFRIGERATION")
+    };
+    return iTier > 0 && iTier < NUM_URBAN_INFRASTRUCTURE_TIERS ? technologies[iTier - 1] : NO_TECH;
+}
+
+int CvCity::getUrbanInfrastructureUnlockTier() const
+{
+    const CvTeam& team = GET_TEAM(getTeam());
+    for (int iTier = NUM_URBAN_INFRASTRUCTURE_TIERS - 1; iTier > 0; --iTier)
+    {
+        const TechTypes eTech = getUrbanInfrastructureTechnology(iTier);
+        if (eTech != NO_TECH && team.isHasTech(eTech))
+            return iTier + (isCapital() ? 1 : 0);
+    }
+    return isCapital() ? 1 : 0;
+}
+
 int CvCity::foodConsumption(bool bNoAngry, int iExtra) const
 {
 	int iDiscount = 0;
@@ -5064,7 +5158,8 @@ int CvCity::foodConsumption(bool bNoAngry, int iExtra) const
 		for (int i = 0; i < GC.getNumSpecialistInfos(); ++i)
 			if (i != GC.getInfoTypeForString("SPECIALIST_SLAVE")) iDiscount += getSpecialistCount((SpecialistTypes)i);
 	}
-	return std::max(0, (((getPopulation() + iExtra) - ((bNoAngry) ? angryPopulation(iExtra) : 0)) * GC.getFOOD_CONSUMPTION_PER_POPULATION()) - healthRate(bNoAngry, iExtra) - iDiscount);
+	return std::max(0, (((getPopulation() + iExtra) - ((bNoAngry) ? angryPopulation(iExtra) : 0)) * GC.getFOOD_CONSUMPTION_PER_POPULATION()) - healthRate(bNoAngry, iExtra) - iDiscount) +
+        getUrbanCrowdingFood(getPopulation() + iExtra);
 }
 
 
@@ -14147,11 +14242,15 @@ void CvCity::getVisibleBuildings(std::list<BuildingTypes>& kChosenVisible, int& 
 	for(int i = 0; i < iNumBuildings; i++)
 	{
 		eCurType = (BuildingTypes) i;
-		if(getNumBuilding(eCurType) > 0)
+		if (getNumBuilding(eCurType) > 0 && getUrbanInfrastructureBuildingTier(eCurType) == 0)
 		{
 			kVisible.push_back(eCurType);
 		}
 	}
+
+    const BuildingTypes eInfrastructure = getUrbanInfrastructureBuilding(getUrbanInfrastructureTier());
+    if (eInfrastructure != NO_BUILDING)
+        kChosenVisible.push_back(eInfrastructure);
 
 	// sort the visible ones by decreasing priority
 	VisibleBuildingComparator kComp;

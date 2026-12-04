@@ -1,8 +1,10 @@
 //Rhye
 
 #include "CvGameCoreDLL.h"
+#include "CvHistoricalCalendar.h"
 #include "CvRhyes.h"
 #include "CvMap.h"
+#include "CvGameCoreUtils.h"
 
 // rhyes.cpp
 int historicalTurns(int iReferenceTurns)
@@ -11,6 +13,53 @@ int historicalTurns(int iReferenceTurns)
 }
 
 
+
+// Keep authored dates on the nearest scheduled RFC tick. The original
+// reference speed supplies the month; XL still runs RFC ticks every two turns.
+static const std::vector<int>& xlHistoricalDates()
+{
+    static std::vector<int> dates;
+    if (dates.empty())
+    {
+        const GameSpeedTypes normal = (GameSpeedTypes)GC.getInfoTypeForString("GAMESPEED_NORMAL");
+        const GameSpeedTypes xl = (GameSpeedTypes)GC.getInfoTypeForString("GAMESPEED_XL");
+        int referenceLength = 0;
+        const CvGameSpeedInfo& speed = GC.getGameSpeedInfo(normal);
+        for (int i = 0; i < speed.getNumTurnIncrements(); ++i)
+            referenceLength += speed.getGameTurnInfo(i).iNumGameTurnsPerIncrement;
+
+        int turn = 0;
+        for (int reference = 0; reference <= referenceLength; ++reference)
+        {
+            const int month = getTurnMonthForGame(reference, 0, CALENDAR_DEFAULT, normal);
+            while (getTurnMonthForGame(turn + 2, 0, CALENDAR_DEFAULT, xl) <= month)
+                turn += 2;
+            const int before = getTurnMonthForGame(turn, 0, CALENDAR_DEFAULT, xl);
+            const int after = getTurnMonthForGame(turn + 2, 0, CALENDAR_DEFAULT, xl);
+            dates.push_back(month - before <= after - month ? turn : turn + 2);
+        }
+    }
+    return dates;
+}
+
+int historicalDateTurn(int iReferenceTurn)
+{
+    if (iReferenceTurn < 0 || historicalTurns(1) == 1)
+        return iReferenceTurn;
+    const std::vector<int>& dates = xlHistoricalDates();
+    const int last = (int)dates.size() - 1;
+    return iReferenceTurn <= last ? dates[iReferenceTurn] : dates.back() + historicalTurns(iReferenceTurn - last);
+}
+
+int historicalReferenceTurn(int iTurn)
+{
+    if (iTurn < 0 || historicalTurns(1) == 1)
+        return iTurn;
+    const std::vector<int>& dates = xlHistoricalDates();
+    if (iTurn > dates.back())
+        return (int)dates.size() - 1 + (iTurn - dates.back()) / historicalTurns(1);
+    return (int)(std::upper_bound(dates.begin(), dates.end(), iTurn) - dates.begin()) - 1;
+}
 
 int startingTurn[NUM_MAJOR_PLAYERS] = {
 0,

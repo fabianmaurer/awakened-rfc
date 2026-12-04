@@ -23,6 +23,8 @@
 
 #include "CvRhyes.h" //Rhye
 
+bool isAncientRomanNavalCampaign(const CvPlayer& player);
+
 namespace
 {
 // Valid only while comparing candidates against an unchanged assignment.
@@ -1446,6 +1448,47 @@ void CvCityAI::AI_chooseProduction()
 				}
 			}
 		}
+	}
+
+	if (isCapital() && pWaterArea != NULL && !isHuman() && !bDanger && !bFinancialTrouble &&
+		(getOwnerINLINE() == CARTHAGE || getOwnerINLINE() == ROME) && historicalTurns(1) == 2)
+	{
+		// Keep enough local lift for a small expedition. Existing or queued
+		// transports count, and the capital pays the ordinary production cost.
+		const int iYear = GC.getGameINLINE().getGameTurnYear();
+		const bool bFleetSeason = getOwnerINLINE() == CARTHAGE
+			? (iYear >= -650 && iYear <= -250) : (iYear >= -400 && iYear <= 0);
+		if (isAncientRomanNavalCampaign(kPlayer))
+		{
+			if (kPlayer.AI_totalWaterAreaUnitAIs(pWaterArea, UNITAI_ASSAULT_SEA) > 0 &&
+				kPlayer.AI_totalWaterAreaUnitAIs(pWaterArea, UNITAI_ESCORT_SEA) == 0 &&
+				AI_chooseUnit(UNITAI_ESCORT_SEA))
+				return;
+
+			// A defended port can recruit reserves for actual empty berths.
+			if (AI_isDefended())
+			{
+				int iOpenBerths = 0;
+				int iReserves = 0;
+				for (CLLNode<IDInfo>* node = plot()->headUnitNode(); node; node = plot()->nextUnitNode(node))
+				{
+					CvUnit* unit = ::getUnit(node->m_data);
+					if (unit->getOwnerINLINE() != getOwnerINLINE() || unit->isCargo())
+						continue;
+					const UnitAITypes role = unit->AI_getUnitAIType();
+					if (role == UNITAI_ASSAULT_SEA)
+						iOpenBerths += std::max(0, unit->cargoSpaceAvailable(NO_SPECIALUNIT, DOMAIN_LAND) -
+							kPlayer.AI_unitTargetMissionAIs(unit, MISSIONAI_LOAD_ASSAULT));
+					else if (role == UNITAI_ATTACK || role == UNITAI_ATTACK_CITY)
+						++iReserves;
+				}
+				if (iOpenBerths > iReserves && AI_chooseUnit(UNITAI_ATTACK_CITY))
+					return;
+			}
+		}
+		if (bFleetSeason && kPlayer.AI_totalWaterAreaUnitAIs(pWaterArea, UNITAI_ASSAULT_SEA) < 2 &&
+			AI_chooseUnit(UNITAI_ASSAULT_SEA))
+			return;
 	}
 
 	if	(!bLandWar && !bAssault && (iTargetCulturePerTurn > getCommerceRate(COMMERCE_CULTURE)))
@@ -3736,6 +3779,17 @@ int CvCityAI::AI_buildingValueThreshold(BuildingTypes eBuilding, int iFocusFlags
 		}
 	}
 
+    const int iInfrastructureTier = getUrbanInfrastructureBuildingTier(eBuilding);
+    if (iInfrastructureTier > 0)
+    {
+        const int iCrowdingRelief = std::min(6, getUrbanCrowdingFood(getPopulation()));
+        const int iFoodSurplus = getLocalFoodYield() + getFoodTradeImports() -
+            getFoodTradeExports() - foodConsumption();
+        const int iGrowthValue = getPopulation() >= getSupportedPopulation() - 1 &&
+            angryPopulation(1) == 0 ? 8 * std::min(3, std::max(0, iFoodSurplus)) : 0;
+        return 12 * iCrowdingRelief + iGrowthValue;
+    }
+
     int iValue = Administration::infrastructureValue(*this, eBuilding);
 
 	for (iPass = 0; iPass < 2; iPass++)
@@ -5961,6 +6015,7 @@ void CvCityAI::AI_updateBestBuild()
 	int iWorkedFood = 0;
 	int iWorkableFood = 0;
 	int iWorkableFoodPlotCount = 0;
+    int iBestUnworkedFood = 0;
 	
 	CvPlayerAI& kPlayer = GET_PLAYER(getOwnerINLINE());
 
@@ -6044,6 +6099,7 @@ void CvCityAI::AI_updateBestBuild()
 					{
 						iWorkableFood += aiFinalYields[YIELD_FOOD];
 						iWorkableFoodPlotCount++;
+                        iBestUnworkedFood = std::max(iBestUnworkedFood, aiFinalYields[YIELD_FOOD]);
 					}
 				}
 
@@ -6116,13 +6172,27 @@ void CvCityAI::AI_updateBestBuild()
 		iFoodMultiplier += 10 * (2 - iBonusFoodDiff);
 	}
 	
+    const int iSupported = getSupportedPopulation();
+    const int iSurplus = getLocalFoodYield() + getFoodTradeImports() -
+        getFoodTradeExports() - foodConsumption();
+    const int iNextCitizenFood = foodConsumption(false, 1) - foodConsumption();
+    const BuildingTypes eQueued = getProductionBuilding();
+    const bool bUpgradeSoon = getUrbanInfrastructureBuildingTier(eQueued) == getUrbanInfrastructureTier() + 1 &&
+        getProductionTurnsLeft() <= 4;
+    const bool bLimitSpeculativeBuilds = getPopulation() >= iSupported - 1;
+    const bool bPlanGrowth = bUpgradeSoon || (angryPopulation(1) == 0 &&
+        iSurplus > 0 && iSurplus + iBestUnworkedFood >= iNextCitizenFood);
+    if (bLimitSpeculativeBuilds)
+        iTargetSize = std::min(iTargetSize, getPopulation() + (bPlanGrowth ? 1 : 0));
+
 	int iExtraFoodForGrowth = (std::max(0, iTargetSize - getPopulation()) + 3) / 4;
 	if (getPopulation() < iTargetSize)
 	{
 		iExtraFoodForGrowth ++;
 	}
 
-	int iFoodDifference = iFoodTotal - ((iTargetSize * GC.getFOOD_CONSUMPTION_PER_POPULATION()) + iExtraFoodForGrowth);;
+    int iFoodDifference = iFoodTotal - (iTargetSize * GC.getFOOD_CONSUMPTION_PER_POPULATION() +
+        getUrbanCrowdingFood(iTargetSize) + iExtraFoodForGrowth);
 	
 	int iDesiredFoodChange = -iFoodDifference + std::max(0, -iHealth);
 	if (iTargetSize > getPopulation())
@@ -6368,6 +6438,35 @@ void CvCityAI::AI_updateBestBuild()
 			m_aiBestBuildValue[iBestPlot] *= 2;
 		}
 		
+        // Preserve resource/route work and plots the city already works. Of the
+        // other projects, keep only the best one or two competing for a citizen.
+        if (bLimitSpeculativeBuilds)
+        {
+            std::vector<std::pair<int, int> > candidates;
+            for (int i = 0; i < NUM_CITY_PLOTS; ++i)
+            {
+                const BuildTypes eBuild = m_aeBestBuild[i];
+                if (eBuild == NO_BUILD)
+                    continue;
+                CvPlot* plot = getCityIndexPlot(i);
+                const CvBuildInfo& build = GC.getBuildInfo(eBuild);
+                if (plot->isBeingWorked() || plot->getBonusType(getTeam()) != NO_BONUS ||
+                    build.getImprovement() == NO_IMPROVEMENT || build.getRoute() != NO_ROUTE ||
+                    kPlayer.AI_plotTargetMissionAIs(plot, MISSIONAI_BUILD) > 0)
+                {
+                    continue;
+                }
+                candidates.push_back(std::make_pair(-m_aiBestBuildValue[i], i));
+            }
+            std::sort(candidates.begin(), candidates.end());
+            for (size_t i = bPlanGrowth ? 2 : 1; i < candidates.size(); ++i)
+            {
+                const int iPlot = candidates[i].second;
+                m_aeBestBuild[iPlot] = NO_BUILD;
+                m_aiBestBuildValue[iPlot] = 0;
+            }
+        }
+
 		//Prune plots which are sub-par.
 		if (iBestUnworkedPlotValue > 0)
 		{

@@ -316,7 +316,7 @@ class CvRFCEventHandler:
                 'Religion Founded'
                 iReligion, iFounder = argsList
 
-                if (gc.getGame().getStartTurn() != 0 and (gc.getGame().getGameTurn() == geo.turns(181) or gc.getGame().getGameTurn() == geo.turns(87) or (Scenario1453AD.isScenario() and gc.getGame().getGameTurn() == Scenario1453AD.START_TURN) or (Scenario900AD.isScenario() and gc.getGame().getGameTurn() == Scenario900AD.START_TURN))): #late start condition (RFCMP)
+                if (gc.getGame().getStartTurn() != 0 and (gc.getGame().getGameTurn() == geo.dateTurn(181) or gc.getGame().getGameTurn() == geo.dateTurn(87) or (Scenario1453AD.isScenario() and gc.getGame().getGameTurn() == Scenario1453AD.START_TURN) or (Scenario900AD.isScenario() and gc.getGame().getGameTurn() == Scenario900AD.START_TURN))): #late start condition (RFCMP)
                         return
         
                 self.vic.onReligionFounded(iReligion, iFounder)
@@ -361,7 +361,7 @@ class CvRFCEventHandler:
                 import Drought
                 Drought.checkTurn(iGameTurn)
                 import RomanEmpire
-                RomanEmpire.checkPartition(iGameTurn)
+                RomanEmpire.checkTurn(iGameTurn)
                 self.barb.checkFrontierCities(iGameTurn)
                 if not geo.historyBoundary(iGameTurn):
                         return 0
@@ -498,7 +498,7 @@ class CvRFCEventHandler:
                         utils.checkRomanGoldenAge()
                         rome.setIntelligenceStability(utils.getStability(con.iRome))
                 
-                if (gc.getGame().getStartTurn() != 0 and (gc.getGame().getGameTurn() == geo.turns(181) or gc.getGame().getGameTurn() == geo.turns(87) or (Scenario1453AD.isScenario() and gc.getGame().getGameTurn() == Scenario1453AD.START_TURN) or (Scenario900AD.isScenario() and gc.getGame().getGameTurn() == Scenario900AD.START_TURN))): #late start condition (RFCMP)
+                if (gc.getGame().getStartTurn() != 0 and (gc.getGame().getGameTurn() == geo.dateTurn(181) or gc.getGame().getGameTurn() == geo.dateTurn(87) or (Scenario1453AD.isScenario() and gc.getGame().getGameTurn() == Scenario1453AD.START_TURN) or (Scenario900AD.isScenario() and gc.getGame().getGameTurn() == Scenario900AD.START_TURN))): #late start condition (RFCMP)
                         return
                 
                 if (gc.getGame().getGameTurn() > con.tBirth[iPlayer]):                    
