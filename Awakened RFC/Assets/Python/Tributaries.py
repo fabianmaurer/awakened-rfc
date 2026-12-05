@@ -16,8 +16,16 @@ SUMMARY_POPUP = 7629
 INTERVAL = 10
 NOTICE = 2
 EARLY_EXIT = 20
+MILITARY_POP_PER_UNIT = 40
 CHECKBOX_GROUP = 16
 STATE_KEY = 'externalTribute'
+REFUSAL_POWER_PERCENT = {
+    AttitudeTypes.ATTITUDE_FURIOUS: 40,
+    AttitudeTypes.ATTITUDE_ANNOYED: 50,
+    AttitudeTypes.ATTITUDE_CAUTIOUS: 75,
+    AttitudeTypes.ATTITUDE_PLEASED: 90,
+    AttitudeTypes.ATTITUDE_FRIENDLY: 100,
+}
 
 
 def loadState():
@@ -110,10 +118,9 @@ def quota(record):
     if kind == GOLD:
         return commerce
     if kind == MILITARY:
-        # Five hundredths of a unit per citizen each collection.
-        value = record['units100'] + 5 * size
-        record['units100'] = value % 100
-        return value // 100
+        population = record['militaryRemainder'] + size
+        record['militaryRemainder'] = population % MILITARY_POP_PER_UNIT
+        return population // MILITARY_POP_PER_UNIT
     if kind == FOOD:
         food = record['food'] // max(1, record['samples'])
         return (food + 3) // 4
@@ -198,13 +205,18 @@ def transfer(payer, receiver, kind, due):
     return paid
 
 
-def repudiation(payer, hegemon):
+def repudiation(payer, hegemon, reason):
     game = gc.getGame()
     start = gc.getTeam(payer).getTributeStartTurn()
     payerPlayer = representative(payer)
     receiver = representative(hegemon)
     if payerPlayer is None or receiver is None:
         return
+    if REPORTING_ENABLED:
+        import GameObserver
+        if GameObserver.CURRENT is not None:
+            GameObserver.record_mechanic('tribute_repudiated', payerPlayer.getID(),
+                {'hegemon': receiver.getID(), 'signed_turn': start, 'reason': reason})
     receiver.AI_changeAttitudeExtra(payerPlayer.getID(), -3)
     if game.getGameTurn() - start < EARLY_EXIT:
         utils = RFCUtils.RFCUtils()
@@ -217,8 +229,19 @@ def repudiation(payer, hegemon):
 def onWar(args):
     war, attacker, defender = args
     if war and gc.getTeam(attacker).getTributeHegemon() == defender:
-        repudiation(attacker, defender)
+        repudiation(attacker, defender, 'declaration_of_war')
     return 0
+
+
+def hasRefusalLeverage(record, team, hegemon, attitude):
+    power = team.getPower(False)
+    hegemonPower = max(1, hegemon.getPower(False))
+    requiredPercent = REFUSAL_POWER_PERCENT[attitude]
+    if power * 100 < hegemonPower * requiredPercent:
+        record['leverageCycles'] = 0
+        return False
+    record['leverageCycles'] = min(2, record.get('leverageCycles', 0) + 1)
+    return record['leverageCycles'] == 2
 
 
 def onTurn(args):
@@ -252,22 +275,32 @@ def onTurn(args):
         old = treaties.get(payer)
         if old is None or old['start'] != start or old['target'] != target:
             old = {'start': start, 'target': target, 'pop': 0, 'commerce': 0, 'food': 0,
-                   'samples': 0, 'units100': 0, 'loyal': 0, 'type': kind, 'invoice': None}
+                   'samples': 0, 'militaryRemainder': 0, 'loyal': 0, 'type': kind, 'invoice': None}
             treaties[payer] = old
 
         if index == 0:
             invoice = old['invoice']
             if invoice and invoice[0] == turn:
                 _, dueType, due, slaveQuota = invoice
+                hasLeverage = False
+                if not payerPlayer.isHuman():
+                    attitude = payerPlayer.AI_getAttitude(receiver.getID())
+                    hasLeverage = hasRefusalLeverage(old, team, gc.getTeam(target), attitude)
                 if due > 0:
-                    paid = transfer(payer, receiver, dueType, due)
+                    refused = (hasLeverage and turn - start >= EARLY_EXIT and
+                               (dueType != SLAVES or hasSlavery(receiver)) and
+                               available(payer, dueType, due) >= due)
+                    paid = 0
+                    if not refused:
+                        paid = transfer(payer, receiver, dueType, due)
                     if REPORTING_ENABLED:
                         import GameObserver
                         if GameObserver.CURRENT is not None:
                             GameObserver.record_mechanic('tribute_collected', payerPlayer.getID(),
                                 {'hegemon': receiver.getID(), 'signed_turn': start,
-                                 'tribute_type': dueType, 'due': due, 'paid': paid})
-                    collections.setdefault(target, []).append((payer, start, dueType, due, paid))
+                                 'tribute_type': dueType, 'due': due, 'paid': paid,
+                                 'deliberate_refusal': refused})
+                    collections.setdefault(target, []).append((payer, start, dueType, due, paid, refused))
                     if paid < due:
                         old['loyal'] = 0
                         receiver.AI_changeAttitudeExtra(payerPlayer.getID(), -max(1, ((due - paid) * 4 + due - 1) // due))
@@ -312,17 +345,26 @@ def onTurn(args):
         totals = [0] * len(TYPE_KEYS)
         failed = []
         contributors = 0
-        for payer, start, kind, due, paid in payments:
+        for payment in payments:
+            payer, start, kind, due, paid, refused = payment
             totals[kind] += paid
             if paid:
                 contributors += 1
             if paid < due:
-                failed.append((payer, start, kind, due, paid))
+                failed.append(payment)
         if not receiver.isHuman():
-            for payer, start, kind, due, paid in failed:
+            for payer, start, kind, due, paid, refused in failed:
                 subject = representative(payer)
                 if subject is not None and receiver.AI_getAttitude(subject.getID()) <= AttitudeTypes.ATTITUDE_ANNOYED:
                     gc.getTeam(payer).cancelTributeTreaty()
+                    if REPORTING_ENABLED:
+                        import GameObserver
+                        if GameObserver.CURRENT is not None:
+                            reason = 'shortfall'
+                            if refused:
+                                reason = 'deliberate_refusal'
+                            GameObserver.record_mechanic('tribute_cancelled', subject.getID(),
+                                {'hegemon': receiver.getID(), 'signed_turn': start, 'reason': reason})
             continue
         owner = receiver.getID()
         token = None
@@ -351,10 +393,14 @@ def onTurn(args):
                     group = offset // CHECKBOX_GROUP
                     batch = failed[offset:offset + CHECKBOX_GROUP]
                     popup.createPythonCheckBoxes(len(batch), group)
-                    for i, (payer, start, kind, due, paid) in enumerate(batch):
+                    for i, (payer, start, kind, due, paid, refused) in enumerate(batch):
                         subject = representative(payer)
-                        label = text.getText('TXT_KEY_TRIBUTE_CANCEL_SHORTFALL',
-                            (subject.getCivilizationShortDescription(0), due - paid, due, text.getText(TYPE_KEYS[kind], ())))
+                        name = subject.getCivilizationShortDescription(0)
+                        if refused:
+                            label = text.getText('TXT_KEY_TRIBUTE_CANCEL_REFUSED', (name,))
+                        else:
+                            label = text.getText('TXT_KEY_TRIBUTE_CANCEL_SHORTFALL',
+                                (name, due - paid, due, text.getText(TYPE_KEYS[kind], ())))
                         popup.setPythonCheckBoxText(i, label, u'', group)
                 popup.addButton(text.getText('TXT_KEY_TRIBUTE_CONFIRM', ()))
                 popup.addButton(text.getText('TXT_KEY_TRIBUTE_KEEP_ALL', ()))
@@ -397,13 +443,14 @@ def acceptChoice(player, data, result):
                 record['invoice'] = (dueTurn, SLAVES, invoice[3], invoice[3])
                 storeState(state)
         elif button == (1 + int(canSubstitute)):
-            repudiation(payer, target)
+            repudiation(payer, target, 'refusal')
             team.cancelTributeTreaty()
     elif entry[1] == SUMMARY_POPUP and button == 0:
         target, failed = entry[3]
         if gc.getPlayer(owner).getTeam() != target:
             return
-        for i, (payer, start, kind, due, paid) in enumerate(failed):
+        for i, payment in enumerate(failed):
+            payer, start = payment[:2]
             team = gc.getTeam(payer)
             if (result.getCheckboxBitfield(i // CHECKBOX_GROUP) & (1 << (i % CHECKBOX_GROUP)) and
                 team.getTributeHegemon() == target and team.getTributeStartTurn() == start):

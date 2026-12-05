@@ -76,19 +76,87 @@ TRACKS = {
     'BATTLESHIP': [('Central Fire Control', ('COMBAT', 10))],
 }
 
+STAT_EFFECTS = {
+    # TXT_KEY_LAND_BATTLE_STAT_ARMOUR and TXT_KEY_LAND_BATTLE_STAT_PENETRATION
+    'BATTLE_ARMOR': ('{n:+d} [ICON_ARMOUR]',) * len(LANGS),
+    'BATTLE_PENETRATION': ('{n:+d} [ICON_PENETRATION]',) * len(LANGS),
+    # TXT_KEY_LAND_BATTLE_PROFILE_ACCURACY, _COVER and _REACH
+    'BATTLE_ACCURACY': tuple('{n:+d} ' + name for name in
+                             ('Accuracy', 'Précision', 'Präzision', 'Precisione', 'Precisión')),
+    'BATTLE_COVER': tuple('{n:+d} ' + name for name in
+                          ('Cover', 'Couvert', 'Deckung', 'Copertura', 'Cobertura')),
+    'BATTLE_REACH': tuple('{n:+d} ' + name for name in
+                          ('Reach', 'Portée', 'Reichweite', 'Portata', 'Alcance')),
+    # TXT_KEY_PROMOTION_BOMBARD_TEXT
+    'BOMBARD': ('{n:+d}% City Bombard Damage', 'Dégâts bombardement {n:+d}%',
+                '{n:+d}% Stadtbombardierungsschaden', '{n:+d}% di danno da bombardamento sulla città',
+                '{n:+d}% al daño al cañonear ciudades'),
+    # TXT_KEY_PROMOTION_STRENGTH_TEXT
+    'COMBAT': ('{n:+d}% Strength', 'Puissance {n:+d}%', '{n:+d}% Stärke',
+               '{n:+d}% di forza', '{n:+d}% a la fuerza'),
+}
+
 PHRASES = {
-    'BATTLE_ACCURACY': '+{n} accuracy',
-    'BATTLE_ARMOR': '+{n} armour',
-    'BATTLE_COVER': '+{n} cover',
-    'BATTLE_PENETRATION': '+{n} penetration',
-    'BATTLE_REACH': '+{n} reach',
-    'BOMBARD': '+{n} percentage points to the city defence bombardment rate',
-    'COMBAT': '+{n}% combat strength',
     'FOREST_DOUBLE_DAMAGE': '{n}% chance to deal double damage in forest terrain',
     'HEAL': '+{n} HP per turn while healing',
     'SIEGE_DAMAGE': '+{n} damage against siege weapons',
     'SPLASH': 'Deals {n}% splash damage to units next to the impact',
     'SUPPORT_ROW': 'Can attack from the second row',
+}
+
+GERMAN_TITLES = {
+    'Armour-Piercing Shells': 'Panzerbrechende Granaten',
+    'Balanced Counterweights': 'Ausbalancierte Gegengewichte',
+    'Calibrated Slings': 'Kalibrierte Wurfschlingen',
+    'Calibrated Torsion Bundles': 'Kalibrierte Torsionsbündel',
+    'Central Fire Control': 'Zentrale Feuerleitung',
+    'Composite Armour': 'Verbundpanzerung',
+    'Field Fortifications': 'Feldbefestigungen',
+    'Fire Arrows': 'Brandpfeile',
+    'Fire Control Systems': 'Feuerleitsysteme',
+    'Fitted Barding': 'Passgenaue Pferdepanzerung',
+    'Fragmentation Munition': 'Splittermunition',
+    'Fragmentation Shells': 'Splittergranaten',
+    'Grouped Rocket Volleys': 'Gebündelte Raketensalven',
+    'Improved Rifle Sights': 'Verbesserte Gewehrvisiere',
+    'Lightweight Chassis': 'Leichtes Fahrgestell',
+    'Mounted Archery Formations': 'Formationen für berittene Bogenschützen',
+    'Reinforced Axles': 'Verstärkte Achsen',
+    'Reinforced Frames': 'Verstärkte Rahmen',
+    'Reinforced Rams': 'Verstärkte Rammsporne',
+    'Reinforced Shields': 'Verstärkte Schilde',
+    'Sloped Armour': 'Abgeschrägte Panzerung',
+    'Standardized Bores': 'Einheitliche Kaliber',
+    'Standardized Gun Carriages': 'Einheitliche Lafetten',
+    'Standardized Powder Charges': 'Einheitliche Pulverladungen',
+    'Standardized Range Tables': 'Einheitliche Schusstafeln',
+    'Standardized Shields': 'Einheitliche Schilde',
+    'Standardized War Bows': 'Einheitliche Kriegsbögen',
+    'Steel Prods': 'Stahlbögen für Armbrüste',
+    'Stone Shot Clusters': 'Streuladungen aus Steinkugeln',
+    'Supporting Ranks': 'Unterstützung aus der zweiten Reihe',
+}
+
+# Stock German unit names for entries whose text is inherited from Civ IV.
+GERMAN_UNIT_NAMES = {
+    'ARCHER': 'Bogenschütze', 'LONGBOWMAN': 'Langbogenschütze',
+    'CROSSBOWMAN': 'Armbrustschütze', 'SPEARMAN': 'Speerkämpfer',
+    'PIKEMAN': 'Pikenier', 'SWORDSMAN': 'Schwertkämpfer', 'CHARIOT': 'Streitwagen',
+    'EGYPT_WARCHARIOT': 'Kriegsstreitwagen', 'HORSE_ARCHER': 'Berittener Bogenschütze',
+    'KNIGHT': 'Ritter', 'BYZANTINE_CATAPHRACT': 'Kataphrakt', 'CATAPULT': 'Katapult',
+    'TREBUCHET': 'Tribok', 'KOREAN_HWACHA': "Hwach'a", 'CANNON': 'Kanone',
+    'ARTILLERY': 'Artillerie', 'MOBILE_ARTILLERY': 'Mobile Artillerie',
+    'MUSKETMAN': 'Musketier', 'RIFLEMAN': 'Schütze', 'INFANTRY': 'Infanterie',
+    'TANK': 'Panzer', 'MODERN_ARMOR': 'Kampfpanzer', 'TRIREME': 'Trireme',
+    'FRIGATE': 'Fregatte', 'BATTLESHIP': 'Kriegsschiff',
+}
+
+GERMAN_PHRASES = {
+    'FOREST_DOUBLE_DAMAGE': '{n} % Chance auf doppelten Schaden im Wald',
+    'HEAL': 'Heilt beim Ausruhen {n} zusätzliche Trefferpunkte pro Runde.',
+    'SIEGE_DAMAGE': '+{n} Schaden gegen Belagerungswaffen',
+    'SPLASH': 'Verursacht {n} % Flächenschaden an Einheiten neben dem Einschlag.',
+    'SUPPORT_ROW': 'Kann aus der zweiten Reihe angreifen.',
 }
 
 IMPROVES = dict(zip(LANGS, (
@@ -107,8 +175,16 @@ def effects(reward):
     return list(zip(reward[::2], reward[1::2]))
 
 
-def describe(reward):
-    return [PHRASES[effect].format(n=value) for effect, value in effects(reward)]
+def describe(reward, lang):
+    phrases = GERMAN_PHRASES if lang == 'German' else PHRASES
+    lines = []
+    for effect, value in effects(reward):
+        if effect in STAT_EFFECTS:
+            template = STAT_EFFECTS[effect][LANGS.index(lang)]
+        else:
+            template = phrases[effect]
+        lines.append(template.format(n=value))
+    return lines
 
 
 def write_mastery_tiles():
@@ -202,26 +278,30 @@ def main():
         for p in prereqs:
             ET.SubElement(t.find('AndPreReqs'), 'PrereqTech').text = p
         additions.append('\n'.join(line.rstrip() for line in ET.tostring(t, encoding='unicode').splitlines()).strip())
-        names = unit_text.get(u.findtext('Description'), {})
-        en = names.get('English', suffix.replace('_', ' ').title())
+        names = unit_text.get(u.findtext('Description'), {}).copy()
+        en = names.get('English') or suffix.replace('_', ' ').title()
+        names['German'] = names.get('German') or GERMAN_UNIT_NAMES[suffix]
         stage_help = {lang: [] for lang in LANGS}
-        texts.append((key, dict.fromkeys(LANGS, rewards[0][0])))
         for level, (title, reward) in enumerate(rewards, 1):
+            titles = dict.fromkeys(LANGS, title)
+            titles['German'] = GERMAN_TITLES[title]
+            if level == 1:
+                texts.append((key, titles))
             stage_key = '%s_%d' % (key, level)
-            texts.append((stage_key, dict.fromkeys(LANGS, title)))
+            texts.append((stage_key, titles))
             details = {}
             for lang in LANGS:
-                lines = ['-----', '', IMPROVES[lang].format(unit=names.get(lang, en)), '']
-                lines.extend('- ' + line for line in describe(reward))
+                lines = [IMPROVES[lang].format(unit=names.get(lang) or en)]
+                lines.extend('- ' + line for line in describe(reward, lang))
                 details[lang] = '[NEWLINE]'.join(lines)
-                stage_help[lang].append(title + '[NEWLINE]' + details[lang])
+                stage_help[lang].append(titles[lang] + '[NEWLINE]' + details[lang])
             texts.append((stage_key + '_HELP', details))
             for effect, value in effects(reward):
                 data.append('    {"%s", %d, MASTERY_%s, %d},' % (name, level, effect, value))
         texts.append((key + '_HELP', {
             lang: stage_help[lang][0].split('[NEWLINE]', 1)[1] for lang in LANGS}))
         texts.append((key + '_PEDIA', {
-            lang: '[PARAGRAPH:1]'.join(stage_help[lang]) for lang in LANGS}))
+            lang: '[NEWLINE]'.join(stage_help[lang]) for lang in LANGS}))
     original = original.replace('</TechInfos>', '\n' + '\n'.join(additions) + '\n</TechInfos>')
     tech_path.write_bytes(original.encode('utf-8'))
     blocks = ['<?xml version="1.0" encoding="UTF-8"?>', '<Civ4GameText xmlns="http://www.firaxis.com">']

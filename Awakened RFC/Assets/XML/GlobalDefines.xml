@@ -1774,7 +1774,7 @@
 	<Define><DefineName>ARFC_ADMIN_CIVIC_NATIONALISM</DefineName><iDefineIntVal>0</iDefineIntVal></Define>
 	<Define><DefineName>ARFC_ADMIN_CIVIC_RULE_OF_LAW</DefineName><iDefineIntVal>20</iDefineIntVal></Define>
 	<Define><DefineName>ARFC_ADMIN_CIVIC_SELF_SUFFICIENCY</DefineName><iDefineIntVal>0</iDefineIntVal></Define>
-	<Define><DefineName>ARFC_ADMIN_CIVIC_SLAVERY</DefineName><iDefineIntVal>-10</iDefineIntVal></Define>
+	<Define><DefineName>ARFC_ADMIN_CIVIC_SLAVERY</DefineName><iDefineIntVal>0</iDefineIntVal></Define>
 	<Define><DefineName>ARFC_ADMIN_CIVIC_SERFDOM</DefineName><iDefineIntVal>10</iDefineIntVal></Define>
 	<Define><DefineName>ARFC_ADMIN_CIVIC_PLANNED_ECONOMY</DefineName><iDefineIntVal>-20</iDefineIntVal></Define>
 	<Define><DefineName>ARFC_ADMIN_CIVIC_CORPORATE_ECONOMY</DefineName><iDefineIntVal>0</iDefineIntVal></Define>

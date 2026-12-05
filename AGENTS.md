@@ -103,6 +103,12 @@ This invokes `nmake` for source/dependency preparation and `bin\jom build` for t
 - For routine installed-mod synchronization, use a reporting-enabled DLL (`ARFC_ENABLE_REPORTING=1`) by default unless the user requests a different build. Ensure the installed DLL has this capability; build the reporting variant when needed instead of synchronizing a production DLL. Copy changed runtime files and the rebuilt DLL when applicable, and verify those copies. Reserve full runtime-manifest comparisons for release preparation, suspected workspace/install mismatches, or an explicit request. Do not synchronize documentation-only changes.
 - Do not add/run tests unless the user asks. The game itself is the authoritative load/runtime check.
 
+### Game Python compatibility
+
+- Runtime code under `Awakened RFC/Assets/Python` targets Python 2.4. Use syntax, built-ins and standard-library APIs available in that version. Use ordinary branches and loops in place of conditional expressions, `all()` and `any()`. Offline tools under `tools/` use modern Python.
+- Before synchronizing runtime Python edits or packaging them for release, run `powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools/check_python24.ps1` from the repository root. Use `-Path` with a file or directory to check a focused edit. The checker uses the game's 32-bit `python24.dll` from the local install in `Makefile.settings`. Pass `-PythonDll` if the installation is elsewhere.
+- The checker compiles sources without importing them or starting Civ IV. It checks syntax and source encoding. Review changed built-ins and APIs separately for Python 2.4 compatibility.
+
 ### Player-specific event popups
 
 - Open a player-specific Python decision popup only on the affected player's client: check `gc.getGame().getActivePlayer() == iPlayer` before creating or launching it. `isHuman()` alone is insufficient in multiplayer because every client runs the event code for every human player.
@@ -157,6 +163,8 @@ not execution. This applies to single runs and batches.
 - Keep in-game descriptions and tooltips brief and natural. Prefer short, readable sentences such as "Specialists gain +2 research." Do not compress them into terse labels or fragments just to save words. Lead with the main effect.
 - Include only conditions and exceptions that affect the player's decision. Omit implementation details, exhaustive examples, redundant ownership qualifiers and explanations of unchanged mechanics.
 - Put full rules, edge cases and technical explanations in the gameplay documentation or Civilopedia, not hover text. Keep every translation equally concise. Review length whenever adding or changing player-facing text.
+- For an effect with equivalent gameplay, match the existing in-game effect line in each supported language. Check the promotion tooltip first for promotion effects and the unit tooltip for unit stats. Reuse its text key where the display supports it. For generated text, use one template per effect and language and record the reference key beside it.
+- Preserve the reference line's terminology, sign, units, word order and stat icon. For example, German promotion effects use `+4% Stadtbombardierungsschaden` and `+10% Stärke`. Land combat stat changes use the signed amount and the existing icon, for example `+1 [ICON_ARMOUR]` and `+1 [ICON_PENETRATION]`. Add a short condition only if it changes when the effect applies. Write a new effect line when there is no equivalent.
 
 ## Text XML localization
 

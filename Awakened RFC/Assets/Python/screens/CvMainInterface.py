@@ -2962,6 +2962,19 @@ class CvMainInterface:
 		if ((CyInterface().getShowInterface() != InterfaceVisibility.INTERFACE_HIDE_ALL and CyInterface().getShowInterface() != InterfaceVisibility.INTERFACE_MINIMAP_ONLY)):
 			if ((CyInterface().isScoresVisible() or gc.getGame().isObserverAutoPlay()) and not CyInterface().isCityScreenUp() and CyEngine().isGlobeviewUp() == false):
 
+				activePlayer = gc.getActivePlayer()
+				activeTeam = gc.getTeam(activePlayer.getTeam())
+				activePower = activeTeam.getPower(False)
+				powerIcon = gc.getGame().getSymbolID(FontSymbols.STRENGTH_CHAR)
+				strongerColor = gc.getInfoTypeForString("COLOR_RED")
+				weakerColor = gc.getInfoTypeForString("COLOR_GREEN")
+				demographicsMission = -1
+				if not gc.getGame().isOption(GameOptionTypes.GAMEOPTION_NO_ESPIONAGE):
+					for mission in range(gc.getNumEspionageMissionInfos()):
+						if gc.getEspionageMissionInfo(mission).isSeeDemographics():
+							demographicsMission = mission
+							break
+
 				i = gc.getMAX_CIV_TEAMS() - 1
 				while (i > -1):
 					eTeam = gc.getGame().getRankTeam(i)
@@ -3115,6 +3128,19 @@ class CvMainInterface:
                                                                                         szTempBuffer = u"%s " %(gc.getPlayer(ePlayer).getName())
                                                                                         szBuffer = szBuffer + szTempBuffer
                                                                                         
+                                                                                if activePower > 0 and eTeam != activeTeam.getID():
+                                                                                    rowTeam = gc.getTeam(eTeam)
+                                                                                    if (rowTeam.getTributeHegemon() == activeTeam.getID() or
+                                                                                        gc.getGame().isDebugMode() or
+                                                                                        (activeTeam.isHasMet(eTeam) and (demographicsMission == -1 or
+                                                                                         activePlayer.canDoEspionageMission(demographicsMission, ePlayer, None, -1)))):
+                                                                                        ratio = round(float(rowTeam.getPower(False)) / activePower, 1)
+                                                                                        ratioText = u"%c%.1f\u00d7" % (powerIcon, ratio)
+                                                                                        if ratio > 1.0:
+                                                                                            ratioText = localText.changeTextColor(ratioText, strongerColor)
+                                                                                        elif ratio < 1.0:
+                                                                                            ratioText = localText.changeTextColor(ratioText, weakerColor)
+                                                                                        szBuffer += u"  " + ratioText
                                                                                 szBuffer = szBuffer + "</font>"
 
 										scoreRows.append((ePlayer, szBuffer))

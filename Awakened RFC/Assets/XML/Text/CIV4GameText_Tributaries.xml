@@ -129,6 +129,14 @@
     <Spanish>Romper con %s1 (%d2 de %d3 sin pagar, %s4)</Spanish>
   </TEXT>
   <TEXT>
+    <Tag>TXT_KEY_TRIBUTE_CANCEL_REFUSED</Tag>
+    <English>Cancel with %s1 (refused to pay)</English>
+    <French>Rompre avec %s1 (refus de payer)</French>
+    <German>Vertrag mit %s1 beenden (Zahlung verweigert)</German>
+    <Italian>Sciogli il trattato con %s1 (pagamento rifiutato)</Italian>
+    <Spanish>Romper con %s1 (se neg&#243; a pagar)</Spanish>
+  </TEXT>
+  <TEXT>
     <Tag>TXT_KEY_TRIBUTE_CONFIRM</Tag>
     <English>Cancel selected treaties</English>
     <French>Rompre les trait&#233;s s&#233;lectionn&#233;s</French>
@@ -159,6 +167,14 @@
     <German>Zahlt Tribut an %s1</German>
     <Italian>Versa tributi a %s1</Italian>
     <Spanish>Paga tributo a %s1</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_TRIBUTE_PROTECTED_BY</Tag>
+    <English>Protected by %s1</English>
+    <French>Prot&#233;g&#233; par %s1</French>
+    <German>Unter dem Schutz von %s1</German>
+    <Italian>Sotto la protezione di %s1</Italian>
+    <Spanish>Bajo la protecci&#243;n de %s1</Spanish>
   </TEXT>
   <TEXT>
     <Tag>TXT_KEY_TRIBUTE_WAR_GUARANTEE</Tag>

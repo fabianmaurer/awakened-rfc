@@ -3286,6 +3286,16 @@ void CvDLLWidgetData::parseContactCivHelp(CvWidgetDataStruct &widgetDataStruct, 
 	}
 	else
 	{
+        const CvTeam& contactTeam = GET_TEAM(GET_PLAYER((PlayerTypes)widgetDataStruct.m_iData1).getTeam());
+        const TeamTypes protector = contactTeam.getTributeHegemon();
+        if (protector != NO_TEAM && GET_TEAM(protector).isAlive() &&
+            (protector == GC.getGameINLINE().getActiveTeam() ||
+             GET_TEAM(GC.getGameINLINE().getActiveTeam()).isHasMet(protector)))
+        {
+            szBuffer.append(NEWLINE);
+            szBuffer.append(gDLL->getText("TXT_KEY_TRIBUTE_PROTECTED_BY", GET_TEAM(protector).getName().GetCString()));
+        }
+
 		if (!(GET_PLAYER((PlayerTypes)widgetDataStruct.m_iData1).isHuman()))
 		{
 			if (!(GET_PLAYER((PlayerTypes)widgetDataStruct.m_iData1).AI_isWillingToTalk(GC.getGameINLINE().getActivePlayer())))

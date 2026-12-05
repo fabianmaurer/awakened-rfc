@@ -13,7 +13,7 @@ ASSETS = ROOT / "Awakened RFC" / "Assets"
 CHOOSER = ASSETS / "Python" / "screens" / "CvTechChooser.py"
 LAYOUT_METHODS = {
     "prepareLayout", "techPosition", "drawArrows", "drawPrereqRoute",
-    "getNextWidgetName", "getXStart", "getXSpacing",
+    "getNextWidgetName", "getXStart", "getXSpacing", "prereqArrowArt",
 }
 
 
@@ -53,6 +53,11 @@ def chooser_layout(techs, height):
     sprites = []
 
     def add_sprite(widget, panel, texture, x, y, w, h, *args):
+        if panel.startswith("TechRecord"):
+            tech = int(panel[len("TechRecord"):])
+            card_x, card_y = chooser.techPosition(tech)
+            x += card_x - 6
+            y += card_y - 6
         sprites.append((texture, x, y, w, h))
 
     screen = SimpleNamespace(getYResolution=lambda: height, addDDSGFCAt=add_sprite)
@@ -85,6 +90,7 @@ def chooser_layout(techs, height):
     chooser.visibleTech = lambda i: techs[i].getGridX() >= 0 and techs[i].getGridY() >= 0
     chooser.masteryTileSize = globals_["MASTERY_TILE_SIZE"]
     chooser.techIconSize = globals_["TEXTURE_SIZE"]
+    chooser.aiCurrentState = [None] * len(techs)
     chooser.prepareLayout(screen)
     chooser.drawArrows()
     return chooser, sprites
@@ -96,9 +102,20 @@ def svg_element(parent, tag, **attrs):
 
 def draw_sprite(svg, sprite, labels):
     texture, x, y, width, height = sprite
+    color = "#81776b"
+    outline = None
+    if texture.startswith("Art/Interface/Screens/TechTree/"):
+        arrow = Path(texture)
+        if arrow.parent.name == "Researched":
+            color = "#f2eee3"
+            outline = "#716c63"
+        texture = arrow.stem
     cx, cy = x + width / 2, y + height / 2
     if texture == "ARROW_HEAD":
-        svg_element(svg, "polygon", points=f"{x},{y} {x + width},{cy} {x},{y + height}", fill="#4a5669")
+        # The stock head's outer columns are transparent.
+        tip = x + 3 * width / 4
+        edge = {"stroke": outline, "stroke_width": 0.6} if outline else {}
+        svg_element(svg, "polygon", points=f"{x},{y} {tip},{cy} {x},{y + height}", fill=color, **edge)
     elif texture in labels:
         badge = svg_element(svg, "g")
         svg_element(badge, "title").text = "Required: " + labels[texture]
@@ -114,8 +131,11 @@ def draw_sprite(svg, sprite, labels):
             "ARROW_MXMY": ((x, cy), (cx, cy), (cx, y + height)),
             "ARROW_MXY": ((cx, y), (cx, cy), (x + width, cy)),
         }[texture]
-        svg_element(svg, "polyline", points=" ".join(f"{px},{py}" for px, py in points),
-                    fill="none", stroke="#4a5669", stroke_width=2)
+        line = " ".join(f"{px},{py}" for px, py in points)
+        if outline:
+            svg_element(svg, "polyline", points=line, fill="none", stroke=outline, stroke_width=3)
+        svg_element(svg, "polyline", points=line,
+                    fill="none", stroke=color, stroke_width=2)
 
 
 def render(techs, chooser, sprites, columns):
@@ -131,7 +151,7 @@ def render(techs, chooser, sprites, columns):
     svg = ET.Element("svg", xmlns="http://www.w3.org/2000/svg", width=str(canvas_width),
                      height=str(canvas_height), viewBox=f"{left} 0 {canvas_width} {canvas_height}",
                      attrib={"font-family": "system-ui, sans-serif"})
-    svg_element(svg, "rect", x=left, y=0, width=canvas_width, height=canvas_height, fill="#f3eee1")
+    svg_element(svg, "rect", x=left, y=0, width=canvas_width, height=canvas_height, fill="#202c35")
     for i, tech in visible:
         if not first <= tech.column <= last:
             continue
@@ -146,11 +166,13 @@ def render(techs, chooser, sprites, columns):
             continue
         card = svg_element(svg, "g")
         svg_element(card, "title").text = tech.label
-        svg_element(card, "rect", x=x - 6, y=y - 6, width=width + 6, height=chooser.techPanelHeight,
-                    rx=5, fill="#e1e9f4", stroke="#75859c")
+        inset = chooser.techPanelArtInset
+        svg_element(card, "rect", x=x - 6 + inset, y=y - 6 + inset,
+                    width=width + 6 - 2 * inset, height=chooser.techPanelHeight - 2 * inset,
+                    rx=5, fill="#2f3941", stroke="#75858d")
         svg_element(card, "rect", x=x + 6, y=y + 6, width=chooser.techIconSize,
                     height=chooser.techIconSize, rx=3, fill="#9aaec8")
-        svg_element(card, "text", x=x + 33, y=y + 21, font_size=12).text = tech.label
+        svg_element(card, "text", x=x + 33, y=y + 21, font_size=12, fill="#f2eee3").text = tech.label
     labels = {tech.key: tech.label for tech in techs}
     for sprite in sprites:
         _, x, _, width, _ = sprite

@@ -113,7 +113,7 @@ national capacity each; Versailles gives +15%.
 | --- | --- |
 | Government | Tribal System −25%; Monarchy, Republic, Dictatorship and Democracy 0%. |
 | Legitimacy | Despotism −10%, Theocratic Legitimacy +10%, Plutocracy −10%, Nationalism 0%, Rule of Law +20%. |
-| Economy | Self-sufficiency 0%, Slavery −10%, Serfdom +10%, Planned Economy −20%, Market Economy 0%. |
+| Economy | Self-sufficiency 0%, Slavery 0%, Serfdom +10%, Planned Economy −20%, Market Economy 0%. |
 | Military | Warrior Society −10%, Naval Warfare 0%, Feudal Retinues +10%, Professional Army +10%, Conscription −10%. |
 | Religion | All 0%; religion changes local effort instead. |
 
@@ -146,6 +146,11 @@ the tributary against new attacks. Existing wars continue, and the guarantee
 does not apply when the tributary starts a war. The pair can go to war once any
 active peace treaty expires. War between them ends the tribute treaty.
 
+The country list shows other teams' military power relative to yours, rounded
+to one decimal. Stronger teams appear in red and weaker teams in green. You
+can always see your tributaries' ratios. Other countries follow demographics
+visibility. The tooltip names known protectors.
+
 The tribute type is fixed when signing. A tributary can offer to change it
 through diplomacy. AI hegemons weigh their attitude and their need for the new
 payment. In peacetime the AI requires a hegemon with at least 150% of the
@@ -156,19 +161,25 @@ transport technologies can shorten that journey. The AI needs a usable route.
 
 All levies are due on the same tenth turn. Two turns before payment, the
 tributary sees the quota and how much it could currently deliver. Gold uses
-average commerce before sliders. Military tribute accrues five hundredths of
-a unit per population per collection, with fractional units carried forward.
+average commerce before sliders. Military tribute accrues one unit per 40
+population per collection, with fractional units carried forward.
 Field units are selected before city garrisons. Food tribute is 25% of average
 base food yield per turn, apportioned by city yield and paid from food stores.
 The hegemon's fastest-growing cities receive it first. If the hegemon permits
 slavery, the tributary can send one slave per 25 population, rounded up, in
 place of that round's regular tribute. This costs local population.
 
-The hegemon sees one total receipt per collection. A shortfall worsens relations
-in proportion to its unpaid share. The hegemon can keep or cancel each treaty
-that fell short. Fully paid collections gradually improve relations. Explicit
-repudiation ends the treaty and costs the tributary 8 stability during its
-first 20 turns.
+The hegemon sees one total receipt per collection. Once a treaty is 20 turns
+old, an AI tributary withholds an affordable payment if it has met the required
+power ratio for two consecutive collections. The threshold is based on the
+tributary's attitude toward the hegemon: 40% at Furious, 50% at Annoyed, 75% at
+Cautious, 90% at Pleased and 100% at Friendly. Falling below the threshold
+resets the count.
+
+Refusals and shortfalls worsen relations in proportion to the unpaid share.
+The hegemon can keep or cancel the treaty. Fully paid collections gradually
+improve relations. Explicit repudiation ends the treaty and costs the
+tributary 8 stability during its first 20 turns.
 
 During an active jihad event, administration penalties are suspended: no overload upkeep surcharge, stability loss or
 production penalty. The distance-based loss-of-control countdown pauses. The

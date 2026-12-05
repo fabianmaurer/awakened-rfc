@@ -127,9 +127,10 @@ def pack(name, row, height):
         raise ValueError("Missing land combat cells: " + str(path))
     for (left, right), make_icon in zip(cells[23:25], (armour, penetration)):
         width = right - left
-        size = min(width, height) - 1
+        # Match the height of inline digits and sit lower on their baseline.
+        size = min(width, height) - 5
         cell = Image.new("RGBA", (width, height), (255, 255, 255, 0))
-        cell.paste(make_icon(size), ((width - size) // 2, (height - size) // 2))
+        cell.paste(make_icon(size), ((width - size) // 2, height - size))
         atlas.paste(cell, (left, row))
     atlas.save(path)
 
