@@ -16,12 +16,12 @@ commands or clearly marked path placeholders.
 - Batch independent inspections. Read bounded snippets; parse minified XML to inspect selected entries instead of printing whole lines or files.
 - Use existing build, audit, generation and synchronization tools. Create new helpers only when needed for the implementation or ongoing maintenance, not merely to wrap a few edits.
 - Research only unresolved facts that affect the requested decision. Stop once there is sufficient evidence; do not turn routine implementation into a separate research project.
-- Choose static checks that cover the changed behavior and file types; do not run every available audit routinely. Run each applicable check once after the relevant edits. Repeat only after a failure, a further relevant edit or a specific unresolved concern. The no-unrequested-tests rule below still applies.
+- Choose static checks that cover the changed behavior and file types; do not run every available audit routinely. Run each applicable check once after the relevant edits. Repeat only after a failure, a further relevant edit or a specific unresolved concern. Follow the gameplay simulation workflow below.
 - Finish the related edits and review their diff before building or synchronizing. Aim for one necessary DLL build and one synchronization pass per request; repeat only after a failure or a subsequent relevant change. Do not build after each small edit or rebuild merely for reassurance.
 - If a small change is taking unexpectedly long, identify the concrete blocker or scope expansion and simplify the approach. Do not respond by adding tooling, broad refactoring or more checks without evidence that they are needed. Stop once the requested behavior, necessary integration and required verification are complete.
 - Update an existing relevant document briefly when needed. Avoid duplicate reports, lengthy implementation narratives and transcripts of routine verification.
 - Give short progress updates about meaningful findings or blockers. Finish with the outcome, validation and any actual limitation; omit routine command inventories.
-- Preserve the legacy toolchain, localization, unique-power and user-operated gameplay requirements below. Efficiency must not bypass these safeguards.
+- Preserve the legacy toolchain, localization, unique-power and gameplay validation requirements below. Efficiency must not bypass these safeguards.
 
 ## Mod identity
 
@@ -99,9 +99,9 @@ This invokes `nmake` for source/dependency preparation and `bin\jom build` for t
 
 - The DLL must be x86 and link against the VC7.1-era runtime (`MSVCR71.dll`, `msvcp71.dll`), Python 2.4 and `boost_python-vc71-mt-1_32.dll`.
 - Inspect DLL architecture and dependencies when changing the toolchain/link settings or preparing a release; do not repeat the inspection for ordinary builds using unchanged, already-verified settings. Do not ship a DLL that unexpectedly imports the modern VC runtime.
-- All multiplayer peers need the same mod files and DLL. In-game checks are user-operated: validate affected UI/loading when requested, and validate gameplay changes in multiplayer before claiming multiplayer readiness. Unrequested runtime validation is not a prerequisite for completing an implementation; state that it remains unverified where relevant.
+- All multiplayer peers need the same mod files and DLL. Interactive UI, loading and multiplayer checks are user-operated. Follow the workflow below for AI-only simulations. Validate gameplay changes in multiplayer before claiming multiplayer readiness. Unrequested runtime validation is not a prerequisite for completing an implementation; state that it remains unverified where relevant.
 - For routine installed-mod synchronization, use a reporting-enabled DLL (`ARFC_ENABLE_REPORTING=1`) by default unless the user requests a different build. Ensure the installed DLL has this capability; build the reporting variant when needed instead of synchronizing a production DLL. Copy changed runtime files and the rebuilt DLL when applicable, and verify those copies. Reserve full runtime-manifest comparisons for release preparation, suspected workspace/install mismatches, or an explicit request. Do not synchronize documentation-only changes.
-- Do not add/run tests unless the user asks. The game itself is the authoritative load/runtime check.
+- Add or run tests when the user requests them or the requested outcome clearly implies them. The game itself is the authoritative load/runtime check.
 
 ### Game Python compatibility
 
@@ -144,19 +144,20 @@ Use the dedicated `setObserverAutoPlay` control, never `setAIAutoPlay` for
 testing an existing civilization: the latter deletes its cities and units.
 The observer control is transient, excluded from saves, and refused in
 multiplayer. Recordings and `testing/observer.local.ini` are ignored local files.
-Implementing the tooling does not authorize starting gameplay test runs;
-the existing instruction against running unrequested tests still applies.
+Implementing observer tooling alone does not imply a gameplay simulation.
 
-### User-operated testing workflow
+### Gameplay simulation workflow
 
-When the user requests a particular test, prepare a standalone script file
-with the requested modes, seeds, settings and run counts. Give the user the
-script path and a brief description; do not execute it, launch Civ4, wait
-for its completion or poll its status. The user runs the script locally.
-Any progress monitoring belongs inside that script/launcher and does not
-require an agent session. Analyze recordings only when the user explicitly
-asks afterward. A request to prepare a test run authorizes script creation,
-not execution. This applies to single runs and batches.
+The agent may start, monitor and analyze AI-only observer runs when the
+user explicitly requests simulation or the requested outcome clearly
+implies it, such as tuning gameplay balance or evaluating AI behavior.
+Keep routine edits to focused static checks. When running simulations,
+choose modes, seeds, turn limits and run counts proportional to the
+question, and reuse comparable recordings where they provide the evidence.
+
+When asked only to prepare a test, provide a standalone launcher with the
+requested settings and a short description. Leave interactive UI, loading
+and multiplayer validation to the user.
 
 ## In-game writing
 

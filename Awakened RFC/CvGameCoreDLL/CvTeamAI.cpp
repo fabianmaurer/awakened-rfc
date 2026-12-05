@@ -2487,9 +2487,9 @@ DenialTypes CvTeamAI::AI_defensivePactTrade(TeamTypes eTeam) const
 	int iGameTurn = GC.getGameINLINE().getGameTurn();
 
 	//no deal if at war with a friend (moved from CvPlayer::canTradeItem)
-	for (iI = 0; iI < NUM_MAJOR_PLAYERS; iI++)
+	for (iI = 0; iI < MAX_CIV_TEAMS; ++iI)
 	{
-		if (iI != getID() && iI != eTeam && GET_PLAYER((PlayerTypes)iI).isAlive())
+		if (iI != getID() && iI != eTeam && GET_TEAM((TeamTypes)iI).isAlive())
 		{
 			if ((isAtWar((TeamTypes)iI) && GET_TEAM((TeamTypes)eTeam).isDefensivePact((TeamTypes)iI)) ||
 				(GET_TEAM((TeamTypes)eTeam).isAtWar((TeamTypes)iI) && isDefensivePact((TeamTypes)iI)))
@@ -2514,7 +2514,8 @@ DenialTypes CvTeamAI::AI_defensivePactTrade(TeamTypes eTeam) const
 	//Rhye - start
 	//due to easier pact trading, there's a cap of civs alliances
 	//exploring the pacts tree without recursion
-	int civsArray[NUM_MAJOR_PLAYERS] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+	// The regional successors use ordinary teams beyond the legacy major slots.
+	int civsArray[MAX_TEAMS] = {0};
 	civsArray[getID()] = 1;
 	civsArray[eTeam] = 1;
 	int iJ;
@@ -2522,15 +2523,15 @@ DenialTypes CvTeamAI::AI_defensivePactTrade(TeamTypes eTeam) const
 	int targetFlag = 1;
 	while (bContinue) {
 		bContinue = false;		
-		for (iI = 0; iI < NUM_MAJOR_PLAYERS; iI++)
+		for (iI = 0; iI < MAX_CIV_TEAMS; ++iI)
 		{
 			if (civsArray[iI] == targetFlag)
 			{
-				if (GET_PLAYER((PlayerTypes)iI).isAlive())
+				if (GET_TEAM((TeamTypes)iI).isAlive())
 				{
-					for (iJ = 0; iJ < NUM_MAJOR_PLAYERS; iJ++)
+					for (iJ = 0; iJ < MAX_CIV_TEAMS; ++iJ)
 					{
-						if (iI != iJ && GET_PLAYER((PlayerTypes)iJ).isAlive())
+						if (iI != iJ && GET_TEAM((TeamTypes)iJ).isAlive())
 						{
 							if (GET_TEAM((TeamTypes)iI).isDefensivePact((TeamTypes)iJ) && civsArray[iJ] == 0) 
 							{
@@ -2551,16 +2552,17 @@ DenialTypes CvTeamAI::AI_defensivePactTrade(TeamTypes eTeam) const
 	int numVassalsCoalition = 0;
 	int maxNumVassalsPlayer = 0;
 	int iMaxEra = 0;
-	for (int iK = 0; iK < NUM_MAJOR_PLAYERS; iK++) {
+	for (int iK = 0; iK < MAX_CIV_TEAMS; ++iK) {
 		if (civsArray[iK] > 0) {
 			totalNodes++;
-			if (GET_PLAYER((PlayerTypes)iK).getCurrentEra() > iMaxEra)
-				iMaxEra = GET_PLAYER((PlayerTypes)iK).getCurrentEra();
+			const PlayerTypes eLeader = GET_TEAM((TeamTypes)iK).getLeaderID();
+			if (eLeader != NO_PLAYER)
+				iMaxEra = std::max(iMaxEra, (int)GET_PLAYER(eLeader).getCurrentEra());
 			/*char buf2[50];
 			sprintf(buf2, "True: player %d: %d", iK, civsArray[iK]);
 			GC.getGameINLINE().logMsg(buf2);*/
 			int numVassalsPlayer = 0;
-			for (int iL = 0; iL < NUM_MAJOR_PLAYERS; iL++) {				
+			for (int iL = 0; iL < MAX_CIV_TEAMS; ++iL) {
 				if (GET_TEAM((TeamTypes)iL).isVassal((TeamTypes)iK)) {
 					numVassalsCoalition++;
 					numVassalsPlayer++;
@@ -2574,7 +2576,7 @@ DenialTypes CvTeamAI::AI_defensivePactTrade(TeamTypes eTeam) const
 		}
 	}
 	bool bTech = false;
-	for (int iK = 0; iK < NUM_MAJOR_PLAYERS; iK++) {
+	for (int iK = 0; iK < MAX_CIV_TEAMS; ++iK) {
 		if (civsArray[iK] > 0) {
 			if (GET_TEAM((TeamTypes)iK).isHasTech((TechTypes)FASCISM) || isHasTech((TechTypes)FISSION)) {
 				bTech = true;

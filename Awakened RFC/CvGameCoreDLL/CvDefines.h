@@ -24,7 +24,7 @@
 #define RANDPLOT_NOT_CITY											(0x00000040)
 
 #ifdef _USRDLL
-#define MAX_CIV_PLAYERS												(45) // Awakened RFC: Eastern Rome, Indian XL civilizations, successors, Korea, Mississippians, Crusader and Papal slots
+#define MAX_CIV_PLAYERS												(52) // Includes the seven regional successor slots.
 #else
 #define MAX_CIV_PLAYERS												(CvGlobals::getInstance().getMaxCivPlayers())
 #endif

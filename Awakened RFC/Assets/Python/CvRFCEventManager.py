@@ -11,6 +11,7 @@ import Slavery
 import Islam
 import Caliphate
 import Tributaries
+import RegionalSuccessions
 from CvPythonExtensions import CyGlobalContext, CyMap
 import NativeAmerica
 import ScenarioGeography
@@ -72,6 +73,7 @@ class CvRFCEventManager(CvEventManager.CvEventManager, object):
             7625 : ('CaptureAftermathPopupEvent', self.slaveEventApply7625, self.slaveEventBegin7625),
             7626 : ('IslamFoundingPopupEvent', Islam.applyChoice, Islam.beginChoice),
             7627 : ('CaliphatePartitionPopupEvent', Caliphate.applyChoice, Caliphate.beginChoice),
+            RegionalSuccessions.POPUP: ('RegionalSuccession', RegionalSuccessions.applyChoice, RegionalSuccessions.beginChoice),
             Tributaries.NOTICE_POPUP: ('TributeNotice', Tributaries.acceptChoice, Tributaries.beginChoice),
             Tributaries.SUMMARY_POPUP: ('TributeSummary', Tributaries.acceptChoice, Tributaries.beginChoice)
         }
@@ -100,6 +102,9 @@ class CvRFCEventManager(CvEventManager.CvEventManager, object):
         self.addEventHandler("OnLoad", BirthSuccession.loaded)
         self.addEventHandler("GameStart", BirthSuccession.loaded)
         self.addEventHandler("BeginPlayerTurn", BirthSuccession.showPending)
+        self.addEventHandler("OnLoad", RegionalSuccessions.loaded)
+        self.addEventHandler("GameStart", RegionalSuccessions.loaded)
+        self.addEventHandler("BeginPlayerTurn", RegionalSuccessions.showPending)
         self.addEventHandler("GameStart", Korea.configureRegions)
         if REPORTING_ENABLED:
             self.observer.install_after(self)

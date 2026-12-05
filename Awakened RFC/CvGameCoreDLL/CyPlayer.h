@@ -352,6 +352,7 @@ public:
 	int getTotalTimePlayed();
 	bool isMinorCiv();
 	bool isAlive();
+	void verifyAlive();
 	bool isEverAlive();
 	bool isExtendedGame();
 	bool isFoundedFirstCity();

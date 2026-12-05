@@ -1747,6 +1747,9 @@ void CvInitCore::setReady(PlayerTypes eID, bool bReady)
 bool CvInitCore::getPlayableCiv(PlayerTypes eID) const
 {
 	FASSERT_BOUNDS(0, MAX_PLAYERS, eID, "CvInitCore::getPlayableCiv");
+
+	if (isRegionalSuccessor(eID))
+		return m_abPlayableCiv[eID] && GET_PLAYER(eID).isAlive();
 	if ( checkBounds(eID, 0, MAX_PLAYERS) )
 	{
 		//Rhye - start RFCMP

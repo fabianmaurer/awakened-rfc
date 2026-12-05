@@ -1374,10 +1374,10 @@ def make_map(profile_values):
         output.append('BeginPlot\n\tx=%d,y=%d\n\t%s\nEndPlot\n' %
                       (x, y, '\n\t'.join(fields + placements.get((x, y), []))))
     output.append('BeginSign\nEndSign\n' if 'BeginSign' in source else '')
-    from indian_scenarios import apply_indian_civs, reserve_eastern_rome
+    from indian_scenarios import apply_indian_civs, reserve_xl_successors
     text = apply_indian_civs(''.join(output), NAME == 'Earth200x110')
     if NAME == 'Earth200x110':
-        text = reserve_eastern_rome(text)
+        text = reserve_xl_successors(text)
     TARGET.write_text(text, encoding='utf-8', newline='\n')
     print('Reference passable land: %d; enlarged before barriers: %d; final: %d (%+.2f%%)' %
           (baseline, before, before - len(candidates), 100 * ((before - len(candidates)) / baseline - 1)))

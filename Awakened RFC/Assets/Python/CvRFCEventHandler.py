@@ -362,6 +362,8 @@ class CvRFCEventHandler:
                 Drought.checkTurn(iGameTurn)
                 import RomanEmpire
                 RomanEmpire.checkTurn(iGameTurn)
+                import RegionalSuccessions
+                RegionalSuccessions.checkTurn(iGameTurn)
                 self.barb.checkFrontierCities(iGameTurn)
                 if not geo.historyBoundary(iGameTurn):
                         return 0

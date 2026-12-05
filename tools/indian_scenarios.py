@@ -90,7 +90,7 @@ def reserve_eastern_rome(text):
     """Insert the dormant Eastern Roman major slot ahead of the XL minors."""
     slot = 38
     players = re.findall(r'BeginPlayer\b.*?EndPlayer', text, re.S)
-    if len(players) == 45 and 'CivType=NONE' in players[slot]:
+    if len(players) in (45, 52) and 'CivType=NONE' in players[slot]:
         return text
     if len(players) != 44:
         raise ValueError('Expected 44 player slots before Eastern Rome reservation')
@@ -111,6 +111,23 @@ def reserve_eastern_rome(text):
         match = list(re.finditer('Begin' + kind + r'\b.*?End' + kind, text, re.S))[slot]
         text = text[:match.start()] + block + '\n' + text[match.start():]
     return text
+
+
+def reserve_xl_successors(text):
+    """Reserve the late-antique and medieval player slots in XL maps."""
+    text = reserve_eastern_rome(text)
+    players = list(re.finditer(r'^BeginPlayer\b.*?^EndPlayer', text, re.S | re.M))
+    if len(players) == 52:
+        return text
+    if len(players) != 45:
+        raise ValueError('Expected 45 player slots before regional successor reservation')
+    # The barbarian slot moves at the end of the player table.
+    text = re.sub(r'\b(UnitOwner|CityOwner|OriginalOwner|PreviousOwner|Owner)=45\b', r'\g<1>=52', text)
+    text = re.sub(r'\bPlayer45Culture\b', 'Player52Culture', text)
+    teams = 'BeginTeam\nEndTeam\n' * 7
+    slots = '\n'.join(empty_player(slot) for slot in range(45, 52)) + '\n\n'
+    text = re.sub(r'^BeginPlayer', lambda m: teams + m[0], text, count=1, flags=re.M)
+    return re.sub(r'^BeginMap', lambda m: slots + m[0], text, count=1, flags=re.M)
 
 
 def replace_block(text, kind, index, block):
@@ -187,5 +204,5 @@ if __name__ == '__main__':
         xl = ' XL ' in path.name
         updated = apply_indian_civs(text, xl)
         if xl:
-            updated = reserve_eastern_rome(updated)
+            updated = reserve_xl_successors(updated)
         if updated != text: path.write_text(updated, encoding='utf-8', newline='\n')

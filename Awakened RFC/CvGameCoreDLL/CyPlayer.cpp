@@ -1472,6 +1472,11 @@ bool CyPlayer::isAlive()
 	return m_pPlayer ? m_pPlayer->isAlive() : false;
 }
 
+void CyPlayer::verifyAlive()
+{
+	if (m_pPlayer) m_pPlayer->verifyAlive();
+}
+
 bool CyPlayer::isEverAlive() 
 {
 	return m_pPlayer ? m_pPlayer->isEverAlive() : false;

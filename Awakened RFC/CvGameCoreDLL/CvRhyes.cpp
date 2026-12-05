@@ -61,7 +61,9 @@ int historicalReferenceTurn(int iTurn)
     return (int)(std::upper_bound(dates.begin(), dates.end(), iTurn) - dates.begin()) - 1;
 }
 
-int startingTurn[NUM_MAJOR_PLAYERS] = {
+// Legacy start dates are defined for the original major slots. Generic AI
+// callers also read this table for other players, whose default is turn zero.
+int startingTurn[MAX_PLAYERS] = {
 0,
 0,
 0,

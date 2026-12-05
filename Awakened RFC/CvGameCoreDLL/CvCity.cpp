@@ -13076,7 +13076,7 @@ void CvCity::doCulture()
 	//changeCultureTimes100(getOwnerINLINE(), getCommerceRateTimes100(COMMERCE_CULTURE), false, true);
 	// Independent and Barbarian cities retain their actual culture output. They must
     // be able to develop borders instead of losing culture as output improves.
-	if (getOwnerINLINE() < NUM_MAJOR_PLAYERS || getOwnerINLINE() == INDEPENDENT ||
+	if (getOwnerINLINE() < NUM_MAJOR_PLAYERS || isRegionalSuccessor(getOwnerINLINE()) || getOwnerINLINE() == INDEPENDENT ||
         getOwnerINLINE() == INDEPENDENT2 || getOwnerINLINE() == BARBARIAN ||
         getCommerceRate(COMMERCE_CULTURE) <= 4)
 		changeCultureTimes100(getOwnerINLINE(), getCommerceRateTimes100(COMMERCE_CULTURE), false, true);

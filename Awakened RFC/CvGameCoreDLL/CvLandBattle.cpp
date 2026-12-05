@@ -9,6 +9,7 @@
 #include "CvDLLPythonIFaceBase.h"
 #include "CvDLLEngineIFaceBase.h"
 #include "CyArgsList.h"
+#include "ObserverPerformance.h"
 #include <set>
 
 namespace
@@ -2002,6 +2003,35 @@ void CvGame::addLandBattleUnit(LandBattleSide& kSide, const CvUnit& kUnit, int i
 	kSide.units.push_back(kMember);
 }
 
+#if ARFC_ENABLE_REPORTING
+namespace
+{
+	void reportBattleCommit(const CvPlot& kPlot, const LandBattle& kBattle, const Units& aUnits,
+		PlayerTypes eOwner, bool bDefense, bool bOpening)
+	{
+		std::vector<int> aComposition;
+		for (Units::const_iterator it = aUnits.begin(); it != aUnits.end(); ++it)
+		{
+			aComposition.push_back((*it)->getUnitType());
+			aComposition.push_back(rowRole(**it));
+		}
+		CyArgsList kArgs;
+		kArgs.add((int)eOwner);
+		kArgs.add(kPlot.getX_INLINE());
+		kArgs.add(kPlot.getY_INLINE());
+		kArgs.add(kBattle.rounds);
+		kArgs.add(bDefense);
+		kArgs.add(bOpening);
+		kArgs.add((int)kBattle.sides[ATTACK].team);
+		kArgs.add((int)kBattle.sides[DEFENSE].team);
+		kArgs.add((int)kBattle.sides[ATTACK].units.size());
+		kArgs.add((int)kBattle.sides[DEFENSE].units.size());
+		kArgs.add(&aComposition[0], (int)aComposition.size());
+		gDLL->getPythonIFace()->callFunction("CvEventInterface", "recordBattleCommit", kArgs.makeFunctionArgs());
+	}
+}
+#endif
+
 bool CvGame::engageLandBattle(CvSelectionGroup& kGroup, CvPlot& kPlot, const CvUnit* pDefender)
 {
 	if (kGroup.getDomainType() != DOMAIN_LAND || kPlot.isWater() || kGroup.plot()->isWater()) return false;
@@ -2025,6 +2055,9 @@ bool CvGame::engageLandBattle(CvSelectionGroup& kGroup, CvPlot& kPlot, const CvU
 	}
 	if (aAttackers.empty()) return itBattle != m_landBattles.end();
 
+#if ARFC_ENABLE_REPORTING
+	const bool bOpening = itBattle == m_landBattles.end();
+#endif
 	if (itBattle == m_landBattles.end())
 	{
 		LandBattle kBattle;
@@ -2070,6 +2103,8 @@ bool CvGame::engageLandBattle(CvSelectionGroup& kGroup, CvPlot& kPlot, const CvU
 		aAttackers[i]->finishMoves();
 	}
 #if ARFC_ENABLE_REPORTING
+	if (isObserverAutoPlay() && !g_observerPerformance)
+		reportBattleCommit(kPlot, kBattle, aAttackers, kGroup.getOwnerINLINE(), false, bOpening);
 	if (traceBattleFor(kBattle.sides[ATTACK].team, kBattle.sides[DEFENSE].team))
 		traceBattle("engage battle=%d (%d,%d) attacker_origin=(%d,%d) joined=%u roster=%u/%u round=%d",
 			iPlot, kPlot.getX_INLINE(), kPlot.getY_INLINE(), kGroup.plot()->getX_INLINE(), kGroup.plot()->getY_INLINE(),
@@ -2089,7 +2124,14 @@ void CvGame::joinLandBattleDefense(CvUnit& kUnit)
 	LandBattle& kBattle = it->second;
 	LandBattleSide& kSide = kBattle.sides[DEFENSE];
 	if (kSide.team != kUnit.getTeam() || kUnit.isInvisible(kBattle.sides[ATTACK].team, false)) return;
+#if ARFC_ENABLE_REPORTING
+	const size_t iBefore = kSide.units.size();
+#endif
 	addLandBattleUnit(kSide, kUnit, iPlot);
+#if ARFC_ENABLE_REPORTING
+	if (isObserverAutoPlay() && !g_observerPerformance && kSide.units.size() > iBefore)
+		reportBattleCommit(*kUnit.plot(), kBattle, Units(1, &kUnit), kUnit.getOwnerINLINE(), true, false);
+#endif
 }
 
 int CvGame::landBattleEstimate(const CvSelectionGroup& kGroup, const CvPlot& kPlot, bool bPotentialEnemy, bool bCheckMoves) const

@@ -418,7 +418,8 @@ class Observer:
                           self.gc.getGameSpeedInfo(game.getGameSpeedType()).getType())
                 if (game.isGameMultiPlayer() or game.isPitboss() or not self.autoplay or
                     actual[:2] != (expected_start, self.resume_turn) or actual[3] != 'GAMESPEED_XL' or
-                    actual[2] not in (0, 2, 5, 26) or
+                    not 0 <= actual[2] < self.gc.getMAX_CIV_PLAYERS() or
+                    self.gc.getPlayer(actual[2]).getCivilizationType() < 0 or
                     self.gc.getPlayer(26).getCivilizationType() != self.gc.getInfoTypeForString('CIVILIZATION_AMERICA')):
                     raise ValueError('Checkpoint mismatch (start, turn, slot, speed): %r' % (actual,))
                 if actual[2] != 26:
@@ -624,7 +625,10 @@ class Observer:
             self.snapshot('initial')
             if self.naval_trace:
                 self.observe_naval_campaigns()
-            self.checkpoint('initial')
+            # A replay already has its initial checkpoint. Defer saving until
+            # gameplay resumes so the executable can finish loading the file.
+            if self.resume_turn is None:
+                self.checkpoint('initial')
             self.status('started', {'run_id': self.run_id, 'pid': os.getpid(), 'mode': self.mode})
         except:
             self.fail('start')

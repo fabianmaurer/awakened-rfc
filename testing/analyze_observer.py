@@ -28,6 +28,8 @@ def analyze(path):
     eras = []
     civic_counts = Counter()
     events = Counter()
+    battle_counts = defaultdict(Counter)
+    regional_successions = []
     findings = []
     maximum_share = defaultdict(float)
     seen_eras = set()
@@ -94,6 +96,24 @@ def analyze(path):
                                      'year': record['year'], 'turn': record['turn']})
             for event in record['events']:
                 events[event['event']] += 1
+                if event['event'] == 'regional_succession':
+                    regional_successions.append(event)
+                elif event['event'] == 'battle_commit':
+                    cohort = 'major wars' if event['major_war'] else 'other battles'
+                    counts = battle_counts[cohort]
+                    units = event['units']
+                    if event['opening']:
+                        counts['openings'] += 1
+                        counts['opening_units'] += len(units)
+                        counts['stack_openings'] += len(units) > 1
+                        counts['mixed_openings'] += len({role for _, role in units}) > 1
+                        counts['city_openings'] += event['city']
+                        counts['city_openings_with_siege'] += event['city'] and any(role == 2 for _, role in units)
+                    else:
+                        side = 'defense' if event['defense'] else 'attack'
+                        counts[side + '_reinforcement_units'] += len(units)
+                        if event['rounds']:
+                            counts[side + '_reinforcement_units_after_round'] += len(units)
             for finding in record['checks']:
                 findings.append(dict(finding, turn=finding.get('turn', record['turn']), year=finding.get('year', record['year'])))
     complete = path.with_name('complete.json')
@@ -115,7 +135,9 @@ def analyze(path):
             'turns': turns, 'snapshots': snapshots, 'last_turn': last_turn, 'final': list(final.values()),
             'established_players': list(established), 'spawn_checkpoints': checkpoints, 'era_entries': eras,
             'civic_player_turns': dict(civic_counts), 'events': dict(events),
-            'peak_population_share': dict(maximum_share), 'findings': findings, 'recording_issues': issues}
+            'peak_population_share': dict(maximum_share), 'findings': findings, 'recording_issues': issues,
+            'regional_successions': regional_successions,
+            'battle_commits': {cohort: dict(counts) for cohort, counts in battle_counts.items()}}
 
 
 def load_runs(folder):

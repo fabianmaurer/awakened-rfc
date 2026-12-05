@@ -474,6 +474,35 @@ def render_administration(group):
     return lines
 
 
+def render_successions_and_battles(runs):
+    lines = []
+    if any(run.get('regional_successions') for run in runs):
+        lines += ['', '## Regional successions', '',
+                  '| Run | Scheduled year | Observed year | Player slot | Founded or restored | Cities |',
+                  '| --- | ---: | ---: | ---: | --- | ---: |']
+        for run in runs:
+            for event in run.get('regional_successions', ()):
+                founded = 'yes' if event['founded'] else ''
+                lines.append(f'| {run["run"]} | {event["scheduled_year"]} | {event["year"]} | '
+                             f'{event["player"]} | {founded} | {event["cities"]} |')
+    if any(run.get('battle_commits') for run in runs):
+        lines += ['', '## AI land battles', '',
+                  'A stack has at least two units. A mixed opening uses at least two of melee, ranged and siege.',
+                  'Reinforcement counts are units. The final column counts arrivals after at least one battle round.', '',
+                  '| Run | Opponents | Openings | Average opening size | Stack / mixed openings | City attacks with siege / all city attacks | Attacker / defender reinforcement | After a round (attacker / defender) |',
+                  '| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |']
+        for run in runs:
+            for cohort, counts in sorted(run.get('battle_commits', {}).items()):
+                c = Counter(counts)
+                average = c['opening_units'] / max(1, c['openings'])
+                lines.append(f'| {run["run"]} | {cohort} | {c["openings"]} | {average:.1f} | '
+                             f'{c["stack_openings"]} / {c["mixed_openings"]} | '
+                             f'{c["city_openings_with_siege"]} / {c["city_openings"]} | '
+                             f'{c["attack_reinforcement_units"]} / {c["defense_reinforcement_units"]} | '
+                             f'{c["attack_reinforcement_units_after_round"]} / {c["defense_reinforcement_units_after_round"]} |')
+    return lines
+
+
 def render_report(runs):
     lines = ['# Awakened RFC balance report', '',
              f'{len(runs)} recordings; {sum(r["completed"] for r in runs)} completed.', '',
@@ -503,6 +532,7 @@ def render_report(runs):
             lines += render_tables(usable)
             lines += render_espionage(usable)
             lines += render_administration(usable)
+    lines += render_successions_and_battles(runs)
     lines += ['', '## Apostolic Palace and Crusades', '',
               'Native events retain decisions, courier delivery, weighted ballots, resolution effects, '
               'Crusade activity, rewards, settlement claims and refusal refunds in summary.json. '

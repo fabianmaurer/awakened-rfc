@@ -55,7 +55,13 @@
 #define CRUSADER_STATE (43)
 #define PAPAL_STATE (44)
 #define ARFC_NET_PAPAL_DECISION (4280400)
-#define BARBARIAN				(45)
+#define FIRST_REGIONAL_SUCCESSOR (45)
+#define BARBARIAN				(52)
+
+inline bool isRegionalSuccessor(int iPlayer)
+{
+	return iPlayer >= FIRST_REGIONAL_SUCCESSOR && iPlayer < BARBARIAN;
+}
 
 
 #define MEDITATION				(1)

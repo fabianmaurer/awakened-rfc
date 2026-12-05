@@ -279,12 +279,12 @@ def main():
     for (x, y), lines in plots.items():
         output.append('BeginPlot\n\tx=%d,y=%d\n\t%s\n%sEndPlot\n' %
                       (x, y, '\n\t'.join(lines), '\n'.join(payloads.get((x, y), ())) + '\n'))
-    from indian_scenarios import apply_indian_civs, reserve_eastern_rome
+    from indian_scenarios import apply_indian_civs, reserve_xl_successors
     text = apply_indian_civs(''.join(output), True)
     # Keep the second Independent slot reserved in the exploratory city model.
     text = text.replace('UnitOwner=39', 'UnitOwner=38').replace('CityOwner=39', 'CityOwner=38')
     text = text.replace('Player39Culture=', 'Player38Culture=')
-    TARGET.write_text(reserve_eastern_rome(text), encoding='utf-8', newline='\n')
+    TARGET.write_text(reserve_xl_successors(text), encoding='utf-8', newline='\n')
     print('Created', TARGET.name)
     print('%d cities, %d placed units, %d improvements, %d historical resource introductions.' %
           (len(city_sites), sum(entry.startswith('BeginUnit') for entries in payloads.values() for entry in entries), improved, introduced))

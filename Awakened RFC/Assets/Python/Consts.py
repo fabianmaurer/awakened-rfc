@@ -89,9 +89,10 @@ iNative = 41
 iCeltia = 42
 iCrusaderState = 43
 iPapalState = 44
-iNumTotalPlayers = 45
-iBarbarian = 45
-iNumTotalPlayersB = 46
+iOstrogoths, iVisigoths, iVandals, iLombards, iAlAndalus, iScotland, iAragon = range(45, 52)
+iNumTotalPlayers = 52
+iBarbarian = 52
+iNumTotalPlayersB = 53
 
 #for Congresses and Victory
 lCivGroups = [[iGreece, iRome, iVikings, iSpain, iFrance, iEngland, iGermany, iRussia, iNetherlands, iPortugal],  #Euros
@@ -1589,6 +1590,9 @@ lNeighbours += [[iRome, iGreece, iPersia, iEgypt, iArabia, iTurkey]]
 lOlderNeighbours += [[iRome, iGreece, iPersia, iEgypt]]
 lEnemyCivsOnSpawn += [[]]
 tBirth = tBirth[:iEasternRome] + (167,) + tBirth[iEasternRome:]
+# Regional kingdoms use the scenario schedule. Keep the legacy date table
+# indexed for callbacks from every slot, including the moved barbarian slot.
+tBirth = tBirth[:iOstrogoths] + (0,) * (iBarbarian - iOstrogoths) + tBirth[iOstrogoths:]
 tYear += (('395 ', 'TXT_KEY_AD'),)
 tGoals += [('', '', '')]
 _easternRomanLeader = gc.getInfoTypeForString('LEADER_JUSTINIAN')

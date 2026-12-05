@@ -24341,8 +24341,8 @@ CvWString getIndependentCountryNameKey(int iPlayer, const std::vector<int>& civi
 	const bool bOrdinaryMonarchy = bMonarchy && !bTheocracy && !bIslam && !bRuleOfLaw;
 	const bool bChristianMonarchy = bMonarchy && !bIslam && !bRuleOfLaw &&
 		(!bTheocracy || iReligion == (ReligionTypes)GC.getInfoTypeForString("RELIGION_CHRISTIANITY"));
-	if (iPlayer == GERMANY && bChristianMonarchy && iYear < 962)
-		szForm = L"EAST_FRANCIA";
+	if (iPlayer == GERMANY && bChristianMonarchy && iYear < 1806)
+		szForm = iYear < 962 ? L"EAST_FRANCIA" : L"HOLY_ROMAN";
 	else if (iPlayer == FRANCE && bChristianMonarchy && iYear < 987)
 		szForm = iYear < 800 ? L"FRANKISH_REALM" :
 			(iYear < 843 ? L"CAROLINGIAN" : L"WEST_FRANCIA");

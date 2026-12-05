@@ -15,6 +15,7 @@ import Scenario1453AD
 import Scenario900AD
 import CityNameManager
 import BirthSuccession
+import RegionalSuccessions
 
 
 
@@ -592,6 +593,8 @@ class RiseAndFall:
                         iFirstSpawn = iKhmer
                 for iLoopCiv in range(iFirstSpawn, iNumMajorPlayers):
                         if iLoopCiv == con.iEasternRome:
+                                continue
+                        if iLoopCiv in RegionalSuccessions.MAJOR_BIRTHS and RegionalSuccessions.enabled():
                                 continue
                         if (iGameTurn >= con.tBirth[iLoopCiv] - geo.turns(2) and iGameTurn <= con.tBirth[iLoopCiv] + geo.turns(6)):
                                 self.initBirth(iGameTurn, con.tBirth[iLoopCiv], iLoopCiv)

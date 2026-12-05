@@ -1321,6 +1321,31 @@ behavior, and [CivicEffects.md](CivicEffects.md) for implementation details.
 
 ## Civilization spawns and flips
 
+### Regional successor kingdoms
+
+Both XL starts use the same regional successions. Dates are applied on the
+first game turn at or after the listed year. In 490 the Franks, Visigoths,
+Ostrogoths and Vandals claim cores in Gaul, Iberia, Italy and Africa.
+Byzantine Africa (535), Lombard Italy (570) and the establishment of Wessex
+(600) follow. Arabia can take Carthage in 705 if it is still active. In 720
+Asturias and Al-Andalus establish separate cores in Iberia. The Carolingian
+settlement follows in 800, then the division into West and East Francia in
+843, England and Scotland in 925, the Holy Roman succession in 962, and
+Castile and Aragon in 1230. East Francia adopts the Holy Roman title under
+Christian monarchy from 962.
+
+The schedule grants a capital and nearby historical cities to each founding
+realm. A surviving realm can retain holdings outside the affected cores.
+A retiring realm can cede additional local cities within its region. The
+factions then fight and expand under ordinary game rules.
+
+All grants in a regional event are planned together. One turn before a
+transfer, a human losing cities can choose an available successor or stay
+with their state. The map is checked again on the event turn. If the player
+loses their last city, the available successor taking the most of their
+cities is the default. Contested takeovers prioritize displaced players,
+then the number of cities ceded and the existing player slot order.
+
 ### The two Roman courts
 
 In either XL start, Rome can divide on the first turn at or after 395 AD,
