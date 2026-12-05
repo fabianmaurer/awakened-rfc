@@ -92632,7 +92632,6 @@ BeginPlot
 	x=130,y=57
 	TerrainType=TERRAIN_COAST
 	PlotType=3
-	BonusType=BONUS_CLAM
 
 EndPlot
 BeginPlot
@@ -92664,6 +92663,7 @@ BeginPlot
 	TerrainType=TERRAIN_COAST
 	PlotType=3
 
+	BonusType=BONUS_CLAM
 EndPlot
 BeginPlot
 	x=130,y=63

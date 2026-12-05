@@ -209,28 +209,68 @@
     <Spanish>Penetraci&#243;n %d1_Value [ICON_PENETRATION]</Spanish>
   </TEXT>
   <TEXT>
+    <Tag>TXT_KEY_LAND_BATTLE_STAT_RANGED_REACH</Tag>
+    <English>%d1_Value[ICON_RANGED_REACH]</English>
+    <French>%d1_Value[ICON_RANGED_REACH]</French>
+    <German>%d1_Value[ICON_RANGED_REACH]</German>
+    <Italian>%d1_Value[ICON_RANGED_REACH]</Italian>
+    <Spanish>%d1_Value[ICON_RANGED_REACH]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_LAND_BATTLE_STAT_FLANKING_REACH</Tag>
+    <English>%d1_Value[ICON_FLANKING_REACH]</English>
+    <French>%d1_Value[ICON_FLANKING_REACH]</French>
+    <German>%d1_Value[ICON_FLANKING_REACH]</German>
+    <Italian>%d1_Value[ICON_FLANKING_REACH]</Italian>
+    <Spanish>%d1_Value[ICON_FLANKING_REACH]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_LAND_BATTLE_STAT_ACCURACY</Tag>
+    <English>%d1_Value[ICON_ACCURACY]</English>
+    <French>%d1_Value[ICON_ACCURACY]</French>
+    <German>%d1_Value[ICON_ACCURACY]</German>
+    <Italian>%d1_Value[ICON_ACCURACY]</Italian>
+    <Spanish>%d1_Value[ICON_ACCURACY]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_LAND_BATTLE_STAT_COVER</Tag>
+    <English>%d1_Value[ICON_COVER]</English>
+    <French>%d1_Value[ICON_COVER]</French>
+    <German>%d1_Value[ICON_COVER]</German>
+    <Italian>%d1_Value[ICON_COVER]</Italian>
+    <Spanish>%d1_Value[ICON_COVER]</Spanish>
+  </TEXT>
+  <TEXT>
     <Tag>TXT_KEY_LAND_BATTLE_PROFILE_COVER</Tag>
-    <English>Cover %d1_Value</English>
-    <French>Couvert %d1_Value</French>
-    <German>Deckung %d1_Value</German>
-    <Italian>Copertura %d1_Value</Italian>
-    <Spanish>Cobertura %d1_Value</Spanish>
+    <English>Cover %d1_Value[ICON_COVER]</English>
+    <French>Couvert %d1_Value[ICON_COVER]</French>
+    <German>Deckung %d1_Value[ICON_COVER]</German>
+    <Italian>Copertura %d1_Value[ICON_COVER]</Italian>
+    <Spanish>Cobertura %d1_Value[ICON_COVER]</Spanish>
   </TEXT>
   <TEXT>
     <Tag>TXT_KEY_LAND_BATTLE_PROFILE_ACCURACY</Tag>
-    <English>Accuracy %d1_Value</English>
-    <French>Pr&#233;cision %d1_Value</French>
-    <German>Pr&#228;zision %d1_Value</German>
-    <Italian>Precisione %d1_Value</Italian>
-    <Spanish>Precisi&#243;n %d1_Value</Spanish>
+    <English>Accuracy %d1_Value[ICON_ACCURACY]</English>
+    <French>Pr&#233;cision %d1_Value[ICON_ACCURACY]</French>
+    <German>Genauigkeit %d1_Value[ICON_ACCURACY]</German>
+    <Italian>Precisione %d1_Value[ICON_ACCURACY]</Italian>
+    <Spanish>Precisi&#243;n %d1_Value[ICON_ACCURACY]</Spanish>
   </TEXT>
   <TEXT>
-    <Tag>TXT_KEY_LAND_BATTLE_PROFILE_REACH</Tag>
-    <English>Reach %d1_Value</English>
-    <French>Port&#233;e %d1_Value</French>
-    <German>Reichweite %d1_Value</German>
-    <Italian>Portata %d1_Value</Italian>
-    <Spanish>Alcance %d1_Value</Spanish>
+    <Tag>TXT_KEY_LAND_BATTLE_PROFILE_RANGED_REACH</Tag>
+    <English>Firing reach %d1_Value[ICON_RANGED_REACH]</English>
+    <French>Port&#233;e de tir %d1_Value[ICON_RANGED_REACH]</French>
+    <German>Fernkampfreichweite %d1_Value[ICON_RANGED_REACH]</German>
+    <Italian>Portata di tiro %d1_Value[ICON_RANGED_REACH]</Italian>
+    <Spanish>Alcance de tiro %d1_Value[ICON_RANGED_REACH]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_LAND_BATTLE_PROFILE_FLANKING_REACH</Tag>
+    <English>Flanking reach %d1_Value[ICON_FLANKING_REACH]</English>
+    <French>Port&#233;e de contournement %d1_Value[ICON_FLANKING_REACH]</French>
+    <German>Flankierreichweite %d1_Value[ICON_FLANKING_REACH]</German>
+    <Italian>Portata di aggiramento %d1_Value[ICON_FLANKING_REACH]</Italian>
+    <Spanish>Alcance de flanqueo %d1_Value[ICON_FLANKING_REACH]</Spanish>
   </TEXT>
   <TEXT>
     <Tag>TXT_KEY_LAND_BATTLE_LIVE_ROUND</Tag>

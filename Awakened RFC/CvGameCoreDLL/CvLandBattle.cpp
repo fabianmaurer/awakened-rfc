@@ -388,9 +388,8 @@ namespace
 			(kUnit.getUnitCombatType() == iGun && combatProfile(kUnit).weapon == GUN_WEAPON);
 	}
 
-	int flankingRating(const CvUnit& kUnit, const CvPlot& kPlot)
+	int trainedReach(const CvUnit& kUnit, int iRating)
 	{
-		int iRating = combatProfile(kUnit).reach;
 		if (rowRole(kUnit) == 2) return iRating;
 		static const PromotionTypes aeDrill[] = {
 			(PromotionTypes)GC.getInfoTypeForString("PROMOTION_DRILL1"),
@@ -400,15 +399,20 @@ namespace
 		};
 		for (int i = 0; i < 4 && (rowRole(kUnit) != 0 || hasCavalryReach(kUnit)); ++i)
 			if (aeDrill[i] != NO_PROMOTION && kUnit.isHasPromotion(aeDrill[i])) ++iRating;
-		static const PromotionTypes eWoodsman = (PromotionTypes)GC.getInfoTypeForString("PROMOTION_WOODSMAN3");
 		static const PromotionTypes eFlanking = (PromotionTypes)GC.getInfoTypeForString("PROMOTION_FLANKING2");
+		if (hasCavalryReach(kUnit) && eFlanking != NO_PROMOTION && kUnit.isHasPromotion(eFlanking)) ++iRating;
+		return iRating;
+	}
+
+	int flankingRating(const CvUnit& kUnit, const CvPlot& kPlot)
+	{
+		int iRating = trainedReach(kUnit, combatProfile(kUnit).reach);
+		if (rowRole(kUnit) == 2) return iRating;
+		static const PromotionTypes eWoodsman = (PromotionTypes)GC.getInfoTypeForString("PROMOTION_WOODSMAN3");
 		const bool bWoods = isWooded(kPlot);
 		if (bWoods && (rowRole(kUnit) != 0 || hasCavalryReach(kUnit)) && eWoodsman != NO_PROMOTION && kUnit.isHasPromotion(eWoodsman)) ++iRating;
 		if (hasCavalryReach(kUnit))
-		{
-			if (eFlanking != NO_PROMOTION && kUnit.isHasPromotion(eFlanking)) ++iRating;
 			iRating = std::max(isMeleeCavalry(kUnit) ? 1 : 0, iRating - (isMarsh(kPlot) ? 2 : (bWoods ? 1 : 0)));
-		}
 		return iRating;
 	}
 
@@ -489,6 +493,16 @@ namespace
 		aLeft.insert(aLeft.end(), aRight.rbegin(), aRight.rend());
 		kRow.swap(aLeft);
 	}
+
+	struct NearerBattleCenter
+	{
+		const int centerTwice;
+		explicit NearerBattleCenter(int iWidth) : centerTwice(iWidth + 1) {}
+		bool operator()(int iLeft, int iRight) const
+		{
+			return abs(2 * iLeft - centerTwice) < abs(2 * iRight - centerTwice);
+		}
+	};
 
 	CvUnit* findTerrainFrontUnit(const Units& kFront, bool bWooded, int iRank, const CvUnit* pExclude = NULL)
 	{
@@ -698,10 +712,8 @@ namespace
 			reserves.insert(reserves.end(), aExposed.begin() + iExposed, aExposed.end());
 		}
 
-		int aimLane(const Formation& kEnemy, int iRow, size_t iUnit) const
+		bool canAimFrom(const Formation& kEnemy, int iRow, const CvUnit& kSource, int iLane) const
 		{
-			const int iLane = lanes[iRow][iUnit];
-			const CvUnit& kSource = *rows[iRow][iUnit];
 			const int iSourceRow = iRow == EXPOSED_ROW ? FRONT_ROW : iRow;
 			const int iRole = rowRole(kSource);
 			const int iReach = flankingRating(kSource, plot);
@@ -725,10 +737,10 @@ namespace
 					else
 						bCanStrike = iDepth == FRONT_ROW ? iDistance == 0 ||
 							iTargetLane == iLane + (2 * iLane <= width + 1 ? 1 : -1) : iDepth == RANGED_ROW && iDistance == 0;
-					if (bCanStrike) return iTargetLane;
+					if (bCanStrike) return true;
 				}
 			}
-			return -1;
+			return false;
 		}
 
 		bool trim(const Formation& kEnemy, int iRow)
@@ -740,13 +752,38 @@ namespace
 				const std::vector<int>& kFront = lanes[FRONT_ROW];
 				const bool bRemainsWing = iRow != EXPOSED_ROW || (!kFront.empty() &&
 					(iLane == kFront.front() - 1 || iLane == kFront.back() + 1));
-				if (bRemainsWing && aimLane(kEnemy, iRow, i) >= 0) continue;
+				if (bRemainsWing && canAimFrom(kEnemy, iRow, *rows[iRow][i], iLane)) continue;
 				reserves.push_back(rows[iRow][i]);
 				rows[iRow].erase(rows[iRow].begin() + i);
 				lanes[iRow].erase(lanes[iRow].begin() + i);
 				bChanged = true;
 			}
 			return bChanged;
+		}
+
+		bool placeSupportUnit(const Formation& kEnemy, int iRow, int iUnit, const std::vector<int>& aScreened,
+			std::vector<int>& aOccupants, std::vector<bool>& aVisited) const
+		{
+			const CvUnit& kUnit = *rows[iRow][iUnit];
+			const bool bPreferWing = hasCavalryReach(kUnit);
+			// Try free positions first. Move a deployed unit only if keeping it
+			// there would leave another unit without a reachable target.
+			for (int iPass = 0; iPass < 2; ++iPass)
+			{
+				for (size_t i = 0; i < aScreened.size(); ++i)
+				{
+					const size_t iSlot = bPreferWing ? aScreened.size() - 1 - i : i;
+					const int iOccupant = aOccupants[iSlot];
+					if (aVisited[iSlot] || (iOccupant >= 0) != (iPass == 1) ||
+						!canAimFrom(kEnemy, iRow, kUnit, aScreened[iSlot])) continue;
+					aVisited[iSlot] = true;
+					if (iOccupant >= 0 && !placeSupportUnit(kEnemy, iRow, iOccupant, aScreened, aOccupants, aVisited))
+						continue;
+					aOccupants[iSlot] = iUnit;
+					return true;
+				}
+			}
+			return false;
 		}
 
 		void finish(const Formation& kEnemy)
@@ -758,18 +795,26 @@ namespace
 				if (iLane >= firstStandardLane && iLane < firstStandardLane + sideWidth)
 					aScreened.push_back(iLane);
 			}
+			std::stable_sort(aScreened.begin(), aScreened.end(), NearerBattleCenter(width));
 			for (int iRow = RANGED_ROW; iRow <= SIEGE_ROW; ++iRow)
 			{
 				Units& kRow = rows[iRow];
-				if (kRow.size() > aScreened.size())
+				std::vector<int> aOccupants(aScreened.size(), -1);
+				for (size_t i = 0; i < kRow.size(); ++i)
 				{
-					reserves.insert(reserves.end(), kRow.begin() + aScreened.size(), kRow.end());
-					kRow.resize(aScreened.size());
+					std::vector<bool> aVisited(aScreened.size(), false);
+					if (!placeSupportUnit(kEnemy, iRow, (int)i, aScreened, aOccupants, aVisited))
+						reserves.push_back(kRow[i]);
 				}
-				placeCavalryOnWings(kRow);
-				const size_t iFirst = (aScreened.size() - kRow.size()) / 2;
-				lanes[iRow].assign(aScreened.begin() + iFirst, aScreened.begin() + iFirst + kRow.size());
-				trim(kEnemy, iRow);
+				Units aDeployed;
+				std::vector<int>& kLanes = lanes[iRow];
+				for (size_t i = 0; i < aOccupants.size(); ++i)
+				{
+					if (aOccupants[i] < 0) continue;
+					aDeployed.push_back(kRow[aOccupants[i]]);
+					kLanes.push_back(aScreened[i]);
+				}
+				kRow.swap(aDeployed);
 			}
 			std::map<int, CvUnit*> aTargets;
 			for (int iRow = FRONT_ROW; iRow <= EXPOSED_ROW; iRow += EXPOSED_ROW)
@@ -1567,7 +1612,9 @@ CvWString trainingPromotionHelp(PromotionTypes ePromotion)
 
 LandCombatProfile getLandCombatProfile(const CvUnit& kUnit)
 {
-    return combatProfile(kUnit);
+    LandCombatProfile kProfile = combatProfile(kUnit);
+    kProfile.reach = trainedReach(kUnit, kProfile.reach);
+    return kProfile;
 }
 
 const LandCombatProfile* getLandCombatProfile(UnitTypes eUnit)
@@ -3058,10 +3105,24 @@ void CvGame::finishLandBattleTurn(const LandBattleTurnResult& kResult, bool bAni
 		aiRetreat[1 - iWinner] == BATTLE_ROUT, aBroken);
 	if (iWinner == ATTACK)
 	{
+		// Let a unit that can capture take the city before the rest of the stack moves.
+		if (kPlot.isCity())
+		{
+			for (size_t i = 0; i < aWinners.size(); ++i)
+			{
+				CvUnit* pUnit = ::getUnit(aWinners[i]);
+				if (combatant(pUnit) && pUnit->canMoveInto(&kPlot, false, false, true, true))
+				{
+					pUnit->move(&kPlot, false, true);
+					break;
+				}
+			}
+		}
 		for (size_t i = 0; i < aWinners.size(); ++i)
 		{
 			CvUnit* pUnit = ::getUnit(aWinners[i]);
-			if (!combatant(pUnit) || pUnit->plot() == &kPlot || !pUnit->canMoveInto(&kPlot, false, false, true))
+			if (!combatant(pUnit) || pUnit->plot() == &kPlot || kPlot.isEnemyCity(*pUnit) ||
+				!pUnit->canMoveInto(&kPlot, false, false, true))
 				continue;
 			pUnit->move(&kPlot, false);
 		}

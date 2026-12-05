@@ -131,6 +131,9 @@ class CvDomesticAdvisor:
     def capacityRows(self):
         player = gc.getPlayer(self.player)
         rows = [text.getText('TXT_KEY_ADMIN_BASE_VALUE', (admin.value(self.player, admin.BASE_CAPACITY),))]
+        bonus = admin.value(self.player, admin.ROMAN_BASE_CAPACITY)
+        if bonus:
+            rows.append(self.capacityModifier(text.getText('TXT_KEY_UP_ROM', ()), bonus))
         for name in ('TECH_WRITING', 'TECH_CODE_OF_LAWS', 'TECH_CIVIL_SERVICE',
                 'TECH_PRINTING_PRESS', 'TECH_CONSTITUTION', 'TECH_RADIO', 'TECH_COMPUTERS'):
             tech = gc.getInfoTypeForString(name)
@@ -153,9 +156,9 @@ class CvDomesticAdvisor:
                 if variant >= 0:
                     building = variant
                 modifiers.append(self.capacityModifier(gc.getBuildingInfo(building).getDescription(), bonus, True))
-        bonus = admin.value(self.player, admin.ROMAN_CAPACITY)
+        bonus = admin.value(self.player, admin.ROMAN_GOLDEN_AGE_CAPACITY)
         if bonus:
-            modifiers.append(self.capacityModifier(text.getText('TXT_KEY_UP_ROM', ()), bonus, True))
+            modifiers.append(self.capacityModifier(text.getText('TXT_KEY_STABILITY_HELP_GOLDEN_AGE', ()), bonus, True))
         return (tuple(rows), tuple(modifiers))
 
     def capacityModifier(self, name, value, percent=False):

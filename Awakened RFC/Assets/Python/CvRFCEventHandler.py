@@ -174,7 +174,10 @@ class CvRFCEventHandler:
                 BirthSuccession.record(owner, playerType, city)
                 #CvUtil.pyPrint('City Acquired Event: %s' %(city.getName()))
                 self.slave.onCityAcquired(owner, playerType, city, bConquest, bTrade)
-                self.cnm.renameCities(city, playerType)
+                if bConquest and owner == con.iBarbarian:
+                        self.cnm.renameBarbarianConquest(city, playerType)
+                else:
+                        self.cnm.renameCities(city, playerType)
                 
                 if (playerType == con.iTurkey):
                         self.up.turkishUP(city)
@@ -251,6 +254,9 @@ class CvRFCEventHandler:
                 
                 if (iOwner < con.iNumActivePlayers): 
                         self.cnm.assignName(city)
+                elif iOwner == con.iBarbarian and geo.base_profile_name() == 'Earth200x110':
+                        import BarbarianCityNames
+                        BarbarianCityNames.assignName(city)
 
 
                 #Rhye - delete culture of barbs and minor civs to prevent weird unhappiness

@@ -50,11 +50,11 @@
   </TEXT>
   <TEXT>
     <Tag>TXT_KEY_PROMOTION_TRAINING_FLANK_HELP</Tag>
-    <English>+1 melee flanking reach</English>
-    <French>+1 melee flanking reach</French>
-    <German>+1 melee flanking reach</German>
-    <Italian>+1 melee flanking reach</Italian>
-    <Spanish>+1 melee flanking reach</Spanish>
+    <English>+1 [ICON_FLANKING_REACH]</English>
+    <French>+1 [ICON_FLANKING_REACH]</French>
+    <German>+1 [ICON_FLANKING_REACH]</German>
+    <Italian>+1 [ICON_FLANKING_REACH]</Italian>
+    <Spanish>+1 [ICON_FLANKING_REACH]</Spanish>
   </TEXT>
   <TEXT>
     <Tag>TXT_KEY_PROMOTION_TRAINING_RANGE</Tag>
@@ -66,11 +66,11 @@
   </TEXT>
   <TEXT>
     <Tag>TXT_KEY_PROMOTION_TRAINING_RANGE_HELP</Tag>
-    <English>+1 firing reach</English>
-    <French>+1 firing reach</French>
-    <German>+1 firing reach</German>
-    <Italian>+1 firing reach</Italian>
-    <Spanish>+1 firing reach</Spanish>
+    <English>+1 [ICON_RANGED_REACH]</English>
+    <French>+1 [ICON_RANGED_REACH]</French>
+    <German>+1 [ICON_RANGED_REACH]</German>
+    <Italian>+1 [ICON_RANGED_REACH]</Italian>
+    <Spanish>+1 [ICON_RANGED_REACH]</Spanish>
   </TEXT>
   <TEXT>
     <Tag>TXT_KEY_PROMOTION_TRAINING_MARKSMAN</Tag>
@@ -82,11 +82,11 @@
   </TEXT>
   <TEXT>
     <Tag>TXT_KEY_PROMOTION_TRAINING_MARKSMAN_HELP</Tag>
-    <English>+1 firing accuracy</English>
-    <French>+1 firing accuracy</French>
-    <German>+1 firing accuracy</German>
-    <Italian>+1 firing accuracy</Italian>
-    <Spanish>+1 firing accuracy</Spanish>
+    <English>+1 [ICON_ACCURACY]</English>
+    <French>+1 [ICON_ACCURACY]</French>
+    <German>+1 [ICON_ACCURACY]</German>
+    <Italian>+1 [ICON_ACCURACY]</Italian>
+    <Spanish>+1 [ICON_ACCURACY]</Spanish>
   </TEXT>
   <TEXT>
     <Tag>TXT_KEY_PROMOTION_TRAINING_ENTRENCH</Tag>
@@ -98,11 +98,11 @@
   </TEXT>
   <TEXT>
     <Tag>TXT_KEY_PROMOTION_TRAINING_ENTRENCH_HELP</Tag>
-    <English>+1 cover while defending a fortified position</English>
-    <French>+1 cover while defending a fortified position</French>
-    <German>+1 cover while defending a fortified position</German>
-    <Italian>+1 cover while defending a fortified position</Italian>
-    <Spanish>+1 cover while defending a fortified position</Spanish>
+    <English>+1 [ICON_COVER] when defending a fortified position</English>
+    <French>+1 [ICON_COVER] en d&#233;fendant une position fortifi&#233;e</French>
+    <German>+1 [ICON_COVER] beim Verteidigen einer befestigten Stellung</German>
+    <Italian>+1 [ICON_COVER] in difesa di una posizione fortificata</Italian>
+    <Spanish>+1 [ICON_COVER] al defender una posici&#243;n fortificada</Spanish>
   </TEXT>
   <TEXT>
     <Tag>TXT_KEY_PROMOTION_TRAINING_KESHIK</Tag>
@@ -114,11 +114,11 @@
   </TEXT>
   <TEXT>
     <Tag>TXT_KEY_PROMOTION_TRAINING_KESHIK_HELP</Tag>
-    <English>+1 firing accuracy on open ground</English>
-    <French>+1 firing accuracy on open ground</French>
-    <German>+1 firing accuracy on open ground</German>
-    <Italian>+1 firing accuracy on open ground</Italian>
-    <Spanish>+1 firing accuracy on open ground</Spanish>
+    <English>+1 [ICON_ACCURACY] on open ground</English>
+    <French>+1 [ICON_ACCURACY] en terrain d&#233;gag&#233;</French>
+    <German>+1 [ICON_ACCURACY] im offenen Gel&#228;nde</German>
+    <Italian>+1 [ICON_ACCURACY] in terreno aperto</Italian>
+    <Spanish>+1 [ICON_ACCURACY] en terreno abierto</Spanish>
   </TEXT>
   <TEXT>
     <Tag>TXT_KEY_PROMOTION_TRAINING_BOMBARD</Tag>

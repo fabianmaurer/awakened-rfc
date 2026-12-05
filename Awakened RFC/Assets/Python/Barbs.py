@@ -233,9 +233,9 @@ class Barbs:
                                 for dy in range(-radius, radius + 1):
                                         blocked.add(((x + dx) % width, y + dy))
 
-                # Try a few settled areas each time so the founding roll stays
-                # cheap even after most of the map has been claimed.
-                for i in range(min(4, len(settlements))):
+                # Keep looking when a settlement has no available frontier.
+                # Share rejected sites so overlapping searches stay cheap.
+                while settlements:
                         iChoice = game.getSorenRandNum(len(settlements), 'Barbarian frontier settlement')
                         x, y, iArea = settlements.pop(iChoice)
                         if self.foundFrontierCity(world, x, y, iArea, blocked):
@@ -252,8 +252,11 @@ class Barbs:
                                 if (x, y) in blocked:
                                         continue
                                 plot = world.plot(x, y)
-                                if (plot.getArea() != iArea or plot.isWater() or plot.isPeak() or plot.isImpassable()
-                                    or plot.isOwned() or plot.isUnit() or plot.getFortGarrisonOwner() != -1):
+                                if plot.getArea() != iArea:
+                                        continue
+                                if (plot.isWater() or plot.isPeak() or plot.isImpassable() or plot.isOwned()
+                                    or plot.isUnit() or plot.getFortGarrisonOwner() != -1):
+                                        blocked.add((x, y))
                                         continue
                                 adjacentPlots = [world.plot((x + iDX) % width, y + iDY) for iDX in range(-1, 2)
                                                  for iDY in range(-1, 2) if iDX or iDY]
@@ -262,6 +265,8 @@ class Barbs:
                                 if foodTiles >= 2 and pBarbarian.canFound(x, y):
                                         weight = foodTiles + 2 * int(plot.isFreshWater())
                                         candidates.extend([(x, y)] * weight)
+                                else:
+                                        blocked.add((x, y))
                 if not candidates:
                         return False
                 iChoice = gc.getGame().getSorenRandNum(len(candidates), 'Barbarian frontier city site')

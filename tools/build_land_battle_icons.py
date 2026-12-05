@@ -89,6 +89,52 @@ def penetration(size):
     return icon.resize((size, size), Image.Resampling.LANCZOS)
 
 
+def outlined_glyph(size, outline, face, color):
+    icon = Image.new("RGBA", (size * 8, size * 8))
+
+    def points(vertices):
+        return [(round(x * icon.width / 100), round(y * icon.height / 100)) for x, y in vertices]
+
+    ImageDraw.Draw(icon).polygon(points(outline), fill="#1c2c3a")
+    gradient(icon, points(face), (255, 245, 196), color)
+    return icon.resize((size, size), Image.Resampling.LANCZOS)
+
+
+def ranged_reach(size):
+    return outlined_glyph(size,
+                 [(3, 70), (56, 32), (45, 17), (96, 16), (79, 64), (68, 51), (16, 90)],
+                 [(8, 71), (63, 32), (54, 22), (89, 21), (77, 55), (69, 45), (15, 83)],
+                 (224, 148, 67))
+
+
+def flanking_reach(size):
+    return outlined_glyph(size,
+                 [(5, 76), (7, 51), (24, 31), (46, 22), (64, 22), (64, 5), (97, 34),
+                  (64, 64), (64, 47), (48, 47), (36, 53), (28, 63), (28, 94), (5, 94)],
+                 [(10, 76), (12, 53), (27, 35), (47, 27), (70, 27), (70, 16), (89, 34),
+                  (70, 52), (70, 42), (47, 42), (33, 49), (23, 62), (23, 89), (10, 89)],
+                 (94, 171, 126))
+
+
+def accuracy(size):
+    icon = Image.new("RGBA", (size * 8, size * 8))
+    draw = ImageDraw.Draw(icon)
+    for radius, color in ((46, "#1c2c3a"), (39, "#f7e5cd"), (30, "#a74942"),
+                          (20, "#f7e5cd"), (10, "#c45645")):
+        draw.ellipse(tuple(round(value * icon.width / 100) for value in
+                           (50 - radius, 50 - radius, 50 + radius, 50 + radius)), fill=color)
+    return icon.resize((size, size), Image.Resampling.LANCZOS)
+
+
+def cover(size):
+    return outlined_glyph(size,
+                 [(4, 27), (33, 27), (33, 44), (43, 44), (43, 27), (64, 27), (64, 44),
+                  (74, 44), (74, 27), (96, 27), (96, 93), (4, 93)],
+                 [(10, 33), (28, 33), (28, 50), (48, 50), (48, 33), (59, 33), (59, 50),
+                  (79, 50), (79, 33), (90, 33), (90, 87), (10, 87)],
+                 (103, 116, 130))
+
+
 def build_battle_marker():
     icon = Image.new("RGBA", (256, 256))
     draw = ImageDraw.Draw(icon)
@@ -125,7 +171,18 @@ def pack(name, row, height):
             start = x + 1
     if len(cells) < 25:
         raise ValueError("Missing land combat cells: " + str(path))
-    for (left, right), make_icon in zip(cells[23:25], (armour, penetration)):
+    icons = (armour, penetration, ranged_reach, flanking_reach, accuracy, cover)
+    if len(cells) == 25:
+        last_left, last_right = cells[-1]
+        width = last_right - last_left
+        new_right = last_right + 4 * (width + 1)
+        if new_right >= atlas.width:
+            raise ValueError("No room for the new glyphs: " + str(path))
+        for right in range(last_right + width + 1, new_right + 1, width + 1):
+            cells.append((right - width, right))
+    if len(cells) != 23 + len(icons):
+        raise ValueError("Unexpected land combat glyph layout: " + str(path))
+    for (left, right), make_icon in zip(cells[23:], icons):
         width = right - left
         # Match the height of inline digits and sit lower on their baseline.
         size = min(width, height) - 5

@@ -515,16 +515,23 @@ namespace
 	void appendLandCombatStats(CvWStringBuffer& szBuffer, const LandCombatProfile& kProfile)
 	{
 		szBuffer.append(gDLL->getText("TXT_KEY_LAND_BATTLE_STAT_ATTACK", kProfile.attack));
-		if (kProfile.armor != 0)
+		const struct { const char* key; int value; } aStats[] = {
+			{ "TXT_KEY_LAND_BATTLE_STAT_ARMOUR", kProfile.armor },
+			{ "TXT_KEY_LAND_BATTLE_STAT_PENETRATION", kProfile.penetration },
+			{ "TXT_KEY_LAND_BATTLE_STAT_ACCURACY", kProfile.accuracy },
+			{ "TXT_KEY_LAND_BATTLE_STAT_COVER", kProfile.cover }
+		};
+		for (size_t i = 0; i < sizeof(aStats) / sizeof(aStats[0]); ++i)
 		{
-			szBuffer.append(L"  ");
-			szBuffer.append(gDLL->getText("TXT_KEY_LAND_BATTLE_STAT_ARMOUR", kProfile.armor));
+			if (aStats[i].value != 0)
+			{
+				szBuffer.append(L"  ");
+				szBuffer.append(gDLL->getText(aStats[i].key, aStats[i].value));
+			}
 		}
-		if (kProfile.penetration != 0)
-		{
-			szBuffer.append(L"  ");
-			szBuffer.append(gDLL->getText("TXT_KEY_LAND_BATTLE_STAT_PENETRATION", kProfile.penetration));
-		}
+		szBuffer.append(L"  ");
+		szBuffer.append(gDLL->getText(kProfile.weapon == MELEE_WEAPON ? "TXT_KEY_LAND_BATTLE_STAT_FLANKING_REACH" :
+			"TXT_KEY_LAND_BATTLE_STAT_RANGED_REACH", kProfile.reach));
 	}
 }
 

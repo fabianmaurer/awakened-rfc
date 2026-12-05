@@ -2551,7 +2551,7 @@ bool CvUnit::willRevealByMove(const CvPlot* pPlot) const
 	return false;
 }
 
-bool CvUnit::canMoveInto(const CvPlot* pPlot, bool bAttack, bool bDeclareWar, bool bIgnoreLoad) const
+bool CvUnit::canMoveInto(const CvPlot* pPlot, bool bAttack, bool bDeclareWar, bool bIgnoreLoad, bool bAfterCityBattle) const
 {
 	FAssertMsg(pPlot != NULL, "Plot is not assigned a valid value");
 
@@ -2771,6 +2771,24 @@ bool CvUnit::canMoveInto(const CvPlot* pPlot, bool bAttack, bool bDeclareWar, bo
 		}
 	}
 
+	if (bAfterCityBattle)
+	{
+		if (!pPlot->isEnemyCity(*this) || getDomainType() != DOMAIN_LAND || !canAttack() || isNoCapture())
+			return false;
+
+		// The garrison has retreated. Keep any remaining hostile land defenders
+		// in place, while normal city capture handles civilians, ships and aircraft.
+		for (CLLNode<IDInfo>* pNode = pPlot->headUnitNode(); pNode != NULL; pNode = pPlot->nextUnitNode(pNode))
+		{
+			const CvUnit* pDefender = ::getUnit(pNode->m_data);
+			if (pDefender != NULL && !pDefender->isDead() && !pDefender->isDelayedDeath() && !pDefender->isCargo() &&
+				pDefender->getDomainType() != DOMAIN_SEA && pDefender->getDomainType() != DOMAIN_AIR &&
+				pDefender->canDefend(pPlot) && !pDefender->canCoexistWithEnemyUnit(getTeam()) &&
+				(isEnemy(pDefender->getTeam(), pPlot) || pDefender->isEnemy(getTeam())))
+				return false;
+		}
+	}
+
 	if (getDomainType() == DOMAIN_AIR)
 	{
 		if (bAttack)
@@ -2785,7 +2803,7 @@ bool CvUnit::canMoveInto(const CvPlot* pPlot, bool bAttack, bool bDeclareWar, bo
 	{
 		if (canAttack())
 		{
-			if (bAttack || !canCoexistWithEnemyUnit(NO_TEAM))
+			if (!bAfterCityBattle && (bAttack || !canCoexistWithEnemyUnit(NO_TEAM)))
 			{
 				if (!isHuman() || (pPlot->isVisible(getTeam(), false)))
 				{
@@ -3050,10 +3068,10 @@ void CvUnit::attackForDamage(CvUnit *pDefender, int attackerDamageChange, int de
 }
 
 
-void CvUnit::move(CvPlot* pPlot, bool bShow)
+void CvUnit::move(CvPlot* pPlot, bool bShow, bool bAfterCityBattle)
 {
 	if (GC.getGameINLINE().isObserverAutoPlay()) bShow = false;
-	FAssert(canMoveOrAttackInto(pPlot) || isMadeAttack());
+	FAssert(bAfterCityBattle ? canMoveInto(pPlot, false, false, true, true) : (canMoveOrAttackInto(pPlot) || isMadeAttack()));
 
 	CvPlot* pOldPlot = plot();
 

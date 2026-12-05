@@ -145,6 +145,14 @@
     <Spanish>Romper los tratados seleccionados</Spanish>
   </TEXT>
   <TEXT>
+    <Tag>TXT_KEY_TRIBUTE_KEEP_TREATY</Tag>
+    <English>Keep treaty</English>
+    <French>Maintenir le trait&#233;</French>
+    <German>Vertrag beibehalten</German>
+    <Italian>Mantieni il trattato</Italian>
+    <Spanish>Mantener el tratado</Spanish>
+  </TEXT>
+  <TEXT>
     <Tag>TXT_KEY_TRIBUTE_KEEP_ALL</Tag>
     <English>Keep all treaties</English>
     <French>Maintenir tous les trait&#233;s</French>

@@ -152,13 +152,15 @@ class CvPediaUnit:
 			attack, armour, penetration, accuracy, cover, reach, ranged = profile
 			statsFont = u"<font=2>"
 			attackKey = "TXT_KEY_LAND_BATTLE_PROFILE_MELEE"
+			reachKey = "TXT_KEY_LAND_BATTLE_PROFILE_FLANKING_REACH"
 			if ranged:
 				attackKey = "TXT_KEY_LAND_BATTLE_PROFILE_RANGED"
+				reachKey = "TXT_KEY_LAND_BATTLE_PROFILE_RANGED_REACH"
 			rows = (((attackKey, attack), ("TXT_KEY_LAND_BATTLE_PROFILE_ARMOUR", armour)),
 				(("TXT_KEY_LAND_BATTLE_PROFILE_PENETRATION", penetration), ("TXT_KEY_LAND_BATTLE_PROFILE_COVER", cover)),
-				(("TXT_KEY_LAND_BATTLE_PROFILE_ACCURACY", accuracy), ("TXT_KEY_LAND_BATTLE_PROFILE_REACH", reach)))
+				(("TXT_KEY_LAND_BATTLE_PROFILE_ACCURACY", accuracy), (reachKey, reach)))
 			for row in rows:
-				line = u" \u00b7 ".join([localText.getText(key, (value,)) for key, value in row if value])
+				line = u" \u00b7 ".join([localText.getText(key, (value,)) for key, value in row if value or key == reachKey])
 				if line:
 					screen.appendListBoxStringNoUpdate(panelName, statsFont + line + u"</font>", WidgetTypes.WIDGET_GENERAL, 0, 0, CvUtil.FONT_LEFT_JUSTIFY)
 		else:

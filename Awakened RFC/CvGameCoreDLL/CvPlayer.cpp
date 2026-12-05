@@ -4231,11 +4231,15 @@ bool CvPlayer::canProtectTributary(const CvPlayer& tributary) const
     if (!capital) return false;
 
     const int subjectPower = std::max(1, GET_TEAM(tributary.getTeam()).getPower(false));
-    const __int64 powerMargin = (__int64)100 * GET_TEAM(getTeam()).getPower(false) - (__int64)150 * subjectPower;
+    const int requiredPowerPercent = 150 + (tributary.isHuman() ? 0 :
+        GC.getLeaderHeadInfo(tributary.getPersonalityType()).getVassalPowerModifier());
+    const __int64 powerMargin = (__int64)100 * GET_TEAM(getTeam()).getPower(false) -
+        (__int64)requiredPowerPercent * subjectPower;
     if (powerMargin < 0) return false;
 
-    // Six reference turns at 150% power, with another five percentage points per turn.
-    const int maxTravel100 = (int)std::min<__int64>(MAX_INT / 12 - 1, 600 + 20 * powerMargin / subjectPower);
+    // Six reference turns at the base power threshold, plus ten percentage
+    // points per extra turn. Distant protection is capped at fourteen turns.
+    const int maxTravel100 = (int)std::min<__int64>(1400, 600 + 10 * powerMargin / subjectPower);
     return Administration::canReachForProtection(*this, *capital->plot(), maxTravel100);
 }
 
@@ -4573,15 +4577,21 @@ DenialTypes CvPlayer::getTradeDenial(PlayerTypes eWhoTo, TradeData item) const
         if (isHuman() || eWhoTo == getID()) return NO_DENIAL;
         const CvTeamAI& payer = GET_TEAM(getTeam());
         const CvTeamAI& hegemon = GET_TEAM(GET_PLAYER(eWhoTo).getTeam());
+        const CvLeaderHeadInfo& personality = GC.getLeaderHeadInfo(getPersonalityType());
         const int ours = std::max(1, payer.getPower(false));
         const int theirs = hegemon.getPower(false);
         if (payer.isAtWar(hegemon.getID()))
         {
             const int losses = hegemon.AI_getWarSuccess(getTeam()) - payer.AI_getWarSuccess(hegemon.getID());
-            return theirs * 4 >= ours * 5 && (losses >= GC.getDefineINT("WAR_SUCCESS_CITY_CAPTURING") ||
-                theirs >= 2 * ours) ? NO_DENIAL : DENIAL_POWER_US;
+            const int cityCaptureScore = GC.getDefineINT("WAR_SUCCESS_CITY_CAPTURING");
+            const int requiredLosses = cityCaptureScore +
+                cityCaptureScore * std::max(0, personality.getVassalPowerModifier()) / 100;
+            return (__int64)theirs * 4 >= (__int64)ours * 5 && losses >= requiredLosses ?
+                NO_DENIAL : DENIAL_POWER_US;
         }
-        if (AI_getAttitude(eWhoTo) < ATTITUDE_CAUTIOUS) return DENIAL_ATTITUDE;
+        const AttitudeTypes attitude = AI_getAttitude(eWhoTo);
+        if (attitude < ATTITUDE_CAUTIOUS || attitude <= personality.getVassalRefuseAttitudeThreshold())
+            return DENIAL_ATTITUDE;
         return GET_PLAYER(eWhoTo).canProtectTributary(*this) ? NO_DENIAL : DENIAL_POWER_US;
     }
 

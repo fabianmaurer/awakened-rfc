@@ -19,6 +19,7 @@ class CvRandom;
 class CyDeal;
 class CyReplayInfo;
 class CyPlot;
+class CyUnit;
 class NiPoint3;
 
 class CyGame
@@ -34,6 +35,7 @@ public:
 	boost::python::tuple getLandBattlePreview() const;
 	boost::python::tuple getLandBattleMapBars(int iWidth, int iHeight, const NiPoint3& kEye) const;
 	boost::python::tuple getLandCombatProfile(int iUnit) const;
+	boost::python::tuple getLandCombatUnitProfile(const CyUnit* pUnit) const;
 	bool isLandBattleWidthTech(int iTech) const;
 	int getUnitMasteryMaxLevel(int iTech) const;
 	std::wstring getUnitMasteryName(int iTech, int iTeam) const;

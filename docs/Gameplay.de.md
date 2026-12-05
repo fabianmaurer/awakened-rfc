@@ -18,10 +18,11 @@ Zielfortschritt mehr an. Die unten beschriebenen historischen Ziele ruhen.
 ## Verwaltung und Reichsgröße
 
 Verwaltungsaufwand ersetzt die Stabilitätsabzüge für Städtezahl, fremdes Gebiet
-und fehlende Heimatstädte. Die Anfangskapazität beträgt **50 auf XL**, sonst **33**.
-Jedes Zeitalter seit der Antike erhöht die Basis um 25% des Anfangswerts, auch
-bei späten Starts. Staatsformen- und Wunderboni werden addiert und auf diese
-Basis angewandt. Frühe Staatsformen können die Kapazität deutlich verringern.
+und fehlende Heimatstädte. Die Basiskapazität beträgt **32 auf XL**. Schrift und
+Öffentliche Verwaltung geben je **+10**, Gesetzgebung **+18** und Buchdruck,
+Verfassung, Radio und Computer je **+20**. Bereits beim Start bekannte
+Technologien zählen mit. Rom erhält durch Imperium Romanum **+35 Basiskapazität**.
+Die Prozentmodifikatoren von Staatsformen und Wundern wirken auf diese Basis.
 
 Eine Stadt benötigt `Bevölkerung × (1 + 0,05 × Reisezeit) × (1 + lokale Modifikatoren)`.
 Stadtaufwand wird nach allen Modifikatoren auf eine Nachkommastelle aufgerundet, die nationale Kapazität auf ganze Punkte. Der nationale Aufwand ist die Summe der gerundeten Stadtkosten.

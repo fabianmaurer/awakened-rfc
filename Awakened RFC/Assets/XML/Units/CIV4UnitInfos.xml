@@ -12248,12 +12248,7 @@
 			<TerrainDefenses />
 			<FeatureAttacks />
 			<FeatureDefenses />
-			<UnitClassAttackMods>
-				<UnitClassAttackMod>
-					<UnitClassType>UNITCLASS_AXEMAN</UnitClassType>
-					<iUnitClassMod>100</iUnitClassMod>
-				</UnitClassAttackMod>
-			</UnitClassAttackMods>
+			<UnitClassAttackMods />
 			<UnitClassDefenseMods />
 			<UnitCombatMods />
 			<UnitCombatCollateralImmunes />
@@ -12442,12 +12437,7 @@
 			<TerrainDefenses />
 			<FeatureAttacks />
 			<FeatureDefenses />
-			<UnitClassAttackMods>
-				<UnitClassAttackMod>
-					<UnitClassType>UNITCLASS_AXEMAN</UnitClassType>
-					<iUnitClassMod>100</iUnitClassMod>
-				</UnitClassAttackMod>
-			</UnitClassAttackMods>
+			<UnitClassAttackMods />
 			<UnitClassDefenseMods />
 			<UnitCombatMods />
 			<UnitCombatCollateralImmunes />

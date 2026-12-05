@@ -63,15 +63,55 @@ geo.bind(globals(), 'tCityMap', 'CityNameManager.tCityMap')
 
 class CityNameManager:
 
-        def assignName(self, city):
-                """Names a city depending on its plot"""
-                iOwner = city.getOwner()
-                if (iOwner < iNumMajorPlayers):
-                        cityName = tCityMap[iOwner][(geo.height() - 1) - city.getY()][city.getX()]
-                        if (cityName != "-1"):
+        def assignName(self, city, iVocabulary=None):
+                """Name a city from its owner's plot map."""
+                if iVocabulary is None:
+                        iVocabulary = city.getOwner()
+                if 0 <= iVocabulary < iNumMajorPlayers:
+                        cityName = tCityMap[iVocabulary][(geo.height() - 1) - city.getY()][city.getX()]
+                        if cityName != "-1":
                                 city.setName(cityName, False)
+                                return city.getNameKey() == cityName
+                return False
 
 
+        def renameBarbarianConquest(self, city, iNewOwner):
+                originalName = city.getNameKey()
+                self.renameCities(city, iNewOwner)
+                if city.getNameKey() != originalName:
+                        return
+
+                if geo.base_profile_name() == 'Earth200x110':
+                        names = geo.value('CityNameManager.XLNames').get((city.getX(), city.getY()), {})
+                        if iNewOwner in names:
+                                city.setName(names[iNewOwner], False)
+                                if city.getNameKey() == names[iNewOwner]:
+                                        return
+
+                iVocabulary = iNewOwner
+                if iNewOwner in (con.iCaliphateSlot1, con.iCaliphateSlot2, con.iAlAndalus):
+                        iVocabulary = iArabia
+                elif iNewOwner == con.iXiongnu:
+                        iVocabulary = iMongolia
+                elif iNewOwner == con.iEasternRome:
+                        iVocabulary = iGreece
+                if self.assignName(city, iVocabulary):
+                        return
+
+                player = gc.getPlayer(iNewOwner)
+                if player.isMinorCiv() or player.getCivilizationType() < 0:
+                        return
+                civilization = gc.getCivilizationInfo(player.getCivilizationType())
+                usedNames = set([item.GetCy().getNameKey() for item in PyPlayer(iNewOwner).getCityList()])
+                names = [player.getCityName(i) for i in range(player.getNumCityNames())]
+                names.extend([civilization.getCityNames(i) for i in range(civilization.getNumCityNames())])
+                for name in names:
+                        if name in usedNames:
+                                continue
+                        city.setName(name, False)
+                        if city.getNameKey() == name:
+                                return
+                city.setName(player.getNewCityName(), False)
 
 
         def renameCities(self, city, iNewOwner):

@@ -185,29 +185,31 @@ XL_METAL_REPLACED = {
 }
 
 
-# Keep the inland ore belt distinct from the lower Bengal crop cluster.
 # Apply after general placement to avoid displacing unrelated atlas sites.
-XL_BENGAL_RELOCATIONS = {
+XL_RESOURCE_RELOCATIONS = {
     ('IRON', 'Odisha'): (151, 60),
     ('IRON', 'Chota Nagpur'): (149, 61),
     ('COAL', 'Bengal'): (152, 62),  # Raniganj, west of the delta.
     ('COTTON', 'Bengal'): (153, 64),
     ('DYE', 'Bengal indigo'): (153, 65),
+    ('CLAM', 'Persian Gulf shellfish'): (130, 62),  # Immediately off Bushehr.
 }
 
 
-def review_xl_bengal(plots, catalog, reserved, settlements):
-    moved = [site for site in catalog if (site[0], site[2]) in XL_BENGAL_RELOCATIONS]
+def review_xl_relocations(plots, catalog, reserved, settlements, ocean, workable):
+    moved = [site for site in catalog if (site[0], site[2]) in XL_RESOURCE_RELOCATIONS]
     for bonus, year, label, old in moved:
         plots[old][:] = [f for f in plots[old] if not f.startswith('BonusType=')]
         reserved.remove(old)
     for bonus, year, label, old in moved:
-        pos = XL_BENGAL_RELOCATIONS[bonus, label]
+        pos = XL_RESOURCE_RELOCATIONS[bonus, label]
         fields = plots[pos]
-        if (pos in reserved or pos in settlements
-                or any(f in fields for f in ('PlotType=0', 'PlotType=3', 'TerrainType=TERRAIN_MARSH'))
-                or any('_IMPASSABLE' in f for f in fields)):
-            raise ValueError('Invalid Bengal resource placement: %s %s' % (label, pos))
+        if bonus in SEA:
+            valid = pos in ocean and 'TerrainType=TERRAIN_COAST' in fields and workable(pos)
+        else:
+            valid = not any(f in fields for f in ('PlotType=0', 'PlotType=3', 'TerrainType=TERRAIN_MARSH'))
+        if not valid or pos in reserved or pos in settlements or any('_IMPASSABLE' in f for f in fields):
+            raise ValueError('Invalid XL resource placement: %s %s' % (label, pos))
         fields.append('BonusType=BONUS_' + bonus)
         reserved.add(pos)
         catalog[catalog.index((bonus, year, label, old))] = (bonus, year, label, pos)
@@ -572,7 +574,7 @@ def place_resources(plots, origins, axis, data_dir, profile='Earth160x88', atlas
         catalog.append((bonus, year, label, pos))
     if review:
         review_xl_metals(plots, catalog, reserved, settlements)
-        review_xl_bengal(plots, catalog, reserved, settlements)
+        review_xl_relocations(plots, catalog, reserved, settlements, ocean, workable)
         removals = review_xl_ivory(plots, catalog, reserved, settlements, additions)
         # Keep the existing rice deposits in immediate reach of the two capitals.
         for label, pos in sorted(homeland_rice.items()):

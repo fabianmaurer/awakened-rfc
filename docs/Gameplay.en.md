@@ -46,13 +46,11 @@ confirmation. Multiplayer turn completion uses the normal synchronized command.
 ## Administration and empire size
 
 Administration replaces stability penalties for city count, foreign territory
-and uncontrolled homeland cities. Base capacity is **40 on XL**, otherwise
-**33**. Code of Laws adds **35 base capacity**. Writing, Civil Service, Printing
-Press, Constitution, Radio and Computers each add **20 base capacity**. These
-bonuses add together, reaching +155 with all seven technologies. Eras grant no
-capacity.
-Known starting technologies also count. Civic and wonder percentages add together
-before modifying the technology-adjusted base.
+and uncontrolled homeland cities. Base capacity is **32 on XL**. Writing and Civil
+Service each add **10**, Code of Laws adds **18**, and Printing Press, Constitution,
+Radio and Computers each add **20**. Known starting technologies count toward
+these bonuses. Rome receives **+35 base capacity** from Imperium Romanum. Civic
+and wonder percentages apply to the resulting base.
 
 City effort is `population × (1 + 0.05 × travel time) × (1 + local modifiers)`.
 City administration costs round up to one decimal place after all modifiers; national capacity rounds up to whole points. National effort is the sum of the rounded city costs.
@@ -153,11 +151,14 @@ visibility. The tooltip names known protectors.
 
 The tribute type is fixed when signing. A tributary can offer to change it
 through diplomacy. AI hegemons weigh their attitude and their need for the new
-payment. In peacetime the AI requires a hegemon with at least 150% of the
-tributary's military power. Each reference turn beyond six adds five percentage
-points to that requirement. Travel uses the fastest route from a hegemon city
-to the tributary's capital, with access through both countries. Roads, harbors and
-transport technologies can shorten that journey. The AI needs a usable route.
+payment. In peacetime the AI generally requires a hegemon with at least 150% of
+the tributary's military power. The tributary's leader can adjust this threshold
+and demand better relations. Each reference turn beyond six adds ten percentage
+points, with a maximum journey of fourteen turns. Travel uses the fastest route
+from a hegemon city to the tributary's capital. Roads, harbors and transport
+technologies can shorten it. In wartime, the AI requires at least 125% of its
+power and a lead in war success worth a city capture. More independent leaders
+can require a larger lead.
 
 All levies are due on the same tenth turn. Two turns before payment, the
 tributary sees the quota and how much it could currently deliver. Gold uses
@@ -624,13 +625,15 @@ remain until workers clear it with Iron Working.
 The 3000 BC start includes Independent Uruk at `(77, 38)`, population 4, with a Granary, Barracks, Walls, Monument and two defending Archers. Babylon keeps its start at `(76, 40)`; the mod's one-tile minimum city exclusion allows both cities to coexist. Uruk's Independent faction starts at peace with Babylon, overriding random initial wars; later wars remain possible, and Uruk must be acquired through normal gameplay. Shushan to the east is founded as a Barbarian city.
 
 After the opening turn, both XL starts have a 5% chance each game turn to
-attempt to found one Barbarian frontier town. The game tries up to four
-existing settlements and looks for fertile, unclaimed land within eight tiles
-on the same landmass. A new town must be at least four tiles from any city
+attempt to found one Barbarian frontier town. The game checks existing
+settlements in random order until it finds fertile, unclaimed land within
+eight tiles on the same landmass. A new town must be at least four tiles from any city
 and six tiles from the nearest Barbarian town. Capital sites and Bilsk's
 spawn site have a one-tile buffer. The founding roll respects No Barbarians.
-Towns get the usual starting garrison. Shushan and Bilsk retain their
-historical spawns.
+Towns get the usual starting garrison and take names from nearby peoples.
+After a conquest, the new owner uses its usual renaming rules, then its
+map name or city-name list. Shushan and Bilsk retain their historical names
+at founding.
 
 Heroic Gesture and Great Mediator cannot make peace with Natives, Celts,
 Independents or Barbarians, including through their apply/click callbacks.

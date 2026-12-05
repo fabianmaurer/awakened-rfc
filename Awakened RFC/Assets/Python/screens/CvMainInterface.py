@@ -2783,12 +2783,18 @@ class CvMainInterface:
 					szLeftBuffer = u""
 					szRightBuffer = u""
 					
-					profile = gc.getGame().getLandCombatProfile(pHeadSelectedUnit.getUnitType())
+					profile = gc.getGame().getLandCombatUnitProfile(pHeadSelectedUnit)
 					if profile:
-						attack, armour, penetration = profile[:3]
-						szLeftBuffer = localText.getText("TXT_KEY_LAND_BATTLE_STAT_ATTACK", (attack,))
+						attack, armour, penetration, accuracy, cover, reach, ranged = profile
+						reachKey = "TXT_KEY_LAND_BATTLE_STAT_FLANKING_REACH"
+						if ranged:
+							reachKey = "TXT_KEY_LAND_BATTLE_STAT_RANGED_REACH"
+						szLeftBuffer = u"  ".join([localText.getText(key, (value,)) for key, value in
+							(("TXT_KEY_LAND_BATTLE_STAT_ATTACK", attack), ("TXT_KEY_LAND_BATTLE_STAT_ARMOUR", armour),
+							("TXT_KEY_LAND_BATTLE_STAT_PENETRATION", penetration)) if value])
 						szRightBuffer = u"  ".join([localText.getText(key, (value,)) for key, value in
-							(("TXT_KEY_LAND_BATTLE_STAT_ARMOUR", armour), ("TXT_KEY_LAND_BATTLE_STAT_PENETRATION", penetration)) if value])
+							((reachKey, reach), ("TXT_KEY_LAND_BATTLE_STAT_ACCURACY", accuracy),
+							("TXT_KEY_LAND_BATTLE_STAT_COVER", cover)) if value or key == reachKey])
 					elif (pHeadSelectedUnit.getDomainType() == DomainTypes.DOMAIN_AIR):
 						if (pHeadSelectedUnit.airBaseCombatStr() > 0):
 							szLeftBuffer = localText.getText("INTERFACE_PANE_AIR_STRENGTH", ())

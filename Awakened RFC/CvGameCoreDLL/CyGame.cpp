@@ -19,6 +19,7 @@
 #include "CyReplayInfo.h"
 #include "CvReplayInfo.h"
 #include "CyPlot.h"
+#include "CyUnit.h"
 
 CyGame::CyGame() : m_pGame(NULL)
 {
@@ -51,12 +52,27 @@ bool CyGame::isLandBattleWidthTech(int iTech) const
 	return ::isLandBattleWidthTech((TechTypes)iTech);
 }
 
+namespace
+{
+	boost::python::tuple landCombatProfileTuple(const LandCombatProfile& kProfile)
+	{
+		return boost::python::make_tuple(kProfile.attack, kProfile.armor, kProfile.penetration,
+			kProfile.accuracy, kProfile.cover, kProfile.reach, kProfile.weapon != MELEE_WEAPON);
+	}
+}
+
 boost::python::tuple CyGame::getLandCombatProfile(int iUnit) const
 {
 	const LandCombatProfile* pProfile = ::getLandCombatProfile((UnitTypes)iUnit);
-	if (pProfile == NULL) return boost::python::tuple();
-	return boost::python::make_tuple(pProfile->attack, pProfile->armor, pProfile->penetration,
-		pProfile->accuracy, pProfile->cover, pProfile->reach, pProfile->weapon != MELEE_WEAPON);
+	return pProfile == NULL ? boost::python::tuple() : landCombatProfileTuple(*pProfile);
+}
+
+boost::python::tuple CyGame::getLandCombatUnitProfile(const CyUnit* pUnit) const
+{
+	const CvUnit* pNative = pUnit == NULL ? NULL : pUnit->getUnit();
+	if (pNative == NULL || ::getLandCombatProfile(pNative->getUnitType()) == NULL)
+		return boost::python::tuple();
+	return landCombatProfileTuple(::getLandCombatProfile(*pNative));
 }
 
 boost::python::tuple CyGame::takeLandBattlePhase(int iSkipPlot)

@@ -20,7 +20,7 @@ namespace
         const char* type;
         int points;
     } capacityTechs[] = {
-        { "TECH_WRITING", 20 }, { "TECH_CODE_OF_LAWS", 35 }, { "TECH_CIVIL_SERVICE", 20 },
+        { "TECH_WRITING", 10 }, { "TECH_CODE_OF_LAWS", 18 }, { "TECH_CIVIL_SERVICE", 10 },
         { "TECH_PRINTING_PRESS", 20 }, { "TECH_CONSTITUTION", 20 },
         { "TECH_RADIO", 20 }, { "TECH_COMPUTERS", 20 }
     };
@@ -432,11 +432,15 @@ namespace Administration
         CvString key = "ARFC_ADMIN_"; key += type;
         return GC.getDefineINT(key);
     }
-    int baseCapacity() { return historicalTurns(1) == 2 ? 40 : 33; }
+    int baseCapacity() { return historicalTurns(1) == 2 ? 32 : 26; }
+    int romanBaseCapacity(const CvPlayer& player)
+    {
+        return player.getCivilizationType() == GC.getInfoTypeForString("CIVILIZATION_ROME") ? 35 : 0;
+    }
     int romanCapacityModifier(const CvPlayer& player) { return player.isRomanGoldenAge() ? 20 : 0; }
     int modifiedCapacity100(const CvPlayer& player, int extraPercent)
     {
-        int base = baseCapacity();
+        int base = baseCapacity() + romanBaseCapacity(player);
         for (int t = 0; t < capacityTechCount; ++t)
             if (GET_TEAM(player.getTeam()).isHasTech((TechTypes)GC.getInfoTypeForString(capacityTechs[t].type)))
                 base += capacityTechs[t].points;
@@ -682,6 +686,7 @@ int CvPlayer::getAdministrationValue(int kind, int cityID) const
             return getBuildingClassCount((BuildingClassTypes)GC.getBuildingInfo((BuildingTypes)cityID).getBuildingClassType()) * Administration::wonderModifier(cityID);
         return 0;
     case 24: return Administration::romanCapacityModifier(*this);
+    case 25: return Administration::romanBaseCapacity(*this);
     case 20:
         if (city && Administration::hasResidence(*city))
         {
