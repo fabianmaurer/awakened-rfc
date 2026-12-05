@@ -3,6 +3,7 @@
 //
 //
 #include "CvGameCoreDLL.h"
+#include "CvGameCoreUtils.h"
 #include "CyUnit.h"
 #include "CyCity.h"
 #include "CvArea.h"
@@ -23,11 +24,14 @@
 #include "CvDLLInterfaceIFaceBase.h"
 #include "CvGlobals.h"
 
+bool observerNavalCampaignTrace(PlayerTypes owner);
+
 python::dict CyUnit::getObserverArmyState()
 {
 	python::dict data;
 	if (m_pUnit == NULL || !GC.getGameINLINE().isObserverAutoPlay() || g_observerPerformance) return data;
-    if (m_pUnit->getOwnerINLINE() != ARABIA && !GET_PLAYER(m_pUnit->getOwnerINLINE()).isArabianJihadActive()) return data;
+    if (m_pUnit->getOwnerINLINE() != ARABIA && !GET_PLAYER(m_pUnit->getOwnerINLINE()).isArabianJihadActive() &&
+        !observerNavalCampaignTrace(m_pUnit->getOwnerINLINE())) return data;
 	// CvPlayer stores units as CvUnitAI (m_units); no AI evaluation is invoked.
 	const CvUnitAI* unit = static_cast<const CvUnitAI*>(m_pUnit);
 	CvSelectionGroup* group = m_pUnit->getGroup();
@@ -83,6 +87,69 @@ CyUnit::CyUnit() : m_pUnit(NULL)
 CyUnit::CyUnit(CvUnit* pUnit) : m_pUnit(pUnit)
 {
 
+}
+
+bool CyUnit::transferAsTribute(int iRecipient)
+{
+    if (!m_pUnit || m_pUnit->isDead() || !m_pUnit->canFight() ||
+        iRecipient < 0 || iRecipient >= MAX_CIV_PLAYERS)
+        return false;
+    CvPlayer& recipient = GET_PLAYER((PlayerTypes)iRecipient);
+    const CvCity* capital = recipient.getCapitalCity();
+    if (!capital || GET_TEAM(m_pUnit->getTeam()).getTributeHegemon() != recipient.getTeam())
+        return false;
+    CvPlot* destination = capital->plot();
+    if (m_pUnit->getDomainType() == DOMAIN_SEA && !destination->isCoastalLand(1))
+    {
+        int iLoop;
+        for (CvCity* city = recipient.firstCity(&iLoop); city; city = recipient.nextCity(&iLoop))
+        {
+            if (city->isCoastal(1))
+            {
+                destination = city->plot();
+                break;
+            }
+        }
+        if (!destination->isCoastalLand(1))
+        {
+            destination = m_pUnit->plot();
+            if (!destination->isWater())
+            {
+                for (int i = 0; i < NUM_DIRECTION_TYPES; ++i)
+                {
+                    CvPlot* water = plotDirection(destination->getX_INLINE(), destination->getY_INLINE(), (DirectionTypes)i);
+                    if (water && water->isWater())
+                    {
+                        destination = water;
+                        break;
+                    }
+                }
+            }
+        }
+    }
+
+    CvUnit* replacement = recipient.initUnit(m_pUnit->getUnitType(), destination->getX_INLINE(),
+        destination->getY_INLINE(), m_pUnit->AI_getUnitAIType());
+    if (!replacement) return false;
+
+    // Transfer the selected unit only. Its cargo remains with the tributary.
+    if (m_pUnit->isCargo()) m_pUnit->setTransportUnit(NULL);
+    std::vector<CvUnit*> cargo;
+    m_pUnit->getCargoUnits(cargo);
+    for (size_t i = 0; i < cargo.size(); ++i)
+    {
+        CvUnit* unit = cargo[i];
+        unit->setTransportUnit(NULL);
+        CvCity* home = GET_PLAYER(unit->getOwnerINLINE()).getCapitalCity();
+        if (home)
+            unit->setXY(home->getX_INLINE(), home->getY_INLINE(), false, true, true);
+        else
+            unit->jumpToNearestValidPlot();
+    }
+    replacement->convert(m_pUnit);
+    m_pUnit->doDelayedDeath();
+    replacement->finishMoves();
+    return true;
 }
 
 void CyUnit::convert(CyUnit* pUnit)

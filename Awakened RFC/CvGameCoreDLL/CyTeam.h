@@ -164,6 +164,10 @@ public:
     void setTradeEmbargo(int eIndex, bool bNewValue);
 	bool isForcePeace(int /*TeamTypes*/ eIndex);
 	bool isVassal(int /*TeamTypes*/ eIndex);
+    int getTributeHegemon();
+    int getTributeType();
+    int getTributeStartTurn();
+    void cancelTributeTreaty();
 	void setVassal(int /*TeamTypes*/ eIndex, bool bVassal, bool bCapitulated);
 	void assignVassal(int /*TeamTypes*/ eIndex, bool bSurrender);
 	void freeVassal(int /*TeamTypes*/ eIndex);

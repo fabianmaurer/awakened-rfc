@@ -9,7 +9,7 @@ gc = CyGlobalContext()
 MESSAGE = 19002
 CAPACITY, EFFORT, OVERLOAD, STABILITY, PRODUCTION, UPKEEP, CIVIC, TRAVEL, CITY_EFFORT, LOCAL = range(10)
 PAUSED = 10
-BASE_CAPACITY, TECH_CAPACITY, WONDER_CAPACITY = 21, 22, 23
+BASE_CAPACITY, TECH_CAPACITY, WONDER_CAPACITY, ROMAN_CAPACITY = 21, 22, 23, 24
 CONNECTED, GOVERNOR, RESIDENCE_COST = 14, 15, 16
 REMOVE_MESSAGE = 19003
 releaseContext = None
@@ -178,11 +178,14 @@ def beginTurn(turn, owner):
             if REPORTING_ENABLED:
                 recordRelease(owner, observation)
             CyInterface().addMessage(owner, True, con.iDuration, CyTranslator().getText('TXT_KEY_ADMIN_LOST', (name,)), '', 0, '', ColorTypes(gc.getInfoTypeForString('COLOR_RED')), -1, -1, False, False)
-    if not player.isHuman():
+    if not player.isHuman() and owner != con.iRome:
         manageAI(turn, owner)
     # Keep the DLL's intelligence snapshot consistent with the live stability value.
     import RFCUtils
-    player.setIntelligenceStability(RFCUtils.RFCUtils().getStability(owner))
+    utils = RFCUtils.RFCUtils()
+    if owner == con.iRome:
+        utils.checkRomanGoldenAge()
+    player.setIntelligenceStability(utils.getStability(owner))
 
 
 def manageAI(turn, owner):

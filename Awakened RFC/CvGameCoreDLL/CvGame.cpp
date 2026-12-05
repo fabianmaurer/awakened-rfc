@@ -1,6 +1,7 @@
 // game.cpp
 
 #include "CvGameCoreDLL.h"
+#include "CameraProfile.h"
 #include "CvAdministration.h"
 #include "CvUnitMastery.h"
 #include "CvGameCoreUtils.h"
@@ -673,6 +674,24 @@ void CvGame::regenerateMap()
 
 void CvGame::uninit()
 {
+	m_landBattles.clear();
+	m_landBattlePlayback.clear();
+	m_landBattlePresentationFrame.plot = -1;
+	m_landBattlePresentationFrame.hitPoints.clear();
+	m_bLandBattlePresentationUnread = false;
+	m_landBattlePendingResult.plot = -1;
+	m_uiLandBattlePlaybackDeadline = 0;
+	m_uiLastLandBattleHudTick = 0;
+	m_landBattleStrikeActors.clear();
+	m_uiLandBattleStrikeStart = 0;
+	m_iNextLandBattleStrike = 0;
+	m_iLandBattleStrikePlot = -1;
+	m_iLandBattleStrikePhase = -1;
+	m_iLandBattlePlaybackEndSlice = -1;
+	m_landBattlePlotsByUnit.clear();
+	m_landBattleModels.clear();
+	m_bLandBattleModelsDirty = false;
+	m_uiLastLandBattleEffect = 0;
 	SAFE_DELETE_ARRAY(m_aiShrineBuilding);
 	SAFE_DELETE_ARRAY(m_aiShrineReligion);
 	SAFE_DELETE_ARRAY(m_paiUnitCreatedCount);
@@ -747,6 +766,7 @@ void CvGame::reset(HandicapTypes eHandicap, bool bConstructorCall)
 	m_iInitTech = 0;
 	m_iInitWonders = 0;
 	m_iAIAutoPlay = 0;
+	for (int i = 0; i < MAX_PLAYERS; ++i) m_aiTurnSkipMode[i] = -1;
 #if ARFC_ENABLE_REPORTING
 	m_bObserverAutoPlay = false;
 	m_bObserverNoAutosaves = false;
@@ -774,6 +794,7 @@ void CvGame::reset(HandicapTypes eHandicap, bool bConstructorCall)
 	m_eGameState = GAMESTATE_ON;
 
 	m_szScriptData = "";
+	m_szDroughtData = "";
 
 	for (iI = 0; iI < MAX_PLAYERS; iI++)
 	{
@@ -2437,11 +2458,16 @@ int CvGame::getTeamClosenessScore(int** aaiDistances, int* aiStartingLocs)
 
 void CvGame::update()
 {
+	CAMERA_PROFILE(CAMERA_GAME_UPDATE);
 	OBSERVER_PERFORMANCE("CvGame::update");
 	PROFILE("CvGame::update");
+	if (m_bLandBattleModelsDirty && m_landBattlePendingResult.plot < 0)
+		updateLandBattleModels();
 	//logMsg("update"); //Rhye
 	if (!gDLL->GetWorldBuilderMode() || isInAdvancedStart())
 	{
+		if (!m_landBattles.empty())
+			updateLandBattleEffects();
 		sendPlayerOptions();
 
 		// sample generic event
@@ -2460,6 +2486,11 @@ void CvGame::update()
 			if (!isPbem() || !getPbemTurnSent())
 			{
 				doTurn();
+				if (m_landBattlePendingResult.plot >= 0)
+				{
+					if (m_iLandBattlePlaybackEndSlice >= 0) changeTurnSlice(1);
+					return;
+				}
 			}
 		}
 
@@ -2749,11 +2780,12 @@ void CvGame::updateFoodTrade()
     for (unsigned int i = 0; i < cities.size(); ++i)
     {
         CvCity* pOrigin = cities[i];
-        if (pOrigin->isDisorder() || pOrigin->isPlundered()) continue;
+        if (pOrigin->isDisorder() || pOrigin->isPlundered() || pOrigin->isUnderBattle()) continue;
         for (int iRoute = 0; iRoute < pOrigin->getTradeRoutes(); ++iRoute)
         {
             CvCity* pPartner = pOrigin->getTradeCity(iRoute);
-            if (pPartner == NULL || pPartner == pOrigin || pPartner->isDisorder() || pPartner->isPlundered()) continue;
+            if (pPartner == NULL || pPartner == pOrigin || pPartner->isDisorder() ||
+                pPartner->isPlundered() || pPartner->isUnderBattle()) continue;
             if (!GET_PLAYER(pOrigin->getOwnerINLINE()).canHaveTradeRoutesWith(pPartner->getOwnerINLINE())) continue;
             if (pOrigin->getTeam() != pPartner->getTeam() && !GET_TEAM(pOrigin->getTeam()).isFreeTrade(pPartner->getTeam())) continue;
             const int iInfrastructureEfficiency = pOrigin->getTradeInfrastructureEfficiency(pPartner);
@@ -6561,6 +6593,7 @@ void CvGame::castVote(PlayerTypes eOwnerIndex, int iVoteId, PlayerVoteTypes ePla
 
 std::string CvGame::getScriptData() const
 {
+	CAMERA_PROFILE(CAMERA_GAME_SCRIPT);
 	return m_szScriptData;
 }
 
@@ -6568,6 +6601,17 @@ std::string CvGame::getScriptData() const
 void CvGame::setScriptData(std::string szNewValue)
 {
 	m_szScriptData = szNewValue;
+}
+
+std::string CvGame::getDroughtData() const
+{
+	return m_szDroughtData;
+}
+
+void CvGame::setDroughtData(std::string szNewValue)
+{
+	// CvString's assignment operator uses c_str() and truncates binary pickles.
+	m_szDroughtData.assign(szNewValue.data(), szNewValue.size());
 }
 
 const CvWString & CvGame::getName()
@@ -6627,23 +6671,24 @@ void CvGame::addGreatPersonBornName(const CvWString& szName)
 
 void CvGame::doTurn()
 {
-	doCrusade();
-	doPapalFounding();
+	if (m_landBattlePendingResult.plot < 0)
+	{
+		doCrusade();
+		doPapalFounding();
+		for (int iPlayer = 0; iPlayer < MAX_PLAYERS; ++iPlayer)
+			turnPlayed[iPlayer] = 0;
+
+		// Keep observer UI bounded: clear old combat/resource notification icons.
+		if (isObserverAutoPlay()) gDLL->getInterfaceIFace()->clearEventMessages();
+	}
+	if (!advanceLandBattles()) return;
+
 	observerPerformanceFlush();
 	OBSERVER_PERFORMANCE("game.doTurn");
 	PROFILE_BEGIN("CvGame::doTurn()");
-	//logMsg("doTurn"); //Rhye
 	int aiShuffle[MAX_PLAYERS];
 	int iLoopPlayer;
 	int iI;
-
-	//Rhye - start
-	for (iI = 0; iI < MAX_PLAYERS; iI++)
-		turnPlayed[iI] = 0;
-	//Rhye - end
-
-	// Keep observer UI bounded: clear old combat/resource notification icons.
-	if (isObserverAutoPlay()) gDLL->getInterfaceIFace()->clearEventMessages();
 
 	// END OF TURN
 	CvEventReporter::getInstance().beginGameTurn( getGameTurn() );
@@ -8291,9 +8336,10 @@ int CvGame::calculateSyncChecksum()
 	for (int iDrought = 0; iDrought < GC.getMapINLINE().numPlotsINLINE(); ++iDrought)
     {
         CvPlot* plot = GC.getMapINLINE().plotByIndexINLINE(iDrought);
-        iValue += (plot->getRiverDroughtEdges() * 109 + plot->getRuinsBuildingChecksum() * 127) * (iDrought + 1);
+        iValue += (plot->getFloodplainChecksum() * 109 + plot->getRuinsBuildingChecksum() * 127) * (iDrought + 1);
     }
 	iValue += getSorenRand().getSeed();
+	iValue += landBattleChecksum();
     for (int iEmbargoTeam = 0; iEmbargoTeam < MAX_TEAMS; iEmbargoTeam++)
         for (int iEmbargoTarget = 0; iEmbargoTarget < MAX_TEAMS; iEmbargoTarget++)
             if (GET_TEAM((TeamTypes)iEmbargoTeam).isTradeEmbargo((TeamTypes)iEmbargoTarget))
@@ -8880,6 +8926,13 @@ void CvGame::read(FDataStreamBase* pStream)
 	} 
 	//Rhye - end
 
+	// Drought has its own payload so RFC lookups never deserialize its catalogue.
+	// Explicit byte lengths preserve binary Python pickles, including embedded NULs.
+	int droughtBytes;
+	pStream->Read(&droughtBytes);
+	m_szDroughtData.resize(droughtBytes);
+	if (droughtBytes > 0) pStream->Read(droughtBytes, &m_szDroughtData[0]);
+
 	if (uiFlag < 1)
 	{
 		std::vector<int> aiEndTurnMessagesReceived(MAX_PLAYERS);
@@ -9078,6 +9131,8 @@ void CvGame::read(FDataStreamBase* pStream)
 	pStream->Read(GC.getNumBuildingInfos(), m_aiShrineReligion);
 	pStream->Read(&m_iNumCultureVictoryCities);
 	pStream->Read(&m_eCultureVictoryCultureLevel);
+	if (uiFlag >= 3)
+		readLandBattles(pStream, uiFlag);
 
 
 	//Rhye - start (RFCMP)
@@ -9093,7 +9148,7 @@ void CvGame::write(FDataStreamBase* pStream)
 {
 	int iI;
 
-	uint uiFlag=1;
+	uint uiFlag=7;
 	pStream->Write(uiFlag);		// flag for expansion
 
 	pStream->Write(m_iElapsedGameTurns);
@@ -9139,6 +9194,8 @@ void CvGame::write(FDataStreamBase* pStream)
 	pStream->Write(m_eGameState);
 
 	pStream->WriteString(m_szScriptData);
+	pStream->Write((int)m_szDroughtData.size());
+	if (!m_szDroughtData.empty()) pStream->Write((int)m_szDroughtData.size(), m_szDroughtData.c_str());
 
 	pStream->Write(MAX_PLAYERS, m_aiRankPlayer);
 	pStream->Write(MAX_PLAYERS, m_aiPlayerRank);
@@ -9267,6 +9324,7 @@ void CvGame::write(FDataStreamBase* pStream)
 	pStream->Write(GC.getNumBuildingInfos(), m_aiShrineReligion);
 	pStream->Write(m_iNumCultureVictoryCities);
 	pStream->Write(m_eCultureVictoryCultureLevel);
+	writeLandBattles(pStream);
 }
 
 void CvGame::writeReplay(FDataStreamBase& stream, PlayerTypes ePlayer)
@@ -9876,6 +9934,7 @@ bool CvGame::isPapalState(PlayerTypes ePlayer) const { return ePlayer != NO_PLAY
 
 bool CvGame::canFoundPapacy(PlayerTypes ePlayer) const
 {
+	if (GC.getDefineINT("AP_PAPAL_STATE_ENABLED") == 0) return false;
 	// All founding paths, including Independent Rome, respect the interval
 	// after refusal or dissolution rather than recreating the state at once.
 	if (m_bPapalExile || GC.getInitCore().getGameTurn() < m_iPapalRetryTurn) return false;
@@ -10056,7 +10115,7 @@ void CvGame::doPapalLifecycle()
     {
         int iLoop;
         CvCity* pCity = kPope.firstCity(&iLoop);
-        const PlayerTypes eRecipient = GET_PLAYER((PlayerTypes)INDEPENDENT).getNumCities() <= GET_PLAYER((PlayerTypes)INDEPENDENT2).getNumCities() ? (PlayerTypes)INDEPENDENT : (PlayerTypes)INDEPENDENT2;
+        const PlayerTypes eRecipient = (PlayerTypes)INDEPENDENT;
         GET_PLAYER(eRecipient).acquireCity(pCity, false, true, false);
     }
     kPope.setAlive(false);
@@ -10068,6 +10127,7 @@ void CvGame::doPapalLifecycle()
 
 void CvGame::doPapalFounding()
 {
+    if (GC.getDefineINT("AP_PAPAL_STATE_ENABLED") == 0) return;
     doPapalLifecycle();
     if (m_iPapalRefuser != NO_PLAYER && getPapalRefusalTurns((PlayerTypes)m_iPapalRefuser) == 0) m_iPapalRefuser = NO_PLAYER;
     refreshPapalPalaceEffects();

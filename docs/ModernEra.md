@@ -57,7 +57,7 @@ AI research valuation now recognizes the happiness and military benefits and
 does not apply the old tenfold repeat-tech penalty. The ordinary cost comparison
 still allows long-term research to compete with repeated improvements.
 
-Military units also have three unit-specific mastery levels, separate from
+Military units can research named unit-specific masteries, separate from
 global Military Research. See [UnitMastery.md](UnitMastery.md) for costs,
 retirement rules and the complete reward table, including unique units.
 
@@ -119,3 +119,24 @@ The DLL is built with the legacy VC7.1 toolchain. XML parsing, enabled research
 dependencies and complete five-language coverage are audited separately. No
 gameplay, load or multiplayer tests have been run. A German menu/technology-screen
 inspection remains a user-operated runtime check.
+
+Use the standalone SVG preview to check card spacing and prerequisite arrows
+before opening Civ IV. It uses the chooser's geometry and substitutes simple
+shapes for game artwork. Route arrows on the compact layout's grid, then
+scale the tracks around the card centerlines to fit the screen height.
+Straight arrows always connect card centers. Reserve the center for a
+same-row connection when it has a clear path, then place other ports in
+order around it. Groups without a straight arrow are centered on the card.
+Prefer a shared bend position for arrows meeting the same card when they can
+stay separate. Arrows run left to right with vertical bends in one direction.
+Right-angle crossings are allowed. `AND` badges show required techs on hover.
+The tech chooser has a dark blue background. Current research is cyan,
+eligible cards are green, completed cards are gold, and unavailable cards are
+charcoal. Eligibility is visible before founding the first city. White arrows
+lead out of completed technologies, and darker gray arrows lead out of
+unresearched technologies.
+
+```powershell
+python tools/preview_tech_tree.py
+python tools/preview_tech_tree.py --height 1080 --columns 1 11 -o dist/tech-tree-early-preview.svg
+```

@@ -36,7 +36,7 @@ class Resources:
         def checkTurn(self, iGameTurn):
 
 
-                if (iGameTurn == geo.turns(5)): #otherwise it's picked by Portugal at the beginning
+                if (iGameTurn == geo.dateTurn(5)): #otherwise it's picked by Portugal at the beginning
                         gc.getMap().plot(*geo.value('Resources.plot_1')).setImprovementType(con.iHut)
 
                 if geo.base_profile_name() in ('Earth160x88', 'Earth200x110'):
@@ -139,13 +139,13 @@ class Resources:
         def checkLargeWorldTurn(self, iGameTurn):
                 # Every peer applies the same calendar crossing; no local-player
                 # routing, random placement, or transient pending state.
-                additions = __import__(geo.base_profile_name() + 'Resources').ADDITIONS
+                schedule = __import__(geo.base_profile_name() + 'Resources')
                 game = gc.getGame()
                 year = game.getTurnYear(iGameTurn)
                 previousYear = -3001
                 if iGameTurn > 0:
                         previousYear = game.getTurnYear(iGameTurn - geo.turns(1))
-                for firstYear, bonus, pos in additions:
+                for firstYear, bonus, pos in schedule.ADDITIONS:
                         if previousYear < firstYear and firstYear <= year:
                                 plot = gc.getMap().plot(*pos)
                                 # Do not replace a resource added by another
@@ -158,3 +158,8 @@ class Resources:
                                                 feature = plot.getFeatureType()
                                                 if feature == gc.getInfoTypeForString('FEATURE_FOREST') or feature == gc.getInfoTypeForString('FEATURE_JUNGLE'):
                                                         plot.setFeatureType(-1, 0)
+                for lastYear, bonus, pos in getattr(schedule, 'REMOVALS', ()):
+                        if previousYear < lastYear and lastYear <= year:
+                                plot = gc.getMap().plot(*pos)
+                                if plot.getBonusType(-1) == gc.getInfoTypeForString(bonus):
+                                        plot.setBonusType(-1)

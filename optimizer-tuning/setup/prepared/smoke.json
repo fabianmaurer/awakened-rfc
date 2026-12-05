@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "seeds": [
+    0
+  ],
+  "budgets": [
+    4
+  ],
+  "optimizer": {
+    "metric": "TotalEHP",
+    "preset": "deep",
+    "workers": "auto"
+  },
+  "builds": [
+    {
+      "id": "charged-dash-juggernaut",
+      "file": "builds/charged-dash-juggernaut.txt",
+      "scenario": {
+        "inputs": {
+          "enemyIsBoss": "Pinnacle"
+        }
+      },
+      "retain": {
+        "dps": 0.9,
+        "max_hit": 0.95,
+        "mana_if_affordable": true
+      }
+    }
+  ],
+  "experiments": []
+}

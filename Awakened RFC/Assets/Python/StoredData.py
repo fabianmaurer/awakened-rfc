@@ -25,13 +25,9 @@ class StoredData:
                                     'lFamineCrisisReference': [None] * con.iNumMajorPlayers,
                                     'cityStarvationLossTurns': {},
                                     'cityFamineEpisodes': {},
-                                    'droughtRegions': [],
-                                    'droughtScriptLevel': 0,
-                                    'droughtScriptWarned': False,
-                                    'droughtLastTick': -1,
                                     'bMongoliaReplaced': False,
                                     'lColonistsAlreadyGiven': [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], #active players
-                                    'lAstronomyTurn': [geo.turns(500)] * 31, #active players
+                                    'lAstronomyTurn': [geo.dateTurn(500)] * 31, #active players
                                     'lNumCities': [0] * con.iNumTotalPlayers, #total players to contain Byzantium too
                                     'lLastTurnAlive': [0] * con.iNumTotalPlayers, #total players to contain Byzantium too
                                     'lSpawnDelay': [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], #active players
@@ -96,8 +92,6 @@ class StoredData:
                                     'lBaseStabilityLastTurn': [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
                                     'lPartialBaseStability': [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
                                     'lStability': [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-                                    'iRomanConnectedProvincePlots': 0,
-                                    'iRomanLastProvincialLossTurn': -100,
                                     'lOwnedPlotsLastTurn': [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
                                     'lOwnedCitiesLastTurn': [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
                                     'lCombatResultTempModifier': [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],

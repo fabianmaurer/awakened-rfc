@@ -94,19 +94,19 @@
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_UP_ROM</Tag>
-		<English>The Power of Infrastructure:</English>
-		<French>Le Pouvoir de l'Infrastructure :</French>
-		<German>Die Macht der Infrastruktur:</German>
-		<Italian>Il potere delle infrastrutture:</Italian>
-		<Spanish>El poder de la infraestructura:</Spanish>
+		<English>Imperium Romanum.</English>
+		<French>Imperium Romanum.</French>
+		<German>Imperium Romanum.</German>
+		<Italian>Imperium Romanum.</Italian>
+		<Spanish>Imperium Romanum.</Spanish>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_UP_ROM2</Tag>
-		<English>Roads within Roman borders allow 4X unit movement instead of 2X</English>
-		<French>Les routes &#224; l'int&#233;rieur des fronti&#232;res romaines permettent aux unit&#233;s un mouvement 4X au lieu de 2X.</French>
-		<German>4x statt 2x Einheitenfortbewegung auf Stra&#223;en innerhalb der r&#246;mischen Grenzen</German>
-		<Italian>Le strade all'interno dei confini romani permettono movimento delle unit&#224; 4X invece di 2X</Italian>
-		<Spanish>Las carreteras dentro de las fronteras romanas permiten un movimiento de unidades multiplicado x4 en lugar de x2</Spanish>
+		<English>Starts with a special golden age which ends when the empire becomes unstable or the medieval age is reached.</English>
+		<French>Commence par un &#226;ge d'or sp&#233;cial qui prend fin si l'empire devient instable ou atteint le Moyen &#194;ge.</French>
+		<German>Beginnt mit einem besonderen Goldenen Zeitalter, das endet, wenn das Reich instabil wird oder das Mittelalter erreicht.</German>
+		<Italian>Inizia con un'et&#224; dell'oro speciale che termina se l'impero diventa instabile o raggiunge il Medioevo.</Italian>
+		<Spanish>Comienza con una edad de oro especial que termina si el imperio se vuelve inestable o llega a la Edad Media.</Spanish>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_UP_JAP</Tag>

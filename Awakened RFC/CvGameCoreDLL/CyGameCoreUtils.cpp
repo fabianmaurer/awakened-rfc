@@ -1,4 +1,5 @@
 #include "CvGameCoreDLL.h"
+#include "CvLandBattle.h"
 #include "CyGameCoreUtils.h"
 #include "CvGameCoreUtils.h"
 #include "CyPlot.h"
@@ -130,7 +131,9 @@ CyUnit* cyGetUnit(IDInfo unit)
 
 bool cyIsPromotionValid(int /*PromotionTypes*/ ePromotion, int /*UnitTypes*/ eUnit, bool bLeader)
 {
-	return isPromotionValid((PromotionTypes) ePromotion, (UnitTypes) eUnit, bLeader);
+	return (canTrainPromotion((PromotionTypes)ePromotion, (UnitTypes)eUnit) ||
+        GC.getUnitInfo((UnitTypes)eUnit).getFreePromotions(ePromotion)) &&
+        isPromotionValid((PromotionTypes)ePromotion, (UnitTypes)eUnit, bLeader);
 }
 
 int cyGetPopulationAsset(int iPopulation)

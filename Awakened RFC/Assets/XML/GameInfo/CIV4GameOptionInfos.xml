@@ -148,8 +148,8 @@
 		</GameOptionInfo>
 		<GameOptionInfo>
 			<Type>GAMEOPTION_NO_VASSAL_STATES</Type>
-			<Description>TXT_KEY_GAME_OPTION_NO_VASSAL_STATES</Description>
-			<Help>TXT_KEY_GAME_OPTION_NO_VASSAL_STATES_HELP</Help>
+			<Description>TXT_KEY_TRIBUTE_DISABLE</Description>
+			<Help>TXT_KEY_TRIBUTE_DISABLE_HELP</Help>
 			<bDefault>0</bDefault>
 			<bVisible>0</bVisible>
 		</GameOptionInfo>

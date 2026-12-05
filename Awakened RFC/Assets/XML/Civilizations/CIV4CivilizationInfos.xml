@@ -2263,6 +2263,10 @@
 					<UnitClassType>UNITCLASS_KNIGHT</UnitClassType>
 					<UnitType>UNIT_MONGOL_KESHIK</UnitType>
 				</Unit>
+				<Unit>
+					<UnitClassType>UNITCLASS_HORSE_ARCHER</UnitClassType>
+					<UnitType>UNIT_HORSE_ARCHER</UnitType>
+				</Unit>
 			</Units>
 			<FreeUnitClasses>
 				<FreeUnitClass>
@@ -2819,10 +2823,6 @@
 				<Building>
 					<BuildingClassType>BUILDINGCLASS_MARKET</BuildingClassType>
 					<BuildingType>BUILDING_ROMAN_FORUM</BuildingType>
-				</Building>
-				<Building>
-					<BuildingClassType>BUILDINGCLASS_COURTHOUSE</BuildingClassType>
-					<BuildingType>BUILDING_ROMAN_ADMINISTRATION</BuildingType>
 				</Building>
 			</Buildings>
 			<Units>
@@ -4720,7 +4720,12 @@
 				<City>TXT_KEY_CITY_NAME_XIONGNU_COURT</City>
 			</Cities>
 			<Buildings/>
-			<Units/>
+			<Units>
+				<Unit>
+					<UnitClassType>UNITCLASS_HORSE_ARCHER</UnitClassType>
+					<UnitType>UNIT_HORSE_ARCHER</UnitType>
+				</Unit>
+			</Units>
 			<FreeUnitClasses>
 				<FreeUnitClass>
 					<UnitClassType>UNITCLASS_SETTLER</UnitClassType>
@@ -5244,5 +5249,574 @@
 	<CivilizationSelectionSound>AS3D_INDIA_SELECT</CivilizationSelectionSound>
 	<CivilizationActionSound>AS3D_INDIA_ORDER</CivilizationActionSound>
 </CivilizationInfo>
+		<CivilizationInfo>
+			<Type>CIVILIZATION_OSTROGOTHS</Type>
+			<Description>TXT_KEY_REGIONAL_OSTROGOTHS</Description>
+			<ShortDescription>TXT_KEY_REGIONAL_OSTROGOTHS_SHORT</ShortDescription>
+			<Adjective>TXT_KEY_REGIONAL_OSTROGOTHS_ADJ</Adjective>
+			<Civilopedia>TXT_KEY_REGIONAL_OSTROGOTHS</Civilopedia>
+			<DefaultPlayerColor>PLAYERCOLOR_DARK_PURPLE</DefaultPlayerColor>
+			<ArtDefineTag>ART_DEF_CIVILIZATION_HOLY_ROMAN</ArtDefineTag>
+			<ArtStyleType>ARTSTYLE_EUROPEAN</ArtStyleType>
+			<UnitArtStyleType>UNIT_ARTSTYLE_EUROPEAN</UnitArtStyleType>
+			<bPlayable>1</bPlayable>
+			<bAIPlayable>0</bAIPlayable>
+			<Cities>
+				<City>TXT_KEY_CITY_NAME_AACHEN</City>
+				<City>TXT_KEY_CITY_NAME_PRAGUE</City>
+				<City>TXT_KEY_CITY_NAME_VIENNA</City>
+				<City>TXT_KEY_CITY_NAME_NUREMBERG</City>
+				<City>TXT_KEY_CITY_NAME_AUGSBURG</City>
+				<City>TXT_KEY_CITY_NAME_MAINZ</City>
+				<City>TXT_KEY_CITY_NAME_ULM</City>
+				<City>TXT_KEY_CITY_NAME_FLORENCE</City>
+				<City>TXT_KEY_CITY_NAME_PISA</City>
+				<City>TXT_KEY_CITY_NAME_LUXEMBURG</City>
+				<City>TXT_KEY_CITY_NAME_STRASSBURG</City>
+				<City>TXT_KEY_CITY_NAME_LUBECK</City>
+				<City>TXT_KEY_CITY_NAME_BRANDENBURG</City>
+				<City>TXT_KEY_CITY_NAME_HEIDELBERG</City>
+				<City>TXT_KEY_CITY_NAME_TRIER</City>
+				<City>TXT_KEY_CITY_NAME_REGENSBURG</City>
+				<City>TXT_KEY_CITY_NAME_MAGDEBURG</City>
+				<City>TXT_KEY_CITY_NAME_WORMS</City>
+				<City>TXT_KEY_CITY_NAME_CONSTANCE</City>
+				<City>TXT_KEY_CITY_NAME_BASLE</City>
+				<City>TXT_KEY_CITY_NAME_ZURICH</City>
+				<City>TXT_KEY_CITY_NAME_SALZBURG</City>
+				<City>TXT_KEY_CITY_NAME_INNSBRUCK</City>
+				<City>TXT_KEY_CITY_NAME_TRENT</City>
+				<City>TXT_KEY_CITY_NAME_GENOA</City>
+				<City>TXT_KEY_CITY_NAME_LUCCA</City>
+				<City>TXT_KEY_CITY_NAME_SIENNA</City>
+				<City>TXT_KEY_CITY_NAME_ARLES</City>
+				<City>TXT_KEY_CITY_NAME_BESANCON</City>
+				<City>TXT_KEY_CITY_NAME_METZ</City>
+				<City>TXT_KEY_CITY_NAME_WIRTEN</City>
+				<City>TXT_KEY_CITY_NAME_BRUSSELS</City>
+				<City>TXT_KEY_CITY_NAME_ANTWERP</City>
+				<City>TXT_KEY_CITY_NAME_LUTTICH</City>
+				<City>TXT_KEY_CITY_NAME_STETTIN</City>
+				<City>TXT_KEY_CITY_NAME_KOLBERG</City>
+				<City>TXT_KEY_CITY_NAME_BRESLAU</City>
+				<City>TXT_KEY_CITY_NAME_OLMUTZ</City>
+				<City>TXT_KEY_CITY_NAME_PILSEN</City>
+				<City>TXT_KEY_CITY_NAME_BAMBERG</City>
+				<City>TXT_KEY_CITY_NAME_MANNHEIM</City>
+				<City>TXT_KEY_CITY_NAME_GOSLAR</City>
+				<City>TXT_KEY_CITY_NAME_SPIRES</City>
+				<City>TXT_KEY_CITY_NAME_PADERBORN</City>
+				<City>TXT_KEY_CITY_NAME_PASSAU</City>
+				<City>TXT_KEY_CITY_NAME_HAGENAU</City>
+			</Cities>
+			<Buildings/>
+			<Units/>
+			<FreeUnitClasses>
+				<FreeUnitClass>
+					<UnitClassType>UNITCLASS_SETTLER</UnitClassType>
+					<iFreeUnits>1</iFreeUnits>
+				</FreeUnitClass>
+			</FreeUnitClasses>
+			<FreeBuildingClasses>
+				<FreeBuildingClass>
+					<BuildingClassType>BUILDINGCLASS_PALACE</BuildingClassType>
+					<bFreeBuildingClass>1</bFreeBuildingClass>
+				</FreeBuildingClass>
+			</FreeBuildingClasses>
+			<!-- Rhye -->
+			<FreeTechs/>
+			<DisableTechs/>
+			<InitialCivics>
+				<CivicType>CIVIC_TRIBAL_SYSTEM</CivicType>
+				<CivicType>CIVIC_DESPOTISM</CivicType>
+				<CivicType>CIVIC_SELF_SUFFICIENCY</CivicType>
+				<CivicType>CIVIC_WARRIOR_SOCIETY</CivicType>
+				<CivicType>CIVIC_ANCESTOR_CULT</CivicType>
+				<!-- Rhye -->
+			</InitialCivics>
+			<Leaders>
+				<Leader>
+					<LeaderName>LEADER_CHARLEMAGNE</LeaderName>
+					<bLeaderAvailability>1</bLeaderAvailability>
+				</Leader>
+			</Leaders>
+			<DerivativeCiv>NONE</DerivativeCiv>
+			<CivilizationSelectionSound>AS3D_HOLY_ROMAN_SELECT</CivilizationSelectionSound>
+			<CivilizationActionSound>AS3D_HOLY_ROMAN_ORDER</CivilizationActionSound>
+		</CivilizationInfo>
+		<CivilizationInfo>
+			<Type>CIVILIZATION_VISIGOTHS</Type>
+			<Description>TXT_KEY_REGIONAL_VISIGOTHS</Description>
+			<ShortDescription>TXT_KEY_REGIONAL_VISIGOTHS_SHORT</ShortDescription>
+			<Adjective>TXT_KEY_REGIONAL_VISIGOTHS_ADJ</Adjective>
+			<Civilopedia>TXT_KEY_REGIONAL_VISIGOTHS</Civilopedia>
+			<!-- Rhye -->
+			<DefaultPlayerColor>PLAYERCOLOR_DARK_BLUE</DefaultPlayerColor>
+			<ArtDefineTag>ART_DEF_CIVILIZATION_SPAIN</ArtDefineTag>
+			<ArtStyleType>ARTSTYLE_EUROPEAN</ArtStyleType>
+			<UnitArtStyleType>UNIT_ARTSTYLE_EUROPEAN</UnitArtStyleType>
+			<bPlayable>1</bPlayable>
+			<bAIPlayable>0</bAIPlayable>
+			<Cities>
+				<!-- Rhye - start -->
+				<City>TXT_KEY_CITY_NAME_MURCIA</City>
+				<City>TXT_KEY_CITY_NAME_VITORIA</City>
+				<City>Oviedo</City>
+				<City>TXT_KEY_CITY_NAME_ALICANTE</City>
+				<City>Burgos</City>
+				<City>Albacete</City>
+				<City>TXT_KEY_CITY_NAME_JAEN</City>
+				<City>TXT_KEY_CITY_NAME_LOGRONO</City>
+				<City>TXT_KEY_CITY_NAME_PALMA</City>
+				<City>TXT_KEY_CITY_NAME_TERUEL</City>
+				<City>TXT_KEY_CITY_NAME_ZAMORA</City>
+				<City>TXT_KEY_CITY_NAME_MIDA</City>
+				<City>TXT_KEY_CITY_NAME_LUGO</City>
+				<City>TXT_KEY_CITY_NAME_ELCHE</City>
+				<City>TXT_KEY_CITY_NAME_ALCORCON</City>
+				<City>TXT_KEY_CITY_NAME_VIGO</City>
+				<City>TXT_KEY_CITY_NAME_SAN_SEBASTIAN</City>
+				<City>TXT_KEY_CITY_NAME_HUELVA</City>
+				<City>TXT_KEY_CITY_NAME_IBIZA</City>
+				<City>TXT_KEY_CITY_NAME_LAS_PALMAS</City>
+				<City>M&#225;laga</City>
+				<City>Almer&#237;a</City>
+				<!-- Rhye - end -->
+			</Cities>
+			<Buildings/>
+			<Units/>
+			<FreeUnitClasses>
+				<FreeUnitClass>
+					<UnitClassType>UNITCLASS_SETTLER</UnitClassType>
+					<iFreeUnits>1</iFreeUnits>
+				</FreeUnitClass>
+			</FreeUnitClasses>
+			<FreeBuildingClasses>
+				<FreeBuildingClass>
+					<BuildingClassType>BUILDINGCLASS_PALACE</BuildingClassType>
+					<bFreeBuildingClass>1</bFreeBuildingClass>
+				</FreeBuildingClass>
+			</FreeBuildingClasses>
+			<!-- Rhye -->
+			<FreeTechs/>
+			<DisableTechs/>
+			<InitialCivics>
+				<CivicType>CIVIC_TRIBAL_SYSTEM</CivicType>
+				<CivicType>CIVIC_DESPOTISM</CivicType>
+				<CivicType>CIVIC_SELF_SUFFICIENCY</CivicType>
+				<CivicType>CIVIC_WARRIOR_SOCIETY</CivicType>
+				<CivicType>CIVIC_ANCESTOR_CULT</CivicType>
+				<!-- Rhye -->
+			</InitialCivics>
+			<Leaders>
+				<Leader>
+					<LeaderName>LEADER_ISABELLA</LeaderName>
+					<bLeaderAvailability>1</bLeaderAvailability>
+				</Leader>
+			</Leaders>
+			<DerivativeCiv>NONE</DerivativeCiv>
+			<CivilizationSelectionSound>AS3D_SPAIN_SELECT</CivilizationSelectionSound>
+			<CivilizationActionSound>AS3D_SPAIN_ORDER</CivilizationActionSound>
+		</CivilizationInfo>
+		<CivilizationInfo>
+			<Type>CIVILIZATION_VANDALS</Type>
+			<Description>TXT_KEY_REGIONAL_VANDALS</Description>
+			<ShortDescription>TXT_KEY_REGIONAL_VANDALS_SHORT</ShortDescription>
+			<Adjective>TXT_KEY_REGIONAL_VANDALS_ADJ</Adjective>
+			<Civilopedia>TXT_KEY_REGIONAL_VANDALS</Civilopedia>
+			<!-- Rhye -->
+			<DefaultPlayerColor>PLAYERCOLOR_DARK_ORANGE</DefaultPlayerColor>
+			<ArtDefineTag>ART_DEF_CIVILIZATION_CARTHAGE</ArtDefineTag>
+			<ArtStyleType>ARTSTYLE_GRECO_ROMAN</ArtStyleType>
+			<UnitArtStyleType>UNIT_ARTSTYLE_GRECO_ROMAN</UnitArtStyleType>
+			<bPlayable>1</bPlayable>
+			<bAIPlayable>0</bAIPlayable>
+			<Cities>
+				<!-- Rhye - start -->
+				<City>TXT_KEY_CITY_NAME_UTICA</City>
+				<City>Thapsus</City>
+				<City>TXT_KEY_CITY_NAME_KERKOUANE</City>
+				<City>TXT_KEY_CITY_NAME_SICCA</City>
+				<City>TXT_KEY_CITY_NAME_HADRUMETUM</City>
+				<City>TXT_KEY_CITY_NAME_THAENAE</City>
+				<City>TXT_KEY_CITY_NAME_SEXI</City>
+				<City>TXT_KEY_CITY_NAME_BARIA</City>
+				<City>TXT_KEY_CITY_NAME_CARMONA</City>
+				<City>TXT_KEY_CITY_NAME_ONOBA</City>
+				<City>TXT_KEY_CITY_NAME_IBROSSIM</City>
+				<City>TXT_KEY_CITY_NAME_SARIM_BATIM</City>
+				<City>TXT_KEY_CITY_NAME_TIPASA</City>
+				<City>TXT_KEY_CITY_NAME_SIGA</City>
+				<City>TXT_KEY_CITY_NAME_MOGADOR</City>
+				<City>TXT_KEY_CITY_NAME_MOTYA</City>
+				<City>TXT_KEY_CITY_NAME_SOLUS</City>
+				<City>TXT_KEY_CITY_NAME_LILYBAEUM</City>
+				<City>TXT_KEY_CITY_NAME_NORA</City>
+				<City>TXT_KEY_CITY_NAME_BITHIA</City>
+				<City>TXT_KEY_CITY_NAME_SULCIS</City>
+				<City>TXT_KEY_CITY_NAME_THARROS</City>
+				<City>TXT_KEY_CITY_NAME_OLBIA</City>
+				<City>TXT_KEY_CITY_NAME_MELITA</City>
+				<City>TXT_KEY_CITY_NAME_KOSSYRA</City>
+				<City>Abyla</City>
+				<City>Lpqy Parva</City>
+				<City>Toscanos</City>
+				<City>Hippo Diarrhytus</City>
+				<!-- Rhye - end -->
+			</Cities>
+			<Buildings/>
+			<Units/>
+			<FreeUnitClasses>
+				<FreeUnitClass>
+					<UnitClassType>UNITCLASS_SETTLER</UnitClassType>
+					<iFreeUnits>1</iFreeUnits>
+				</FreeUnitClass>
+			</FreeUnitClasses>
+			<FreeBuildingClasses>
+				<FreeBuildingClass>
+					<BuildingClassType>BUILDINGCLASS_PALACE</BuildingClassType>
+					<bFreeBuildingClass>1</bFreeBuildingClass>
+				</FreeBuildingClass>
+			</FreeBuildingClasses>
+			<!-- Rhye -->
+			<FreeTechs/>
+			<DisableTechs/>
+			<InitialCivics>
+				<CivicType>CIVIC_TRIBAL_SYSTEM</CivicType>
+				<CivicType>CIVIC_DESPOTISM</CivicType>
+				<CivicType>CIVIC_SELF_SUFFICIENCY</CivicType>
+				<CivicType>CIVIC_WARRIOR_SOCIETY</CivicType>
+				<CivicType>CIVIC_ANCESTOR_CULT</CivicType>
+				<!-- Rhye -->
+			</InitialCivics>
+			<Leaders>
+				<Leader>
+					<LeaderName>LEADER_HANNIBAL</LeaderName>
+					<bLeaderAvailability>1</bLeaderAvailability>
+				</Leader>
+			</Leaders>
+			<DerivativeCiv>NONE</DerivativeCiv>
+			<CivilizationSelectionSound>AS3D_CARTHAGE_SELECT</CivilizationSelectionSound>
+			<CivilizationActionSound>AS3D_CARTHAGE_ORDER</CivilizationActionSound>
+		</CivilizationInfo>
+		<CivilizationInfo>
+			<Type>CIVILIZATION_LOMBARDS</Type>
+			<Description>TXT_KEY_REGIONAL_LOMBARDS</Description>
+			<ShortDescription>TXT_KEY_REGIONAL_LOMBARDS_SHORT</ShortDescription>
+			<Adjective>TXT_KEY_REGIONAL_LOMBARDS_ADJ</Adjective>
+			<Civilopedia>TXT_KEY_REGIONAL_LOMBARDS</Civilopedia>
+			<!-- Rhye -->
+			<DefaultPlayerColor>PLAYERCOLOR_LIGHT_GREEN</DefaultPlayerColor>
+			<ArtDefineTag>ART_DEF_CIVILIZATION_ROME</ArtDefineTag>
+			<ArtStyleType>ARTSTYLE_GRECO_ROMAN</ArtStyleType>
+			<UnitArtStyleType>UNIT_ARTSTYLE_GRECO_ROMAN</UnitArtStyleType>
+			<bPlayable>1</bPlayable>
+			<bAIPlayable>0</bAIPlayable>
+			<Cities>
+				<!-- Rhye - start -->
+				<City>Cumae</City>
+				<City>Arpinum</City>
+				<City>Circei</City>
+				<City>Setia</City>
+				<City>Satricum</City>
+				<City>Ostia</City>
+				<City>Paestum</City>
+				<City>Placentia</City>
+				<City>Senagallica</City>
+				<City>Sipontum</City>
+				<City>Buxentum</City>
+				<City>Florentia</City>
+				<City>Augusta Praetoria</City>
+				<City>TXT_KEY_CITY_NAME_ARDEA</City>
+				<City>TXT_KEY_CITY_NAME_VELITRAE</City>
+				<City>TXT_KEY_CITY_NAME_VIROCONIUM</City>
+				<City>Aquae Sextiae</City>
+				<City>Narbo Martius</City>
+				<City>TXT_KEY_CITY_NAME_SIGNIA</City>
+				<City>TXT_KEY_CITY_NAME_CLUSIUM</City>
+				<City>TXT_KEY_CITY_NAME_SUTRIUM</City>
+				<City>TXT_KEY_CITY_NAME_CREMONA</City>
+				<City>TXT_KEY_CITY_NAME_AURELIANORUM</City>
+				<City>TXT_KEY_CITY_NAME_AGRIPPINA</City>
+				<City>TXT_KEY_CITY_NAME_CORFINIUM</City>
+				<City>TXT_KEY_CITY_NAME_TREVERI</City>
+				<City>TXT_KEY_CITY_NAME_SIRMIUM</City>
+				<City>TXT_KEY_CITY_NAME_BAGACUM</City>
+				<City>TXT_KEY_CITY_NAME_LAURIACUM</City>
+				<City>TXT_KEY_CITY_NAME_TEURNIA</City>
+				<City>TXT_KEY_CITY_NAME_CURIA</City>
+				<City>TXT_KEY_CITY_NAME_FREGELLAE</City>
+				<City>TXT_KEY_CITY_NAME_ALBAFUCENS</City>
+				<City>TXT_KEY_CITY_NAME_SORA</City>
+				<City>TXT_KEY_CITY_NAME_INTERRAMA</City>
+				<City>TXT_KEY_CITY_NAME_SUESSA</City>
+				<City>Narona</City>
+				<City>Carnuntum</City>
+				<City>Poetovio</City>
+				<City>TXT_KEY_CITY_NAME_SATICULA</City>
+				<City>TXT_KEY_CITY_NAME_LUCERIA</City>
+				<City>TXT_KEY_CITY_NAME_ARMINIUM</City>
+				<City>TXT_KEY_CITY_NAME_CASTRUMNOVUM</City>
+				<!-- Rhye - end -->
+			</Cities>
+			<Buildings/>
+			<Units/>
+			<FreeUnitClasses>
+				<FreeUnitClass>
+					<UnitClassType>UNITCLASS_SETTLER</UnitClassType>
+					<iFreeUnits>1</iFreeUnits>
+				</FreeUnitClass>
+			</FreeUnitClasses>
+			<FreeBuildingClasses>
+				<FreeBuildingClass>
+					<BuildingClassType>BUILDINGCLASS_PALACE</BuildingClassType>
+					<bFreeBuildingClass>1</bFreeBuildingClass>
+				</FreeBuildingClass>
+			</FreeBuildingClasses>
+			<!-- Rhye -->
+			<FreeTechs/>
+			<DisableTechs/>
+			<InitialCivics>
+				<CivicType>CIVIC_TRIBAL_SYSTEM</CivicType>
+				<CivicType>CIVIC_DESPOTISM</CivicType>
+				<CivicType>CIVIC_SELF_SUFFICIENCY</CivicType>
+				<CivicType>CIVIC_WARRIOR_SOCIETY</CivicType>
+				<CivicType>CIVIC_ANCESTOR_CULT</CivicType>
+				<!-- Rhye -->
+			</InitialCivics>
+			<Leaders>
+				<Leader>
+					<LeaderName>LEADER_AUGUSTUS</LeaderName>
+					<bLeaderAvailability>1</bLeaderAvailability>
+				</Leader>
+			</Leaders>
+			<DerivativeCiv>NONE</DerivativeCiv>
+			<CivilizationSelectionSound>AS3D_ROME_SELECT</CivilizationSelectionSound>
+			<CivilizationActionSound>AS3D_ROME_ORDER</CivilizationActionSound>
+		</CivilizationInfo>
+		<CivilizationInfo>
+			<Type>CIVILIZATION_AL_ANDALUS</Type>
+			<Description>TXT_KEY_REGIONAL_AL_ANDALUS</Description>
+			<ShortDescription>TXT_KEY_REGIONAL_AL_ANDALUS_SHORT</ShortDescription>
+			<Adjective>TXT_KEY_REGIONAL_AL_ANDALUS_ADJ</Adjective>
+			<Civilopedia>TXT_KEY_REGIONAL_AL_ANDALUS</Civilopedia>
+			<!-- Rhye -->
+			<DefaultPlayerColor>PLAYERCOLOR_DARK_GREEN</DefaultPlayerColor>
+			<ArtDefineTag>ART_DEF_CIVILIZATION_UMAYYAD</ArtDefineTag>
+			<ArtStyleType>ARTSTYLE_MIDDLE_EAST</ArtStyleType>
+			<UnitArtStyleType>UNIT_ARTSTYLE_MIDDLE_EAST</UnitArtStyleType>
+			<bPlayable>1</bPlayable>
+			<bAIPlayable>0</bAIPlayable>
+			<Cities>
+				<!-- Rhye - start -->
+				<City>TXT_KEY_CITY_NAME_KUFAH</City>
+				<City>TXT_KEY_CITY_NAME_KHURASAN</City>
+				<City>TXT_KEY_CITY_NAME_ANJAR</City>
+				<City>TXT_KEY_CITY_NAME_YAMAMA</City>
+				<City>TXT_KEY_CITY_NAME_MANSURA</City>
+				<City>TXT_KEY_CITY_NAME_BUKHARA</City>
+				<City>TXT_KEY_CITY_NAME_AYDAB</City>
+				<City>TXT_KEY_CITY_NAME_BAYT_RAS</City>
+				<City>TXT_KEY_CITY_NAME_TAIF</City>
+				<City>TXT_KEY_CITY_NAME_SHIHR</City>
+				<City>Abu Dhabi</City>
+				<City>TXT_KEY_CITY_NAME_KAIROUAN</City>
+				<City>TXT_KEY_CITY_NAME_ORAN</City>
+				<!-- Rhye - end -->
+			</Cities>
+			<Buildings/>
+			<Units/>
+			<FreeUnitClasses>
+				<FreeUnitClass>
+					<UnitClassType>UNITCLASS_SETTLER</UnitClassType>
+					<iFreeUnits>1</iFreeUnits>
+				</FreeUnitClass>
+			</FreeUnitClasses>
+			<FreeBuildingClasses>
+				<FreeBuildingClass>
+					<BuildingClassType>BUILDINGCLASS_PALACE</BuildingClassType>
+					<bFreeBuildingClass>1</bFreeBuildingClass>
+				</FreeBuildingClass>
+			</FreeBuildingClasses>
+			<!-- Rhye -->
+			<FreeTechs/>
+			<DisableTechs/>
+			<InitialCivics>
+				<CivicType>CIVIC_TRIBAL_SYSTEM</CivicType>
+				<CivicType>CIVIC_DESPOTISM</CivicType>
+				<CivicType>CIVIC_SELF_SUFFICIENCY</CivicType>
+				<CivicType>CIVIC_WARRIOR_SOCIETY</CivicType>
+				<CivicType>CIVIC_ANCESTOR_CULT</CivicType>
+				<!-- Rhye -->
+			</InitialCivics>
+			<Leaders>
+				<Leader>
+					<LeaderName>LEADER_SALADIN</LeaderName>
+					<bLeaderAvailability>1</bLeaderAvailability>
+				</Leader>
+			</Leaders>
+			<DerivativeCiv>NONE</DerivativeCiv>
+			<CivilizationSelectionSound>AS3D_ARABIA_SELECT</CivilizationSelectionSound>
+			<CivilizationActionSound>AS3D_ARABIA_ORDER</CivilizationActionSound>
+		</CivilizationInfo>
+		<CivilizationInfo>
+			<Type>CIVILIZATION_SCOTLAND</Type>
+			<Description>TXT_KEY_REGIONAL_SCOTLAND</Description>
+			<ShortDescription>TXT_KEY_REGIONAL_SCOTLAND_SHORT</ShortDescription>
+			<Adjective>TXT_KEY_REGIONAL_SCOTLAND_ADJ</Adjective>
+			<Civilopedia>TXT_KEY_REGIONAL_SCOTLAND</Civilopedia>
+			<!-- Rhye -->
+			<DefaultPlayerColor>PLAYERCOLOR_DARK_CYAN</DefaultPlayerColor>
+			<ArtDefineTag>ART_DEF_CIVILIZATION_CELTS</ArtDefineTag>
+			<ArtStyleType>ARTSTYLE_EUROPEAN</ArtStyleType>
+			<UnitArtStyleType>UNIT_ARTSTYLE_EUROPEAN</UnitArtStyleType>
+			<bPlayable>1</bPlayable>
+			<bAIPlayable>0</bAIPlayable>
+			<Cities>
+				<City>TXT_KEY_CITY_NAME_BIBRACTE</City>
+				<City>TXT_KEY_CITY_NAME_VIENNE</City>
+				<City>TXT_KEY_CITY_NAME_TOLOSA</City>
+				<City>TXT_KEY_CITY_NAME_GERGOVIA</City>
+				<City>TXT_KEY_CITY_NAME_CAMULODUNUM</City>
+				<City>TXT_KEY_CITY_NAME_VERLAMION</City>
+				<City>TXT_KEY_CITY_NAME_DURNOVARIA</City>
+				<City>TXT_KEY_CITY_NAME_ISCA</City>
+				<City>TXT_KEY_CITY_NAME_DUROCORTORUM</City>
+				<City>TXT_KEY_CITY_NAME_BAGACUM</City>
+				<City>TXT_KEY_CITY_NAME_NEMETOCENNA</City>
+				<City>TXT_KEY_CITY_NAME_CALLEVA</City>
+				<City>TXT_KEY_CITY_NAME_VENTA</City>
+				<City>TXT_KEY_CITY_NAME_ISURIUM</City>
+				<City>TXT_KEY_CITY_NAME_RATAE</City>
+				<City>TXT_KEY_CITY_NAME_LUTETIA</City>
+				<City>TXT_KEY_CITY_NAME_ENTREMONT</City>
+				<City>TXT_KEY_CITY_NAME_BURDIGALA</City>
+				<City>TXT_KEY_CITY_NAME_NEMAUSUS</City>
+				<City>TXT_KEY_CITY_NAME_SAMAROBRIVA</City>
+				<City>TXT_KEY_CITY_NAME_BRIXIA</City>
+				<City>TXT_KEY_CITY_NAME_MEDIOLANUM</City>
+				<City>TXT_KEY_CITY_NAME_CREMONA</City>
+				<City>TXT_KEY_CITY_NAME_TAURASIA</City>
+				<City>TXT_KEY_CITY_NAME_SINIGAGLIA</City>
+				<City>TXT_KEY_CITY_NAME_NOVIOMAGUS</City>
+				<City>TXT_KEY_CITY_NAME_DUROVERNUM</City>
+				<City>TXT_KEY_CITY_NAME_LUGUVALIO</City>
+				<City>TXT_KEY_CITY_NAME_LINDINIS</City>
+				<City>TXT_KEY_CITY_NAME_OKILIS</City>
+				<City>TXT_KEY_CITY_NAME_NUMANTIA</City>
+				<City>TXT_KEY_CITY_NAME_TIERNES</City>
+				<City>TXT_KEY_CITY_NAME_BOTORRITA</City>
+				<City>TXT_KEY_CITY_NAME_MORIDUNUM</City>
+				<City>TXT_KEY_CITY_NAME_TARA</City>
+				<City>TXT_KEY_CITY_NAME_EBLANA</City>
+				<City>TXT_KEY_CITY_NAME_ALESIA</City>
+				<City>TXT_KEY_CITY_NAME_ANDEMATUNUM</City>
+				<City>TXT_KEY_CITY_NAME_UBIORUM</City>
+				<City>TXT_KEY_CITY_NAME_GENEVA</City>
+				<City>TXT_KEY_CITY_NAME_VINDOBONA</City>
+				<City>TXT_KEY_CITY_NAME_PISONIUM</City>
+				<City>TXT_KEY_CITY_NAME_ACQUINCUM</City>
+				<City>TXT_KEY_CITY_NAME_TYLIS</City>
+				<City>TXT_KEY_CITY_NAME_ANCYRA</City>
+			</Cities>
+			<Buildings/>
+			<Units/>
+			<FreeUnitClasses/>
+			<FreeBuildingClasses/>
+			<FreeTechs/>
+			<!-- Rhye - end -->
+			<DisableTechs/>
+			<InitialCivics>
+				<CivicType>CIVIC_TRIBAL_SYSTEM</CivicType>
+				<CivicType>CIVIC_DESPOTISM</CivicType>
+				<CivicType>CIVIC_SELF_SUFFICIENCY</CivicType>
+				<CivicType>CIVIC_WARRIOR_SOCIETY</CivicType>
+				<CivicType>CIVIC_ANCESTOR_CULT</CivicType>
+				<!-- Rhye -->
+			</InitialCivics>
+			<Leaders>
+				<Leader>
+					<LeaderName>LEADER_BOUDICA</LeaderName>
+					<bLeaderAvailability>1</bLeaderAvailability>
+				</Leader>
+			</Leaders>
+			<DerivativeCiv>NONE</DerivativeCiv>
+			<CivilizationSelectionSound>AS3D_CELTS_SELECT</CivilizationSelectionSound>
+			<CivilizationActionSound>AS3D_CELTS_ORDER</CivilizationActionSound>
+		</CivilizationInfo>
+		<CivilizationInfo>
+			<Type>CIVILIZATION_ARAGON</Type>
+			<Description>TXT_KEY_REGIONAL_ARAGON</Description>
+			<ShortDescription>TXT_KEY_REGIONAL_ARAGON_SHORT</ShortDescription>
+			<Adjective>TXT_KEY_REGIONAL_ARAGON_ADJ</Adjective>
+			<Civilopedia>TXT_KEY_REGIONAL_ARAGON</Civilopedia>
+			<!-- Rhye -->
+			<DefaultPlayerColor>PLAYERCOLOR_DARK_RED</DefaultPlayerColor>
+			<ArtDefineTag>ART_DEF_CIVILIZATION_SPAIN</ArtDefineTag>
+			<ArtStyleType>ARTSTYLE_EUROPEAN</ArtStyleType>
+			<UnitArtStyleType>UNIT_ARTSTYLE_EUROPEAN</UnitArtStyleType>
+			<bPlayable>1</bPlayable>
+			<bAIPlayable>0</bAIPlayable>
+			<Cities>
+				<!-- Rhye - start -->
+				<City>TXT_KEY_CITY_NAME_MURCIA</City>
+				<City>TXT_KEY_CITY_NAME_VITORIA</City>
+				<City>Oviedo</City>
+				<City>TXT_KEY_CITY_NAME_ALICANTE</City>
+				<City>Burgos</City>
+				<City>Albacete</City>
+				<City>TXT_KEY_CITY_NAME_JAEN</City>
+				<City>TXT_KEY_CITY_NAME_LOGRONO</City>
+				<City>TXT_KEY_CITY_NAME_PALMA</City>
+				<City>TXT_KEY_CITY_NAME_TERUEL</City>
+				<City>TXT_KEY_CITY_NAME_ZAMORA</City>
+				<City>TXT_KEY_CITY_NAME_MIDA</City>
+				<City>TXT_KEY_CITY_NAME_LUGO</City>
+				<City>TXT_KEY_CITY_NAME_ELCHE</City>
+				<City>TXT_KEY_CITY_NAME_ALCORCON</City>
+				<City>TXT_KEY_CITY_NAME_VIGO</City>
+				<City>TXT_KEY_CITY_NAME_SAN_SEBASTIAN</City>
+				<City>TXT_KEY_CITY_NAME_HUELVA</City>
+				<City>TXT_KEY_CITY_NAME_IBIZA</City>
+				<City>TXT_KEY_CITY_NAME_LAS_PALMAS</City>
+				<City>M&#225;laga</City>
+				<City>Almer&#237;a</City>
+				<!-- Rhye - end -->
+			</Cities>
+			<Buildings/>
+			<Units/>
+			<FreeUnitClasses>
+				<FreeUnitClass>
+					<UnitClassType>UNITCLASS_SETTLER</UnitClassType>
+					<iFreeUnits>1</iFreeUnits>
+				</FreeUnitClass>
+			</FreeUnitClasses>
+			<FreeBuildingClasses>
+				<FreeBuildingClass>
+					<BuildingClassType>BUILDINGCLASS_PALACE</BuildingClassType>
+					<bFreeBuildingClass>1</bFreeBuildingClass>
+				</FreeBuildingClass>
+			</FreeBuildingClasses>
+			<!-- Rhye -->
+			<FreeTechs/>
+			<DisableTechs/>
+			<InitialCivics>
+				<CivicType>CIVIC_TRIBAL_SYSTEM</CivicType>
+				<CivicType>CIVIC_DESPOTISM</CivicType>
+				<CivicType>CIVIC_SELF_SUFFICIENCY</CivicType>
+				<CivicType>CIVIC_WARRIOR_SOCIETY</CivicType>
+				<CivicType>CIVIC_ANCESTOR_CULT</CivicType>
+				<!-- Rhye -->
+			</InitialCivics>
+			<Leaders>
+				<Leader>
+					<LeaderName>LEADER_ISABELLA</LeaderName>
+					<bLeaderAvailability>1</bLeaderAvailability>
+				</Leader>
+			</Leaders>
+			<DerivativeCiv>NONE</DerivativeCiv>
+			<CivilizationSelectionSound>AS3D_SPAIN_SELECT</CivilizationSelectionSound>
+			<CivilizationActionSound>AS3D_SPAIN_ORDER</CivilizationActionSound>
+		</CivilizationInfo>
 	</CivilizationInfos>
 </Civ4CivilizationInfos>

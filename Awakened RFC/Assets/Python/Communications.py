@@ -69,7 +69,7 @@ class Communications:
        	
         def checkTurn(self, iGameTurn):
                 #self.decay(con.iIndia) #debug
-                if (iGameTurn >= geo.turns(25) and iGameTurn <= geo.turns(95)):
+                if (iGameTurn >= geo.dateTurn(25) and iGameTurn <= geo.dateTurn(95)):
                         i = (geo.historyTurn(iGameTurn) + utils.getSeed()/10 - 5) % (len(tPool1))
                         iCiv = tPool1[i]
 ##                        #shuffle                        
@@ -81,7 +81,7 @@ class Communications:
                                 if (gc.getPlayer(iCiv).isAlive() and iGameTurn >= con.tBirth[iCiv]+geo.turns(15)):
                                         if (not gc.getTeam(gc.getPlayer(iCiv).getTeam()).isHasTech(con.iElectricity)):
                                                 self.decay(iCiv)
-                elif (iGameTurn > geo.turns(95) and iGameTurn <= geo.turns(168)):
+                elif (iGameTurn > geo.dateTurn(95) and iGameTurn <= geo.dateTurn(168)):
                         i = (geo.historyTurn(iGameTurn) + utils.getSeed()/10 - 5) % (len(tPool2))
                         iCiv = tPool2[i]
   

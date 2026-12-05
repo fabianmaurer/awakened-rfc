@@ -1,0 +1,195 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Civ4GameText xmlns="http://www.firaxis.com">
+  <TEXT>
+    <Tag>TXT_KEY_REGIONAL_OSTROGOTHS</Tag>
+    <English>Ostrogothic Kingdom</English>
+    <French>Royaume ostrogoth</French>
+    <German>Ostgotenreich</German>
+    <Italian>Regno ostrogoto</Italian>
+    <Spanish>Reino ostrogodo</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_REGIONAL_OSTROGOTHS_SHORT</Tag>
+    <English>Ostrogoths</English>
+    <French>Ostrogoths</French>
+    <German>Ostgoten</German>
+    <Italian>Ostrogoti</Italian>
+    <Spanish>Ostrogodos</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_REGIONAL_OSTROGOTHS_ADJ</Tag>
+    <English>Ostrogothic</English>
+    <French>ostrogoth</French>
+    <German>ostgotisch</German>
+    <Italian>ostrogoto</Italian>
+    <Spanish>ostrogodo</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_REGIONAL_VISIGOTHS</Tag>
+    <English>Visigothic Kingdom</English>
+    <French>Royaume wisigoth</French>
+    <German>Westgotenreich</German>
+    <Italian>Regno visigoto</Italian>
+    <Spanish>Reino visigodo</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_REGIONAL_VISIGOTHS_SHORT</Tag>
+    <English>Visigoths</English>
+    <French>Wisigoths</French>
+    <German>Westgoten</German>
+    <Italian>Visigoti</Italian>
+    <Spanish>Visigodos</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_REGIONAL_VISIGOTHS_ADJ</Tag>
+    <English>Visigothic</English>
+    <French>wisigoth</French>
+    <German>westgotisch</German>
+    <Italian>visigoto</Italian>
+    <Spanish>visigodo</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_REGIONAL_VANDALS</Tag>
+    <English>Vandal Kingdom</English>
+    <French>Royaume vandale</French>
+    <German>Vandalenreich</German>
+    <Italian>Regno vandalo</Italian>
+    <Spanish>Reino v&#225;ndalo</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_REGIONAL_VANDALS_SHORT</Tag>
+    <English>Vandals</English>
+    <French>Vandales</French>
+    <German>Vandalen</German>
+    <Italian>Vandali</Italian>
+    <Spanish>V&#225;ndalos</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_REGIONAL_VANDALS_ADJ</Tag>
+    <English>Vandal</English>
+    <French>vandale</French>
+    <German>vandalisch</German>
+    <Italian>vandalo</Italian>
+    <Spanish>v&#225;ndalo</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_REGIONAL_LOMBARDS</Tag>
+    <English>Lombard Kingdom</English>
+    <French>Royaume lombard</French>
+    <German>Langobardenreich</German>
+    <Italian>Regno longobardo</Italian>
+    <Spanish>Reino lombardo</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_REGIONAL_LOMBARDS_SHORT</Tag>
+    <English>Lombards</English>
+    <French>Lombards</French>
+    <German>Langobarden</German>
+    <Italian>Longobardi</Italian>
+    <Spanish>Lombardos</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_REGIONAL_LOMBARDS_ADJ</Tag>
+    <English>Lombard</English>
+    <French>lombard</French>
+    <German>langobardisch</German>
+    <Italian>longobardo</Italian>
+    <Spanish>lombardo</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_REGIONAL_AL_ANDALUS</Tag>
+    <English>Al-Andalus</English>
+    <French>Al-Andalus</French>
+    <German>Al-Andalus</German>
+    <Italian>Al-Andalus</Italian>
+    <Spanish>Al-&#193;ndalus</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_REGIONAL_AL_ANDALUS_SHORT</Tag>
+    <English>Al-Andalus</English>
+    <French>Al-Andalus</French>
+    <German>Al-Andalus</German>
+    <Italian>Al-Andalus</Italian>
+    <Spanish>Al-&#193;ndalus</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_REGIONAL_AL_ANDALUS_ADJ</Tag>
+    <English>Andalusi</English>
+    <French>andalou</French>
+    <German>andalusisch</German>
+    <Italian>andaluso</Italian>
+    <Spanish>andalus&#237;</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_REGIONAL_SCOTLAND</Tag>
+    <English>Kingdom of Scotland</English>
+    <French>Royaume d&#8217;&#201;cosse</French>
+    <German>K&#246;nigreich Schottland</German>
+    <Italian>Regno di Scozia</Italian>
+    <Spanish>Reino de Escocia</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_REGIONAL_SCOTLAND_SHORT</Tag>
+    <English>Scotland</English>
+    <French>&#201;cosse</French>
+    <German>Schottland</German>
+    <Italian>Scozia</Italian>
+    <Spanish>Escocia</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_REGIONAL_SCOTLAND_ADJ</Tag>
+    <English>Scottish</English>
+    <French>&#233;cossais</French>
+    <German>schottisch</German>
+    <Italian>scozzese</Italian>
+    <Spanish>escoc&#233;s</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_REGIONAL_ARAGON</Tag>
+    <English>Crown of Aragon</English>
+    <French>Couronne d&#8217;Aragon</French>
+    <German>Krone Arag&#243;n</German>
+    <Italian>Corona d&#8217;Aragona</Italian>
+    <Spanish>Corona de Arag&#243;n</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_REGIONAL_ARAGON_SHORT</Tag>
+    <English>Aragon</English>
+    <French>Aragon</French>
+    <German>Arag&#243;n</German>
+    <Italian>Aragona</Italian>
+    <Spanish>Arag&#243;n</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_REGIONAL_ARAGON_ADJ</Tag>
+    <English>Aragonese</English>
+    <French>aragonais</French>
+    <German>aragonesisch</German>
+    <Italian>aragonese</Italian>
+    <Spanish>aragon&#233;s</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_REGIONAL_SUCCESSION</Tag>
+    <English>Regional succession</English>
+    <French>Succession r&#233;gionale</French>
+    <German>Reichsteilung</German>
+    <Italian>Successione regionale</Italian>
+    <Spanish>Sucesi&#243;n regional</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_REGIONAL_CHOOSE</Tag>
+    <English>New realms will claim these cities next turn. Choose which realm to lead.</English>
+    <French>De nouveaux royaumes revendiqueront ces villes au prochain tour. Choisissez lequel diriger.</French>
+    <German>In der n&#228;chsten Runde beanspruchen neue Reiche diese St&#228;dte. W&#228;hle, welches Reich du f&#252;hren willst.</German>
+    <Italian>Nel prossimo turno nuovi regni rivendicheranno queste citt&#224;. Scegli quale guidare.</Italian>
+    <Spanish>Nuevos reinos reclamar&#225;n estas ciudades en el pr&#243;ximo turno. Elige cu&#225;l dirigir.</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_REGIONAL_STAY</Tag>
+    <English>Stay with my realm if it survives</English>
+    <French>Garder mon royaume s&#8217;il survit</French>
+    <German>Bei meinem Reich bleiben, falls es &#252;berlebt</German>
+    <Italian>Resta nel mio regno se sopravvive</Italian>
+    <Spanish>Seguir con mi reino si sobrevive</Spanish>
+  </TEXT>
+</Civ4GameText>

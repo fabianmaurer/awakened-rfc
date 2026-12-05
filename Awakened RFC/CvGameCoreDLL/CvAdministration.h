@@ -13,6 +13,7 @@ namespace Administration
     int travelTime100(const CvCity& city);
     int travelTime100(const CvPlayer& player, const CvPlot& plot);
     int capitalTravelTime100(const CvPlayer& player, const CvPlot& plot);
+    bool canReachForProtection(const CvPlayer& hegemon, const CvPlot& capital, int maxTravel100);
     bool isReachable(const CvPlayer& player, const CvPlot& plot, bool founding = false);
     bool hasResidence(const CvCity& city);
     bool isResidenceBuilding(int building);

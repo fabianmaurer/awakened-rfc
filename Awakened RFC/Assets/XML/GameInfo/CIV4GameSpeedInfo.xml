@@ -107,11 +107,11 @@
 				</GameTurnInfo>
 				<GameTurnInfo>
 					<iMonthIncrement>90</iMonthIncrement>
-					<iTurnsPerIncrement>212</iTurnsPerIncrement>
+					<iTurnsPerIncrement>64</iTurnsPerIncrement>
 				</GameTurnInfo>
 				<GameTurnInfo>
 					<iMonthIncrement>60</iMonthIncrement>
-					<iTurnsPerIncrement>162</iTurnsPerIncrement>
+					<iTurnsPerIncrement>384</iTurnsPerIncrement>
 				</GameTurnInfo>
 				<GameTurnInfo>
 					<iMonthIncrement>30</iMonthIncrement>

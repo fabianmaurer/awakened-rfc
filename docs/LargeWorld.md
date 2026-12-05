@@ -1,26 +1,32 @@
-# XL and Large World scenarios
+# XL world scenarios
+
+Only the 200 x 110 XL starts (3000 BC and 800 BC) are playable and maintained.
+Non-XL maps are archived under `tools/scenario_templates/disabled`, outside the
+mod and release ZIPs. Their map-specific data no longer requires updates.
+Archived source maps remain available to the XL authoring tools.
 
 ## XL pace and expansion
 
-Both XL starts use the XL game speed: 1,000 turns instead of 500, with half the
-calendar progression per turn. Production, research, food for growth, worker
-tasks, improvement upgrades, city Great People and culture thresholds use twice
-their ordinary requirements. Settlers retain their ordinary production cost;
-movement, per-turn yields and recurring upkeep retain their ordinary rates.
+Both XL starts use a 1,074-turn calendar. The Classical interval advances
+five years per turn from 520 BC to AD 590, where it rejoins the existing
+calendar. The game speed scales production, research, food for growth, worker
+tasks, improvement upgrades, city Great People and culture thresholds.
+Settlers retain their ordinary production cost. Movement, per-turn yields
+and recurring upkeep retain their ordinary rates.
 Golden ages, anarchy, anger and related timed effects follow the slower speed.
 Chops, Great Person missions and population rushing scale their rewards to match
 the larger requirements; military Great General experience follows the original
 game-speed formula.
 
 Historical births, religions, city foundations, leader dates and victory
-deadlines retain their calendar dates. Recurring RFC checks and raids run once
-per two XL turns, with the same unit counts per event. The XL 800 BC start is
-engine turn 174, corresponding to standard turn 87. Observer turn limits still
-count actual simulated turns, so 150 XL turns cover 75 standard turns of history.
+deadlines map to the nearest scheduled RFC turn to their authored dates.
+Recurring RFC checks and raids run once per two XL turns, with the same unit
+counts per event. The XL 800 BC start is engine turn 174, corresponding to
+standard turn 87. Observer turn limits count actual simulated turns.
 
 For the city-count stability penalty, XL uses two-thirds of the actual number
 of cities, rounded down. The penalty begins at 12 actual cities; 18 cities receive
-the ordinary penalty for 12. Roman Republic mitigation still applies afterward.
+the ordinary penalty for 12.
 The number-of-cities maintenance component, including its cap, is reduced by one
 third. Distance, colonial and corporate maintenance and territorial stability
 rules retain their ordinary formulas. Named civilization unique powers remain
@@ -33,12 +39,12 @@ Select **Start 2 XL - 800BC** for the existing 800 BC setup on the 200 x 110
 XL world. It retains the standard start's 17 cities, 62 placed units, player
 choices, diplomacy, buildings and religions, plus its Python starting armies,
 technologies and gold. Cities and units use local land/water placements and the
-reviewed XL birth and historical-city anchors. The standard 800 BC scenario
-remains available.
+reviewed XL birth and historical-city anchors. The smaller 800 BC scenario is
+retained only as an archived authoring template.
 
 Both XL selection menus use the historical country-name previews. The 800 BC
 XL start also uses the same starting civic profiles as standard 800 BC;
-its doubled engine turn is converted to the reference calendar for both.
+its opening turn still aligns with the reference calendar.
 
 Resources follow the XL atlas, with all BC introductions present from the
 start. Roads expand with the map; 50 starting improvements fit the local XL
@@ -154,12 +160,9 @@ omitted rather than moved far away. See [HugeWorldResources.tsv](HugeWorldResour
 All 982 original XL atlas sites remain represented, with 11 additional sites.
 The independent `Earth200x110` profile supplies all geography grids, event
 coordinates and its own resource schedule. Generate this variant with
-`python tools/generate_large_world.py --huge`; the command without that flag
-continues to author Large World.
-
-Large World is temporarily disabled: its WorldBuilder file is retained under
-`tools/scenario_templates/disabled`, outside the playable mod and release ZIPs.
-The generator without `--huge` writes to that archived location.
+`python tools/generate_large_world.py`; `--huge` remains accepted by existing
+commands. Both commands author XL. Smaller variants are no longer regenerated
+as part of the maintained workflow.
 
 Huge's event geography includes every reference-profile key. The Libyan raids
 use the open coastal approach west of the Nile, and the early chariot raids
@@ -168,6 +171,14 @@ for their founding-event fishing boats. All scripted raid areas have suitable
 terrain; ownership, culture and other normal gameplay conditions can still
 prevent an individual event. This is a static source/map review, not in-game
 or multiplayer validation.
+
+In the 3000 BC start, settlers can establish the Sardinian port ahead of
+Karalis's sixth-century BC foundation event. The event can found an
+independent port if the site remains open.
+Before 250 BC, Carthaginian expeditions scout nearby shores while their
+settlers are aboard and reassess newly surveyed sites. They seek a viable
+first foothold in southern Iberia, Sardinia or western Sicily using the
+ordinary founding and movement rules.
 
 Both ancient XL starts schedule four independent cities: Merv in 600 BC,
 Anuradhapura in 400 BC, Palembang in AD 700 and Great Zimbabwe in AD 1100.
@@ -186,15 +197,64 @@ The distribution follows productive coastal regions, not a uniform ocean quota;
 [NOAA's upwelling overview](https://oceanexplorer.noaa.gov/ocean-fact/upwelling/)
 provides the ecological basis for the richer current systems.
 
-All 48 remaining floodplain tiles are flat desert beside a river. Invalid
-off-river copies normally retain their underlying terrain: nine outer Nile
-tiles remain desert. Fourteen tiles in explicitly reviewed Niger inland-delta,
-Mesopotamian and Indus alluvial fringes use plains to represent broader seasonal
-flood/grazing land. There is no automatic grassland upgrade. This avoids widening
-Egypt's narrow farming belt simply because a source floodplain was enlarged;
-see [FAO on Nile soils and irrigation](https://www.fao.org/4/y5863e/y5863e06.htm)
-and [USGS on the Niger's seasonal flood extent](https://eros.usgs.gov/earthshots/inland-delta-seasonal-flooding).
-Mineral placements avoid these alluvial tiles.
+Floodplain placement now follows selected middle/lower river corridors on flat
+**desert, plains and grassland**, rather than being limited to desert valleys.
+Every floodplain must border an actual river edge, including north/west edges
+stored on neighbouring tiles. Terrain, resources, rivers, cities, units and
+improvements are unchanged. There is no blanket fertile halo around rivers.
+
+| XL start | Floodplain tiles | Desert | Plains | Grassland |
+| --- | ---: | ---: | ---: | ---: |
+| 3000 BC | 259 | 73 | 63 | 123 |
+| 800 BC | 251 | 64 | 63 | 124 |
+
+The corridor catalogue covers the Nile, Tigris-Euphrates, Indus, Ganges and
+Brahmaputra, major Chinese and Southeast Asian lowland rivers, European river
+valleys, Niger/Senegal/Zambezi, the Mississippi-Missouri-Ohio, St Lawrence,
+Orinoco, Amazon and Parana-Paraguay. Corridors without eligible flat riverbanks
+receive no new feature: this pass does not flatten hills, drain marshes or open
+impassable terrain. Wetlands and other special features remain distinct.
+Eighty-one ordinary riparian forest/jungle tiles per start become floodplains;
+woodland-dependent resource sites, camps and lumbermills are preserved. Mineral
+deposits are not converted. Harappa's five permanently lost floodplains remain
+absent in 800 BC; the earlier start retains its authored ancient channels and
+farmland. Existing terrain differences between the dates are preserved.
+
+Refresh only this placement with
+`python tools/generate_large_world.py --floodplains-only`; this edits feature
+lines in both XL maps while retaining all scenario payloads. The full XL
+generator applies the same placement rules after the Harappan geography pass.
+Regenerating the 800 BC start inherits the finished 3000 BC geography and then
+applies its historical floodplain losses.
+
+This improves **alluvial river fertility**, rather than providing an accurate
+world soil map. [FAO's alluvial-landform overview](https://www.fao.org/4/y1899e/y1899e07.htm)
+distinguishes depositional floodplains from upper river reaches and wetlands.
+The Ukraine/black-earth belt, North American prairies, Pampas and loess regions
+also owe fertility to soils beyond active floodplains; see
+[FAO's steppe-soil overview](https://www.fao.org/4/y1899e/y1899e11.htm).
+A simple permanent **Fertile soil** feature now supplies +1 food on selected
+flat, open plains and grassland: 46 tiles in each XL start. These represent the
+Central European loess (14), Pontic black-earth belt (14), North American
+prairies (13), Pampas (1) and Chinese loess margin (4). Forty percent of eligible
+open tiles within the authored regional polygons are selected with a stable
+coordinate hash; existing forests, jungle, wetlands and floodplains are retained.
+The feature does not require a river and adds no production, commerce, health or
+fresh water. Farms, cottages and ordinary resource/technology bonuses continue
+to work. Fertile soil has no growth, depletion, seasonal states or technology
+unlock, and cannot coexist with another feature. This is a deliberately small,
+coarse representation of fertile soils, rather than a soil-productivity survey.
+
+Refresh it with `python tools/generate_large_world.py --fertile-soil-only`.
+The full XL generator places it after floodplains; the 800 BC generator inherits
+the finished placement. Rebuild its art with
+`.venv-art/Scripts/python.exe tools/build_fertile_soil_art.py`. The generated
+source, exact prompt and art provenance are in [art/fertile-soil](../art/fertile-soil/README.md).
+Dark brown humus and short green grass patches are blended transparently over
+existing terrain using a ground-level NIF, independently of river rendering.
+Terrain contouring, layering under improvements and in-game balance remain
+user-operated validation.
+
 Named rocky districts prefer existing local hills; nine small hills/outcrops are
 authored where no suitable hill exists. Routes, starts, improvements and valley
 terrain are protected from these relief edits. Oil, sedimentary basins, alluvial
@@ -205,6 +265,14 @@ upland sites, while Nile limestone and Suez oil remain flat where appropriate.
 [UCL's geology summary](https://www.ucl.ac.uk/museums-static/digitalegypt/geo/geology.html)
 and [Sinai material](https://www.ucl.ac.uk/museums-static/digitalegypt/sinai/index.html)
 support that regional distinction.
+
+Both XL starts separate the Odisha and Chota Nagpur iron sites from the lower
+Bengal delta, placing them farther west/southwest. Bengal coal moves west toward
+the Raniganj belt, while cotton and indigo move slightly inland. Rice, sugar and
+coastal fisheries remain in place; resource counts and availability dates are
+unchanged. These are coarse regional placements, following
+[Odisha's mineral districts](https://www.odishaminerals.gov.in/ResourceStatistics/MineralProduction1)
+and the [Raniganj coalfield location](https://www.coal.gov.in/sites/default/files/2022-06/29-06-2022-Draft-National-Coal-Logistics-plan.pdf).
 
 Fifteen source-footprint tiles in the Bolivian plateau belt retain their relief
 with open plains and no tropical jungle, protected from the overlapping Amazon
@@ -453,6 +521,9 @@ Evidence and authoring references:
 
 Athens starts at (109,67) on Attica's outer Aegean coast in XL. The Greek birth
 anchor and the 800 BC city, starting units and workers use this same tile.
+Greece gets one starting Settler in both scenarios. Sparta (105,65), Miletos
+(112,70) and Byzantion (110,73) appear as independent city-states after Greece's
+birth flips in 3000 BC XL and during setup in 800 BC XL.
 Sparta's nearby valley tile (106,65) is grassland with wheat representing
 Eurotas cereal farming; the surrounding hills and existing fishery remain.
 

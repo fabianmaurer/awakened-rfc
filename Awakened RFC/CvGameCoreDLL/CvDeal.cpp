@@ -11,6 +11,11 @@
 #include "CvGameTextMgr.h"
 #include "CvDLLInterfaceIFaceBase.h"
 #include "CvEventReporter.h"
+#if ARFC_ENABLE_REPORTING
+#include "CvDLLPythonIFaceBase.h"
+#include "CyArgsList.h"
+#include "ObserverPerformance.h"
+#endif
 
 // Public Functions...
 
@@ -111,11 +116,22 @@ void CvDeal::addTrades(CLinkList<TradeData>* pFirstList, CLinkList<TradeData>* p
 	bool bAlliance;
 	bool bSave;
 	int iValue;
-
-	if (isVassalTrade(pFirstList) && isVassalTrade(pSecondList))
-	{
-		return;
-	}
+    int iTributeItems = 0;
+    bool bNewTribute = false;
+    bool bExplicitPeace = false;
+    const CLinkList<TradeData>* offers[] = { pFirstList, pSecondList };
+    for (int i = 0; i < 2; ++i)
+    {
+        if (offers[i] == NULL) continue;
+        for (pNode = offers[i]->head(); pNode; pNode = offers[i]->next(pNode))
+        {
+            const TradeableItems eItem = pNode->m_data.m_eItemType;
+            if (eItem == TRADE_VASSAL || eItem == TRADE_SURRENDER) ++iTributeItems;
+            if (eItem == TRADE_SURRENDER) bNewTribute = true;
+            if (eItem == TRADE_PEACE_TREATY) bExplicitPeace = true;
+        }
+    }
+    if (iTributeItems > 1) return;
 
 	if (pFirstList != NULL)
 	{
@@ -145,47 +161,11 @@ void CvDeal::addTrades(CLinkList<TradeData>* pFirstList, CLinkList<TradeData>* p
 	TeamTypes eFirstTeam = GET_PLAYER(getFirstPlayer()).getTeam();
 	TeamTypes eSecondTeam = GET_PLAYER(getSecondPlayer()).getTeam();
 
-	if (atWar(eFirstTeam, eSecondTeam))
-	{
-		// free vassals of capitulating team before peace is signed
-		if (isVassalTrade(pSecondList))
-		{
-			for (int iI = 0; iI < MAX_TEAMS; iI++)
-			{
-				TeamTypes eLoopTeam = (TeamTypes) iI;
-				CvTeam& kLoopTeam = GET_TEAM(eLoopTeam);
-				if ((eLoopTeam != eFirstTeam) && (eLoopTeam != eSecondTeam))
-				{
-					if (kLoopTeam.isAlive() && kLoopTeam.isVassal(eSecondTeam))
-					{
-						GET_TEAM(eSecondTeam).freeVassal(eLoopTeam);
-						int iSecondSuccess = GET_TEAM(eFirstTeam).AI_getWarSuccess(eSecondTeam) + GC.getDefineINT("WAR_SUCCESS_CITY_CAPTURING") * GET_TEAM(eSecondTeam).getNumCities();
-						GET_TEAM(eFirstTeam).AI_setWarSuccess(eLoopTeam, std::max(iSecondSuccess, GET_TEAM(eFirstTeam).AI_getWarSuccess(eLoopTeam)));
-					}
-				}
-			}
-		}
-
-		if (isVassalTrade(pFirstList))
-		{
-			for (int iI = 0; iI < MAX_TEAMS; iI++)
-			{
-				TeamTypes eLoopTeam = (TeamTypes) iI;
-				CvTeam& kLoopTeam = GET_TEAM(eLoopTeam);
-				if ((eLoopTeam != eFirstTeam) && (eLoopTeam != eSecondTeam))
-				{
-					if (kLoopTeam.isAlive() && kLoopTeam.isVassal(eFirstTeam))
-					{
-						GET_TEAM(eFirstTeam).freeVassal(eLoopTeam);
-						int iFirstSuccess = GET_TEAM(eSecondTeam).AI_getWarSuccess(eFirstTeam) + GC.getDefineINT("WAR_SUCCESS_CITY_CAPTURING") * GET_TEAM(eFirstTeam).getNumCities();
-						GET_TEAM(eSecondTeam).AI_setWarSuccess(eLoopTeam, std::max(iFirstSuccess, GET_TEAM(eSecondTeam).AI_getWarSuccess(eLoopTeam)));
-					}
-				}
-			}
-		}
-
-		GET_TEAM(eFirstTeam).makePeace(eSecondTeam, !isVassalTrade(pFirstList) && !isVassalTrade(pSecondList));
-	}
+    const bool bWasAtWar = atWar(eFirstTeam, eSecondTeam);
+    if (bWasAtWar)
+    {
+        GET_TEAM(eFirstTeam).makePeace(eSecondTeam);
+    }
 	else
 	{
 		if (!isPeaceDealBetweenOthers(pFirstList, pSecondList))
@@ -244,6 +224,40 @@ void CvDeal::addTrades(CLinkList<TradeData>* pFirstList, CLinkList<TradeData>* p
 			}
 		}
 	}
+
+#if ARFC_ENABLE_REPORTING
+    if (bNewTribute && GC.getGameINLINE().isObserverAutoPlay() && !g_observerPerformance)
+    {
+        const PlayerTypes players[] = { getFirstPlayer(), getSecondPlayer() };
+        for (int i = 0; i < 2; ++i)
+        {
+            if (offers[i] == NULL) continue;
+            for (pNode = offers[i]->head(); pNode; pNode = offers[i]->next(pNode))
+            {
+                if (pNode->m_data.m_eItemType != TRADE_SURRENDER) continue;
+                const CvTeam& payer = GET_TEAM(GET_PLAYER(players[i]).getTeam());
+                if (payer.getTributeHegemon() != GET_PLAYER(players[1-i]).getTeam() ||
+                    payer.getTributeStartTurn() != GC.getGameINLINE().getGameTurn()) continue;
+                CyArgsList args;
+                args.add((int)players[i]);
+                args.add((int)players[1-i]);
+                args.add(payer.getTributeType());
+                args.add(bWasAtWar);
+                gDLL->getPythonIFace()->callFunction("CvEventInterface", "recordTributeTreaty", args.makeFunctionArgs());
+            }
+        }
+    }
+#endif
+    if (bWasAtWar && bNewTribute && !bExplicitPeace &&
+        (GET_TEAM(eFirstTeam).getTributeHegemon() == eSecondTeam || GET_TEAM(eSecondTeam).getTributeHegemon() == eFirstTeam))
+    {
+        TradeData peace;
+        setTradeItem(&peace, TRADE_PEACE_TREATY);
+        startTrade(peace, getFirstPlayer(), getSecondPlayer());
+        startTrade(peace, getSecondPlayer(), getFirstPlayer());
+        insertAtEndFirstTrades(peace);
+        insertAtEndSecondTrades(peace);
+    }
 
 	bAlliance = false;
 
@@ -769,20 +783,16 @@ bool CvDeal::startTrade(TradeData trade, PlayerTypes eFromPlayer, PlayerTypes eT
 		} 
 		break;
 
-	case TRADE_SURRENDER:
-	case TRADE_VASSAL:
-		if (trade.m_iData == 0)
-		{
-			startTeamTrade(trade.m_eItemType, GET_PLAYER(eFromPlayer).getTeam(), GET_PLAYER(eToPlayer).getTeam(), false);
-			GET_TEAM(GET_PLAYER(eFromPlayer).getTeam()).setVassal(GET_PLAYER(eToPlayer).getTeam(), true, TRADE_SURRENDER == trade.m_eItemType);
-		}
-		else
-		{
-			bSave = true;
-		}
-
-
-		break;
+    case TRADE_SURRENDER:
+    case TRADE_VASSAL:
+    {
+        CvTeam& payer = GET_TEAM(GET_PLAYER(eFromPlayer).getTeam());
+        const TeamTypes eHegemon = GET_PLAYER(eToPlayer).getTeam();
+        if ((trade.m_eItemType == TRADE_SURRENDER && payer.getTributeHegemon() == NO_TEAM) ||
+            (trade.m_eItemType == TRADE_VASSAL && payer.getTributeHegemon() == eHegemon))
+            payer.setTributeTreaty(eHegemon, trade.m_iData);
+        break;
+    }
 
 	case TRADE_PEACE:
 		GET_TEAM(GET_PLAYER(eFromPlayer).getTeam()).makePeace((TeamTypes)trade.m_iData);
@@ -1149,8 +1159,6 @@ bool CvDeal::isDual(TradeableItems eItem, bool bExcludePeace)
 bool CvDeal::hasData(TradeableItems eItem)
 {
 	return (eItem != TRADE_MAPS &&
-		eItem != TRADE_VASSAL &&
-		eItem != TRADE_SURRENDER &&
 		eItem != TRADE_INTELLIGENCE_COOPERATION &&
 		eItem != TRADE_OPEN_BORDERS &&
 		eItem != TRADE_DEFENSIVE_PACT &&
@@ -1165,7 +1173,7 @@ bool CvDeal::isGold(TradeableItems eItem)
 
 bool CvDeal::isVassal(TradeableItems eItem)
 {
-	return (eItem == TRADE_VASSAL || eItem == TRADE_SURRENDER);
+	return eItem == TRADE_SURRENDER;
 }
 
 bool CvDeal::isEndWar(TradeableItems eItem)

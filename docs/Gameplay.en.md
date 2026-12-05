@@ -15,13 +15,42 @@ Historical goals are currently disabled for all civilizations. They grant no
 rewards or historical victory, and the scoreboard no longer shows goal progress.
 Historical objectives described below are inactive.
 
+## Independent city territories (experimental)
+
+New XL games use the first Independent player for all ordinary Independent cities;
+the second slot remains defined and reserved. Existing saves are not converted.
+Each city can work only tiles inside its own cultural footprint. Overlap belongs
+to the nearest city, with founding order breaking ties; cities cannot exchange
+workable tiles through citizen allocation. Territory can change as cities grow,
+are founded, captured or destroyed.
+
+Hover over a visible Independent tile to see which city controls it. The map
+shows the shared faction border. War, technology and resources belong to the
+shared player.
+
+## Automatic turn ending
+
+Two toggles beside the end-turn button select mutually exclusive modes. **Auto**
+uses the standard behavior: finish unit orders and automatic moves, then end the
+turn, but wait for confirmation if no unit moved. **Force** also ends idle turns
+without that confirmation or the usual short delay. It still waits for units
+needing orders, pending popups and open city screens.
+
+The circular arrow selects Auto; the arrow with an exclamation mark selects Force.
+An active button glows green. Click it again for manual turn ending.
+Modes apply only to your local player for the current session; loading a game
+restores the behavior selected by the normal **Wait at End of Turn** option.
+These controls are hidden in hotseat and play-by-email games, which retain manual
+confirmation. Multiplayer turn completion uses the normal synchronized command.
+
 ## Administration and empire size
 
 Administration replaces stability penalties for city count, foreign territory
-and uncontrolled homeland cities. Base capacity is **50 on XL**, otherwise
-**33**. Writing, Code of Laws, Civil Service, Printing Press, Constitution,
-Radio and Computers each add **20 base capacity**. These bonuses
-add together, reaching +140 with all seven technologies; eras grant no capacity.
+and uncontrolled homeland cities. Base capacity is **40 on XL**, otherwise
+**33**. Code of Laws adds **35 base capacity**. Writing, Civil Service, Printing
+Press, Constitution, Radio and Computers each add **20 base capacity**. These
+bonuses add together, reaching +155 with all seven technologies. Eras grant no
+capacity.
 Known starting technologies also count. Civic and wonder percentages add together
 before modifying the technology-adjusted base.
 
@@ -72,27 +101,24 @@ contribution disappears immediately when capacity is sufficient again.
 City upkeep is **0.5 gold per point of administrative effort** plus the overload surcharge.
 Distance, colonies and corporations add no separate upkeep. Buildings reduce
 upkeep through their reductions to administrative effort.
+City upkeep is suspended during revolution or religious anarchy.
 
 Courthouses, Sacrificial Altars and Ziggurats reduce local effort by 20%; Rathaus
-and Delhi's replacement by 30%; Provincial Administration by 25%; Ikhanda by 5%;
+and Delhi's replacement by 30%; Ikhanda by 5%;
 Digital Administration by 15%. Reductions add without a hard cap, with normal
 building combinations limited to 50%. Pyramids and Great Library give +10%
 national capacity each; Versailles gives +15%.
 
 | Category | Capacity |
 | --- | --- |
-| Government | Tribal System −40%; Monarchy, Republic, Dictatorship and Democracy 0%. |
+| Government | Tribal System −25%; Monarchy, Republic, Dictatorship and Democracy 0%. |
 | Legitimacy | Despotism −10%, Theocratic Legitimacy +10%, Plutocracy −10%, Nationalism 0%, Rule of Law +20%. |
-| Economy | Self-sufficiency 0%, Slavery −10%, Serfdom +10%, Planned Economy −20%, Market Economy 0%. |
+| Economy | Self-sufficiency 0%, Slavery 0%, Serfdom +10%, Planned Economy −20%, Market Economy 0%. |
 | Military | Warrior Society −10%, Naval Warfare 0%, Feudal Retinues +10%, Professional Army +10%, Conscription −10%. |
 | Religion | All 0%; religion changes local effort instead. |
 
 Civilization-specific variants replace the generic value: **Pharaonic Kingship,
-Divine Kingship and Roman Legions 0%**, **Roman Republic +40%**, **Horde −10%**.
-Their existing special effects remain active. Organized Egyptian and Roman
-institutions do not inherit generic administration penalties. Early and late
-civic combinations can provide the same capacity bonus; technology provides
-progression.
+Divine Kingship 0%**, **Horde −10%**.
 
 State religion reduces effort by 5%, each foreign religion adds 10%. Without a
 state religion there is no religious adjustment. Tolerance removes both effects;
@@ -107,18 +133,53 @@ base capacity, known technology bonuses and active civic and wonder modifiers.
 Positive modifiers are green; negative
 modifiers are red. The breakdown scrolls when needed.
 
-Non-capital cities may join an existing own vassal or revive an available extinct
-civilization whose historical birth/flip area includes the city. Otherwise,
-only direct independence is offered. Future spawns and human slots are protected.
-Every release resets stored city culture for all civilizations to zero.
-The AI considers vassal releases after sustained 25% overload; independence
-requires at least 50% overload and receives half the release score.
-Voluntary administrative releases cause no city-loss stability shock or
-acquisition stability bonus and do not count toward the city-count collapse check.
+Non-capital cities may be released as independents. Administrative releases
+reset all stored city culture and cause no national city-loss stability shock.
 Automatic secession from lost connectivity retains the ordinary city-loss rules.
-There is no reintegration action. The map symbol also
-marks administration on civic cards and in the city screen. Runtime behavior,
-balance and multiplayer remain unverified.
+
+### Tributary treaties
+
+In diplomacy, a country can offer to become a tributary, including as a peace
+term. Each country keeps its own diplomacy, research, treasury, and armies.
+The treaty grants reciprocal military access and obliges the hegemon to defend
+the tributary against new attacks. Existing wars continue, and the guarantee
+does not apply when the tributary starts a war. The pair can go to war once any
+active peace treaty expires. War between them ends the tribute treaty.
+
+The country list shows other teams' military power relative to yours, rounded
+to one decimal. Stronger teams appear in red and weaker teams in green. You
+can always see your tributaries' ratios. Other countries follow demographics
+visibility. The tooltip names known protectors.
+
+The tribute type is fixed when signing. A tributary can offer to change it
+through diplomacy. AI hegemons weigh their attitude and their need for the new
+payment. In peacetime the AI requires a hegemon with at least 150% of the
+tributary's military power. Each reference turn beyond six adds five percentage
+points to that requirement. Travel uses the fastest route from a hegemon city
+to the tributary's capital, with access through both countries. Roads, harbors and
+transport technologies can shorten that journey. The AI needs a usable route.
+
+All levies are due on the same tenth turn. Two turns before payment, the
+tributary sees the quota and how much it could currently deliver. Gold uses
+average commerce before sliders. Military tribute accrues one unit per 40
+population per collection, with fractional units carried forward.
+Field units are selected before city garrisons. Food tribute is 25% of average
+base food yield per turn, apportioned by city yield and paid from food stores.
+The hegemon's fastest-growing cities receive it first. If the hegemon permits
+slavery, the tributary can send one slave per 25 population, rounded up, in
+place of that round's regular tribute. This costs local population.
+
+The hegemon sees one total receipt per collection. Once a treaty is 20 turns
+old, an AI tributary withholds an affordable payment if it has met the required
+power ratio for two consecutive collections. The threshold is based on the
+tributary's attitude toward the hegemon: 40% at Furious, 50% at Annoyed, 75% at
+Cautious, 90% at Pleased and 100% at Friendly. Falling below the threshold
+resets the count.
+
+Refusals and shortfalls worsen relations in proportion to the unpaid share.
+The hegemon can keep or cancel the treaty. Fully paid collections gradually
+improve relations. Explicit repudiation ends the treaty and costs the
+tributary 8 stability during its first 20 turns.
 
 During an active jihad event, administration penalties are suspended: no overload upkeep surcharge, stability loss or
 production penalty. The distance-based loss-of-control countdown pauses. The
@@ -136,11 +197,9 @@ and state-religion choices account for their actual overload effects.
 Road connections prioritize distant, populous cities, the capital and governor residences.
 For harbors and governor residences, the AI shortlists geographically
 promising locations, then evaluates the best candidate's actual travel-time
-and effort savings using the existing route network. After at least three
-reference turns at 25% or more overload, it may release a suitable peripheral
-city to a vassal, at most once per five reference turns. Capitals, holy cities
-and cities with world wonders are protected. Voluntary release requires an
-eligible vassal slot and avoids severely overloading the recipient.
+and effort savings using the existing route network. At sustained severe overload, the AI may release a suitable peripheral city as
+independent, at most once per five reference turns. Capitals, holy cities and
+cities with world wonders are protected.
 
 State-religion missionaries can target foreign religions in owned cities.
 Missionary demand accounts for these targets; removal weighs administrative
@@ -154,6 +213,9 @@ citizens matters more than adding spare happiness.
 These are planning heuristics; their balance has not been validated in-game.
 
 ## Apostolic council
+
+Papal State founding is temporarily paused in new games during the Roman
+balance review. The rules below describe the mechanic when enabled.
 
 The Apostolic Palace **cannot be constructed**. Once Christianity is present in
 the city of Rome at (60,44), the Papal State founding event becomes eligible:
@@ -497,6 +559,56 @@ Named unique powers apply independently of the shared cost baseline. China's
 melee and gunpowder units train at **1.5x speed**; Maya have **40% lower research
 costs through the Medieval era**; Persia gains **+2 stability per conquered city**.
 
+## Land battles
+
+Attacking commits the selected stack to the defenders' tile. Both armies
+deploy automatically. Infantry holds the front, ranged units can fire from
+the front or a support row, and siege engines can fire from the third row.
+Reserves replace units that fall or break. Move another stack onto the
+battle tile to reinforce between turns. A contested tile cannot be worked
+or entered by unrelated teams. A contested city pauses growth and production.
+
+Field frontage grows with the world era. Hills take away one regular lane,
+and forests, jungles, and marshes take away two. Guerrilla and Woodsman ranks
+let trained front-line units use extra lanes on the relevant terrain.
+City frontage depends on its remaining defenses. Bombarding them opens more
+lanes and removes cover from ranged defenders.
+
+Weapons deal damage from their attack, reduced by armour after penetration
+and then by cover for ranged fire. Melee rolls 75–125% and ranged fire rolls
+65–135% before armour. Ordinary infantry prefers the enemy opposite and
+can strike one lane inward. Cavalry can use wider flanks in open terrain
+and reach support units through gaps or severely wounded opponents.
+Forests, jungles, and marshes limit cavalry reach. Extra ranged reach opens
+neighbouring lanes and deeper rows. Siege fire can scatter into empty lanes
+and splash nearby units.
+
+Mounted archers and skirmishers can take open-ground wings, shoot one lane
+farther sideways, and gain cover until pinned. They deal quarter damage
+in melee.
+
+At the game-turn boundary, a new battle starts with approach fire. Then it
+resolves up to four rounds, each with a fire phase followed by shock.
+Fire can break units before melee. Unanswered damage hurts morale more
+than a blow returned to the same enemy. Nearby units share some of the loss.
+Eligible units recover some morale each round. A unit that breaks leaves
+the fighting for the rest of the battle.
+
+A side can withdraw together after heavy casualties or scatter in a rout.
+Routed troops can take further losses. The attacking winner advances onto
+the tile and can capture its city.
+
+The strength bar shows the army split from unit stats, deployment, health,
+and morale. Each visible active battle has its own bar above the tile.
+Battle playback zooms to the tile for participating players and
+updates that split as each phase plays. Skip advances past the current
+battle's playback.
+
+## Persia's opening war
+
+In both XL starts, Persia begins at war with Babylon if the two teams can go
+to war. Its field army has ten Immortals and four Chariots.
+
 ## Independent city development
 
 Workers, including automated workers and work boats, interrupt orders, retreat or reject dangerous routes when threatened by nearby Barbarians or major civilizations. They ignore Independent borders and units in these danger checks. Independent civilizations are recognized in any player slot, including the 900 AD Andalusian minors. Border-entry restrictions and enemy occupation still apply, and workers can still be captured.
@@ -511,9 +623,19 @@ remain until workers clear it with Iron Working.
 
 The 3000 BC start includes Independent Uruk at `(77, 38)`, population 4, with a Granary, Barracks, Walls, Monument and two defending Archers. Babylon keeps its start at `(76, 40)`; the mod's one-tile minimum city exclusion allows both cities to coexist. Uruk's Independent faction starts at peace with Babylon, overriding random initial wars; later wars remain possible, and Uruk must be acquired through normal gameplay. Shushan to the east is founded as a Barbarian city.
 
-In that start, early Egyptian frontier pressure consists of Nubian Warriors every 18 turns (first on turn 12) along the southern Nile approach: one Warrior in each of the first two scheduled waves, then two Warriors per wave, and one Libyan Warrior every 28 turns (first on turn 22) west of Egypt, ending after 850 BC. These named Barbarian raiders use pillage AI, approaching Egyptian cities when no nearby pillage or combat target is available instead of camping on defensive resource tiles or patrolling outside the borders. They spawn only on empty, uncultured land; expansion can close their entry areas. Heroic Gesture and Great Mediator cannot make peace with Natives, Celts, Independents or Barbarians, including through their apply/click callbacks. In-game balance and multiplayer behavior remain unverified.
+After the opening turn, both XL starts have a 5% chance each game turn to
+attempt to found one Barbarian frontier town. The game tries up to four
+existing settlements and looks for fertile, unclaimed land within eight tiles
+on the same landmass. A new town must be at least four tiles from any city
+and six tiles from the nearest Barbarian town. Capital sites and Bilsk's
+spawn site have a one-tile buffer. The founding roll respects No Barbarians.
+Towns get the usual starting garrison. Shushan and Bilsk retain their
+historical spawns.
 
-The AD 190–550 barbarian camel raids enter on the lower Mesopotamian approaches between `(77, 35)` and `(81, 41)`, shifting pressure toward Babylon and Susa and away from Jerusalem. Group size and spawn schedule are unchanged; entry tiles still require no culture, city or unit. This reduces nearby spawn pressure without preventing barbarian attacks or razing.
+Heroic Gesture and Great Mediator cannot make peace with Natives, Celts,
+Independents or Barbarians, including through their apply/click callbacks.
+
+The 3000 BC start schedules Independent Knossos. Both starts schedule Native La Venta and Chavín de Huántar and Independent Panormos between 790 and 700 BC, followed by Independent Ujjaini in central India. Independent Jinsha in Sichuan can appear around 1200 BC or in the opening turns of the 800 BC start. Existing borders, nearby cities and units can prevent these cities from forming.
 
 The two Independent factions use normal unit and building production costs, replacing the former 2x unit and 1.5x building penalties. Barbarian cities likewise use normal unit costs (removing the 40% surcharge) and retain full culture output even above four culture per turn (removing the 30% accumulation rule); their building costs already use the normal baseline. Their cities retain their full culture output, including above four culture per turn; the former 15% accumulation rule is removed.
 
@@ -539,13 +661,14 @@ technology's fixed XML cost reflects the former pacing for its own era:
 
 Costs round upward to whole research points. The old 8% discount is included
 in later-era prices for every civilization instead of changing with the turn.
-Mastery I uses the base cost and era of the unit's most expensive required
-technology; levels II and III cost 2x and 4x that base. Warriors require no tech
-and use a fallback base cost of 100. Unit production costs are unchanged. Other research modifiers
-and Maya's unique power still apply. These bands reproduce the old era-associated
-factors; actual research dates and integer rounding can differ from the old
-calendar-based prices. Gameplay and multiplayer validation remain user-operated
-and unverified; these rules target new games.
+These bands reproduce the old era-associated factors. Actual research dates and
+integer rounding can differ from the old calendar-based prices. Other research
+modifiers and Maya's unique power still apply.
+
+Unit mastery has its own [cost bands](UnitMastery.md) based on comparable units
+and the broad research scale of their era. Spearmen and Archers both start at 125
+base research. Levels II and III cost 2x and 4x the first level, and each unit's
+technology requirements determine when its mastery unlocks.
 
 ## Knowledge from conquest
 
@@ -566,6 +689,43 @@ Each city location can reward each team only once, including after razing and
 resettlement. Razing, relocation, gifts, trades and peaceful transfers grant no
 knowledge. Humans and AI follow the same rules. Pending rewards and location
 history are saved; in-game multiplayer behavior remains unverified.
+
+## Research and unit progression
+
+Research uses a common 99% cost factor on both game speeds. Each technology
+keeps its base price, so the cost still reflects its position and prerequisites.
+The added branches can increase the total cost of researching an era.
+
+| Technology | Prerequisites | Unlocks |
+| --- | --- | --- |
+| Militia | Hunting | Light Spearman, an inexpensive counter to cavalry that requires no metal |
+| Mounted Warfare | Horseback Riding | Light Cavalry, or Horse Archers for the Mongols and Xiongnu. Carthage keeps Numidian Cavalry. |
+| Armorsmithing | Feudalism, Iron Working, and Metal Casting | Heavy Swordsman, a strong infantry line unit that requires iron |
+| Siegecraft | Engineering | Trebuchets and Castles, including Spain's Citadel |
+| Chivalry | Guilds and Horseback Riding | Knights and the mounted replacements previously unlocked by Guilds |
+| Jurisprudence | Code of Laws | Courthouses and their civilization replacements |
+| Hydraulics | Mathematics | Aqueducts, their civilization replacements, and the Hanging Gardens. Required for Engineering. |
+| Maritime Trade | Sailing | Harbors, their civilization replacements, and the Great Lighthouse. Required for Compass. |
+
+Historical starting technology grants carry the mounted, siege, and courthouse
+splits forward for civilizations that already received the older prerequisite.
+Scripted starts that grant Engineering or Compass also grant Hydraulics or
+Maritime Trade, respectively.
+
+## Urban infrastructure
+
+A city supports three population without infrastructure. Each infrastructure
+tier adds three supported population. Cities can grow past that level by
+consuming two extra food each turn per population above it. Upgrades are built
+in order and cost `20 + 10 × tier²` base production each.
+
+Masonry, Hydraulics, Engineering, Chemistry, Medicine and Refrigeration
+unlock tiers I through VI. The capital can build one tier ahead, including
+tier VII after Refrigeration. Built tiers stay with the city through conquest or
+capital relocation. The ground paving shows the highest completed upgrade.
+
+Starting XL cities have enough infrastructure for their opening population.
+Harappa starts with Masonry, tier I in its Indus cities and tier II in its capital.
 
 ## Technology-based growth
 
@@ -814,7 +974,7 @@ ruler as embodying divine authority.
 
 | Civic | Required technology | Upkeep | Effects |
 | --- | --- | --- | --- |
-| **Tribal System** | None | None | +20% production for all units; -20% research; -40% administration capacity. |
+| **Tribal System** | None | None | +20% production for all units; -20% research; -25% administration capacity. |
 | **Monarchy** | Monarchy | Medium | Capital buildings give +1 culture and +1 commerce each. Capital world wonders give +1 happiness in all cities, capped at +3, including obsolete wonders. Enables inheritance events. Special espionage towards other monarchies. |
 | **Republic** | Code of Laws | Medium | Assigned non-slave specialists consume 1 less food. Free specialists and settled Great People are excluded. |
 | **Dictatorship** | Fascism | High | +20% production; no war weariness; -2 happiness in every city. |
@@ -894,9 +1054,25 @@ receives sheep. These permanent terrain changes apply to all five scenarios
 and also benefit later Mongolia. Modu's unit-building preference rises from
 35 to 50, his main war random threshold falls from 50 to 35 and his nearby
 enemy power threshold rises from 120% to 140%. Their starting army consists of
-**eight horse archers, four spearmen and two archers** (14 combat units, up from
-eight). Six horse archers are assigned to city attacks and two to pillaging.
-They also retain their starting settler and two workers.
+**eight Horse Archers, four Light Spearmen and two Archers**. Six Horse
+Archers are assigned to city attacks and two to pillaging. The Huns also
+start with Militia, one Settler and two Workers.
+
+The Mongol birth army includes six Keshiks, two Horse Archers, two Crossbowmen,
+one Longbowman, two Pikemen and two Catapults. The Pikemen provide a front line
+for the Catapults. The same army arrives if the Xiongnu inherit the Mongol birth.
+
+On both XL starts, the AI Huns send a European army into the Pontic steppe
+in AD 380 with ten city-attack Horse Archers and four pillagers. In AD 440,
+holding a city acquired during the campaign in the Pontic or Danubian region
+brings eight more city-attack Horse Archers, four pillagers and four Catapults.
+The army prioritizes the Danube and Balkans from that point, then Italy and Gaul
+as openings appear. Pillagers raid near the current objective and retain the
+Huns' recovery on pillage. Campaign orders expire in AD 530.
+
+The campaign AI chooses objectives without considering administrative capacity
+and keeps captured objectives. The cities add their usual administration costs,
+so overextension can weaken production and stability and lead to collapse.
 
 Tribal System and Conscription's production bonuses include workers, settlers,
 and missionaries. Conscription's food conversion is limited to military land units;
@@ -1144,6 +1320,54 @@ See [CivicStability.md](CivicStability.md) for the reasoning and save-game
 behavior, and [CivicEffects.md](CivicEffects.md) for implementation details.
 
 ## Civilization spawns and flips
+
+### Regional successor kingdoms
+
+Both XL starts use the same regional successions. Dates are applied on the
+first game turn at or after the listed year. In 490 the Franks, Visigoths,
+Ostrogoths and Vandals claim cores in Gaul, Iberia, Italy and Africa.
+Byzantine Africa (535), Lombard Italy (570) and the establishment of Wessex
+(600) follow. Arabia can take Carthage in 705 if it is still active. In 720
+Asturias and Al-Andalus establish separate cores in Iberia. The Carolingian
+settlement follows in 800, then the division into West and East Francia in
+843, England and Scotland in 925, the Holy Roman succession in 962, and
+Castile and Aragon in 1230. East Francia adopts the Holy Roman title under
+Christian monarchy from 962.
+
+The schedule grants a capital and nearby historical cities to each founding
+realm. A surviving realm can retain holdings outside the affected cores.
+A retiring realm can cede additional local cities within its region. The
+factions then fight and expand under ordinary game rules.
+
+All grants in a regional event are planned together. One turn before a
+transfer, a human losing cities can choose an available successor or stay
+with their state. The map is checked again on the event turn. If the player
+loses their last city, the available successor taking the most of their
+cities is the default. Contested takeovers prioritize displaced players,
+then the number of cities ceded and the existing player slot order.
+
+### The two Roman courts
+
+In either XL start, Rome can divide on the first turn at or after 395 AD,
+through 425 AD. Rome needs two cities on each side, including Constantinople
+in the East and an Italian city in the West. An eligible Rome receives a
+warning around 385 AD that lists the cities due to transfer.
+
+The Roman player continues as Western Rome, based in Rome or its largest
+Italian city. Eastern Rome starts under AI control at Constantinople and
+becomes available for multiplayer joining. It receives the eastern cities and
+their defending garrisons, Roman technology and a share of the treasury
+based on population. The two courts start at peace and receive a short
+grace period before stability can fragment them.
+
+Imperium Romanum ends by AD 395 even if Rome remains united. From AD 430,
+the original Roman state faces a growing stability penalty that peaks at −120
+from AD 490 to 510 and fades by AD 540. The ordinary civil-war rules determine
+whether Rome fragments. Eastern Rome does not receive this penalty.
+
+The XL division follows a provincial boundary through the Balkans and
+North Africa and continues east across the map. Roman holdings in the
+northeast and farther east pass to Constantinople as well.
 
 AI countries cannot offer or accept voluntary vassalization for **30 turns**
 after founding or restoration (`RFCMP_SPAWN_VASSAL_PROTECTION_TURNS`). This
@@ -1582,17 +1806,12 @@ mapped tiles, including traded maps, do not count. Exploration grants no Great
 General points. `SCOUT_EXPLORATION_XP_HUNDREDTHS` sets the rate in hundredths of XP
 per tile; 0 disables it. This change is intended for new games.
 
-## Early American tribal raids
+## Barbarian town raids
 
-Through AD 1600, settled North America, Mesoamerica and the Andes receive
-staggered barbarian raids: up to **two units every three turns per region**.
-Waves alternate between two warriors and a warrior with an archer, assigned to
-pillage. Each region stops adding raiders while it contains 12 barbarian units.
-Spawns use empty, unclaimed or barbarian land three to six tiles from an
-established major civilization's city on the same landmass, including jungle.
-The two tile rings around every city are excluded from spawning. Raids start
-at least eight turns after scenario start; new cities attract them after eight turns. Raids pause without eligible cities or spawn tiles, and respect No Barbarians.
-The later North American native resistance and Caribbean pirates remain active.
+Barbarian towns recruit land pillagers and coastal towns can train pirate
+ships. Capturing or razing a town cuts off the units it would have trained.
+Wildlife still spawns in the wilderness, and the European Hun and Indian Huna
+invasions still follow their historical schedules.
 
 Non-animal barbarian patrols favor enemy territory, then unclaimed border tiles.
 Barbarian attack and pillage units plunder their current enemy tile before
@@ -1987,6 +2206,10 @@ The Harappan Council is an abstraction for unknown leadership. Archaeological si
 names label the cities. The first implementation reuses existing leader, flag and
 unit art. Harappa has its own power and goals rather than India's no-anarchy power,
 religious victory or Huna event. There is no forced historical collapse.
+Around 1850 BC, the barbarian town of Pirak can appear in the Kachi Plain
+at `(137, 64)` if its site is available and barbarians are enabled. An Archer
+garrisons the town and two Axemen can raid nearby cities. The raid is a
+gameplay addition inspired by the real settlement.
 Hinduism and Buddhism can found in the Ganges belt `(146, 60)` to `(155, 69)`, with
 the existing Varanasi/Bodh Gaya preferences and technology/fallback dates. Ownership
 is unrestricted, so an independent or Harappan city in that belt can host a religion.
@@ -2005,7 +2228,7 @@ troops, technology and diplomacy, with its palace at Pataliputra.
 
 | Civilization | Birth | Capital site | Unique power |
 |---|---|---|---|
-| Magadha | 3000 BC | Pataliputra `(150, 65)` | Sacred Learning: Priests gain +1 research. |
+| Magadha | 3000 BC | Pataliputra `(150, 65)` | Sacred Learning: Priests gain +1 research, +1 Great Scientist point and -1 Great Prophet point. |
 | Chola | 850 AD | Thanjavur `(147, 52)` | Oceanic Networks: coastal cities gain one trade route. |
 | Delhi | 1200 AD | Delhi `(145, 65)` | Mounted Conquest: mounted units gain +25% city attack. |
 | Bengal | 1350 AD | Gaur `(154, 65)` | Delta Commerce: river tiles gain +1 commerce. |
@@ -2210,95 +2433,109 @@ uses synchronized gameplay randomness. Ruins tooltips show the recoverable
 count, and AI settlement evaluation gives known recoverable ruins a modest bonus.
 Gameplay and multiplayer behavior remain unverified.
 
-## River droughts on XL maps
+## Fertile soil
 
-Flood plains no longer reduce city health. On XL maps, connected river systems
-with flood plains can experience drought, regardless of their inhabitants. Rivers
-remain present for fresh-water health, commerce, crossings and trade. Their flood
-plains normally add 3 food; ordinary drought reduces this to 1. Severe drought
-forces an affected floodplain tile's total food to zero, including farms,
-resources, city-centre food, technologies and unique-power food bonuses. It also
-stops that river supplying irrigation. Ordinary desert flood plains consequently
-yield 3/4 food without/with a farm normally, 1/2 during ordinary drought and 0/0
-during severe drought. Ordinary drought also removes up to two food from the
-resource's combined natural and improvement bonuses. A wheat floodplain with a
-farm consequently falls from five to three food during ordinary drought, before
-other technology or unique-power bonuses. Egypt's Nile power still applies
-outside severe drought. Farms remain in place and recover. Other water sources
-can preserve irrigation, but cannot override zero food on a severely dry floodplain.
-Conditions are stored on individual river edges. A tile bordering several rivers
-uses its healthiest bordering river for both flood-plain food and its appearance:
-one normal river preserves the normal yield; ordinary plus severe drought gives
-ordinary drought yields. River irrigation stops only when every bordering river
-is in severe drought. Both banks of a changed edge update together.
+Fertile soil adds **1 food** on selected flat plains and grassland. It remains
+under farms and cottages, with normal resource and technology bonuses. It has
+no seasonal fluctuations, depletion, health bonus or technology requirement.
+It occupies the usual feature slot, so it does not stack with forests, jungle
+or floodplains. Both XL starts have the same 46 selected soil tiles in the
+European loess and black-earth belts, North American prairies, Pampas and China.
+Brown humus and green grass patches identify it; the tooltip shows the food.
 
-Each random event follows one continuous river path for a randomly chosen six to
-twelve segments, anchored beside flood plains. Random events remain at ordinary
-severity. Only segments beside existing flood plains dry out, and notifications
-point to flood plains. Reaches without remaining flood plains cannot start events.
-Only Harappa's scripted event can cause severe drought. Segment counts follow bends, not a
-radius across land. Upstream forks select one branch with synchronized seeded
-randomness. Downstream traversal follows the flow and never turns upstream into
-a tributary joining later. Distributaries likewise select one continuation.
-River ends, missing flow directions and previously visited segments shorten the
-reach. No event spreads through every tributary of a connected system.
+## Floodplain fertility on XL maps
 
-After 20 reference-calendar turns of initial protection, each eligible connected
-river system gets exactly one initiation roll per reference turn, including while
-other events are ongoing. Its chance is proportional to the current length of
-river bordering flood plains, with a minimum weight of three tile-edge segments.
-Each segment counts once, even with flood plains on both banks. Systems without
-remaining flood plains have zero chance. There is no long protected period after
-an event. Events can coexist; overlapping conditions take
-the worse stage on each edge, and consecutive events can prolong a local dry spell.
-Notifications of recovery use actual tile conditions so an ending event does not
-announce recovery where another drought is still active.
+Floodplains can occupy flat desert, plains or grassland beside rivers, without
+reducing city health. Their food is the greater of terrain food and current
+floodplain fertility; resources, improvements, technologies and named unique
+powers add their bonuses afterward. Existing authored floodplains remain in
+place; this does not automatically add floodplains to every river bank.
 
-Random events have two reference turns of advance warning, followed by
-four to seven turns of ordinary drought and then recovery to normal conditions.
-XL doubles these durations in engine turns; food consumption continues each
-engine turn. Notifications go to human owners of affected flood plains, and tile
-help explains current conditions.
+| Conditions | Fertility | Ordinary irrigated desert farm |
+| --- | ---: | ---: |
+| Normal | 3 | 4 food |
+| Weak flood | 2 | 3 food |
+| Drought | 1 | 1 food, because desert irrigation stops |
+| Strong flood | 4 | 5 food while the farm remains |
+| Extreme flood | 1 | 2 food while the farm remains |
 
-At game start, seeded branch and size choices produce a saved catalogue of local
-reaches. The shared initiation rate per weighted river segment is calibrated against that
-catalogue and the map's flood-plain tiles against a baseline of **3.5 food per
-farmed desert flood-plain tile per turn**, averaged over random events in the
-long run. The actual initiation rate is **half this calibrated rate**, making
-normal droughts rarer and raising long-run food output above that baseline.
-Duration and severity are unchanged. The calibration includes overlapping events
-and healthy second rivers. The initiation chance
-depends on the seeded catalogue and models ordinary random droughts only. The initial grace
-period and Harappa's historical drought are excluded from this stationary estimate.
-Resources, technology, unique powers and irrigation from other sources can raise
-actual food output; local tiles can differ from the map average. This is an
-analytical balance target, not an observed gameplay result.
+Drought disables irrigation on desert floodplains, including irrigation passed
+through them. Fresh-water health, river commerce, crossings and trade remain.
+Other terrain retains irrigation during drought. Resource, technology and
+unique-power bonuses are not suppressed by the fertility floor.
+
+Random events follow a seeded continuous path of six to twelve river segments,
+shortened by river ends or missing flow directions. Branches choose one channel;
+events never spread through every tributary. A drought or extreme flood has a
+small core of two to three segments; the rest of the reach has weak or strong
+flooding respectively. Conditions apply only to existing floodplains on the banks.
+After 4–6 actual game turns, the surroundings return to normal and the core
+changes to weak or strong flooding for another independently chosen 4–6 turns.
+Standalone weak and strong floods also last 4–6 actual turns. XL does not double
+these durations. Droughts and extreme floods have one turn of advance warning.
+
+Event starts use equal weights for weak and strong floods, with droughts half as
+common as weak floods and extreme floods half as common as strong floods
+(2:1:2:1). These are event frequencies, not percentages of affected tiles or turns.
+Each connected river system has at most one random event at a time. There are
+40 actual turns of opening protection and 12 protected turns after a drought or
+extreme-flood recovery. When eligible, a system's initiation chance per actual
+turn is 0.5% per segment bordering remaining floodplains, using a minimum weight
+of three segments and a maximum chance of 25%. These are initial balance values.
+
+Damage is rolled once per exposed improved tile at event onset: 5% in strong
+flooding, including the surroundings of an extreme flood, and 50% in the extreme
+core. Farms and other improvements are destroyed; towns, villages and hamlets
+lose one level, and cottages are destroyed. Roads and cities are unaffected.
+Recovery never rolls damage again, so rebuilding during strong-flood recovery is
+safe from that event. Extreme flooding pauses improvement construction and
+improvement upgrades, including cottage growth, while retaining accumulated work
+and growth progress. Queued worker builds resume when extreme flooding ends;
+paused work does not charge construction gold. Roads can still be built.
+
+Settlement and improvement AI use per-tile long-run expected yields derived from
+the saved reach catalogue, event weights, durations, warning and protection
+periods. Expectations are rounded to the DLL's integer yield precision. Planning
+includes the desert irrigation loss, but excludes historical events and the
+opening grace period; it assumes the evaluated improvement remains in place,
+rather than estimating worker replacement costs or permanent flood damage.
+Citizen assignment continues to use current yields. Independent river systems
+sharing a tile use the more disruptive state, in this order: extreme flood,
+drought, weak flood, strong flood, normal. This rule also combines their expected
+state distributions. Harappa's scripted drought takes precedence over random
+conditions throughout the affected Indus river systems during its historical sequence.
 
 The 3000 BC XL start adds early alluvial farmland and a narrow eastern
 distributary around the three Harappan cities. Their centres and shared
 floodplains are exposed together. Nearby grassland becomes plains, reducing
 food sources that would otherwise escape the drying. A historical sequence
-affects river edges in
-`(139, 60)`–`(145, 66)`, plus the joining river edge at `(138, 62)`:
-warning from 2100 BC, an abrupt onset of severe drought from 2000 BC,
-partial recovery from 1800 BC and an end to the scripted drought from 1700 BC.
-All 15 starting floodplain tiles in the Harappan homeland border this reach;
-random droughts can still delay their recovery.
+affects all surviving floodplains along the connected river systems crossing
+its homeland, including the lower Indus and tributaries. A warning begins in
+2100 BC. Severe drought covers this entire footprint from 2000 to 1800 BC,
+followed by weak flooding until 1700 BC. These fixed historical phases replace
+the short, local core-and-halo cycle used by random events. Scripted conditions
+override random fertility and suppress random flood damage across their active
+footprint. Starvation losses in the three original Indus cities accumulate
+through the recovery. If four or more population starve in the original capital
+or across at least two Indus cities by 1700 BC, AI Harappa fragments. Human
+Harappa keeps its loyal cities
+under the usual civil-war rule. Supplying the cities through the famine prevents
+this drought-driven breakup.
 Five added floodplains at `(141, 63)`, `(141, 66)`, `(142, 66)`,
-`(140, 62)` and `(141, 62)` disappear permanently from 1900 BC.
+`(140, 62)` and `(141, 62)` disappear permanently from 1950 BC.
 This includes Rakhigarhi's and Mohenjo-daro's centres. These tiles retain their
 desert substrate, rivers, farms and cities, but lose the floodplain food bonus.
 Recovery does not restore them. Harappa retains its added city-centre
 floodplain, and the original Indus floodplains remain.
-These dates and boundaries are gameplay approximations. The western/lower Indus
-farther south remains outside this scripted reach, though it can suffer random
-drought. This sequence depends on geography, not the survival or ownership of
-Harappa. The 800 BC XL start uses the reduced floodplain footprint and random
+These dates and boundaries are gameplay approximations. This sequence depends
+on geography, not the survival or ownership of Harappa. The 800 BC XL start
+uses the reduced floodplain footprint and random
 droughts without replaying this ancient sequence. Other maps retain
 ordinary flood-plain yields. No other historical droughts are scripted yet.
 
-Green, faded and dry ochre flood-plain textures distinguish the stages without
-changing river geometry. The dry source is
+Normal and wet states use the green floodplain texture; weak floods use the
+faded texture and drought uses dry ochre, without changing river geometry.
+Tile help identifies all five states. The dry source is
 `art/drought/FloodPlain_SevereDrought.png`, edited with the built-in imagegen tool
 from Civ4's flood-plain texture using the prompt: "Severe drought version; flat,
 homogeneous, fine-grained, tileable ochre/tan soil and dead vegetation; preserve

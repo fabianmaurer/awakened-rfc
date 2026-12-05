@@ -34,7 +34,11 @@ void CvDllTranslator::initializeTags(CvWString& szTagStartIcon, CvWString& szTag
 	aIconMap[L"[ICON_DEFENSIVEPACT]"] = std::wstring(1, (wchar)gDLL->getSymbolID(DEFENSIVE_PACT_CHAR));
 	aIconMap[L"[ICON_MAP]"] = std::wstring(1, (wchar)gDLL->getSymbolID(MAP_CHAR));
 	aIconMap[L"[ICON_OCCUPATION]"] = std::wstring(1, (wchar)gDLL->getSymbolID(OCCUPATION_CHAR));
-	aIconMap[L"[ICON_POWER]"] = std::wstring(1, (wchar)gDLL->getSymbolID(POWER_CHAR));
+	const int iPowerSymbol = gDLL->getSymbolID(POWER_CHAR);
+	aIconMap[L"[ICON_POWER]"] = std::wstring(1, (wchar)iPowerSymbol);
+	// The two land combat glyphs occupy the atlas cells immediately after POWER_CHAR.
+	aIconMap[L"[ICON_ARMOUR]"] = std::wstring(1, (wchar)(iPowerSymbol + 1));
+	aIconMap[L"[ICON_PENETRATION]"] = std::wstring(1, (wchar)(iPowerSymbol + 2));
 
 	aIconMap[L"[ICON_GOLD]"] = std::wstring(1, (wchar)GC.getCommerceInfo(COMMERCE_GOLD).getChar());
 	aIconMap[L"[ICON_RESEARCH]"] = std::wstring(1, (wchar)GC.getCommerceInfo(COMMERCE_RESEARCH).getChar());

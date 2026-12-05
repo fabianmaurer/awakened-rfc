@@ -1,7 +1,9 @@
 // playerAI.cpp
 
 #include "CvGameCoreDLL.h"
+#include "CvHistoricalCalendar.h"
 #include "CvAdministration.h"
+#include "CvHunCampaign.h"
 #include "CvUnitMastery.h"
 #include "ObserverPerformance.h"
 #include "FastLateGame.h"
@@ -36,6 +38,35 @@
 #define CIVIC_CHANGE_DELAY			(25)
 #define RELIGION_CHANGE_DELAY		(15)
 
+static int tributePreference(const CvPlayerAI& hegemon, int iType)
+{
+    switch (iType)
+    {
+    case CvTeam::TRIBUTE_GOLD:
+        return hegemon.AI_isFinancialTrouble() ? 9 : 5;
+    case CvTeam::TRIBUTE_MILITARY:
+        return GET_TEAM(hegemon.getTeam()).getAtWarCount(true) > 0 ? 8 : 3;
+    case CvTeam::TRIBUTE_FOOD:
+    {
+        int iLoop;
+        int surplus = 0;
+        for (CvCity* city = hegemon.firstCity(&iLoop); city; city = hegemon.nextCity(&iLoop))
+            surplus += city->foodDifference();
+        return surplus < hegemon.getNumCities() ? 7 : 3;
+    }
+    case CvTeam::TRIBUTE_SLAVES:
+        return hegemon.isCivic((CivicTypes)GC.getInfoTypeForString("CIVIC_SLAVERY")) ? 4 : 0;
+    default:
+        return 0;
+    }
+}
+
+static int preferredMilitaryTribute(const CvPlayerAI& hegemon)
+{
+    return tributePreference(hegemon, CvTeam::TRIBUTE_MILITARY) >
+        tributePreference(hegemon, CvTeam::TRIBUTE_GOLD) ? CvTeam::TRIBUTE_MILITARY : CvTeam::TRIBUTE_GOLD;
+}
+
 static bool isResearchingEndlessTech(const CvPlayer& kPlayer)
 {
     const TechTypes eTech = kPlayer.getCurrentResearch();
@@ -44,6 +75,162 @@ static bool isResearchingEndlessTech(const CvPlayer& kPlayer)
     return eTech != NO_TECH && GC.getTechInfo(eTech).isRepeat()
         && UnitMastery::unitForTech(eTech) == NO_UNIT
         && eTech != GC.getInfoTypeForString("TECH_MILITARY_RESEARCH");
+}
+
+static bool isRomanEasternObjective(const CvCity& city)
+{
+    const int x = city.getX_INLINE();
+    const int y = city.getY_INLINE();
+    // Balkans and Aegean, including the approaches through Epirus and Crete.
+    return (x >= 105 && x <= 115 && y >= 65 && y <= 77) ||
+        (x >= 103 && x <= 104 && y >= 70 && y <= 73) ||
+        (x >= 105 && x <= 113 && y >= 63 && y <= 64);
+}
+
+bool isPunicFoothold(int x, int y)
+{
+    return (x >= 81 && x <= 88 && y >= 65 && y <= 68) ||
+        (x >= 93 && x <= 95 && y >= 67 && y <= 69) ||
+        (x >= 96 && x <= 98 && y >= 65 && y <= 66);
+}
+
+static bool isRomanEgyptianObjective(const CvCity& city)
+{
+    const int x = city.getX_INLINE();
+    const int y = city.getY_INLINE();
+    return x >= 109 && x <= 116 && y >= 56 && y <= 60;
+}
+
+static const int ROMAN_EGYPT_CAMPAIGN_YEAR = -150;
+
+bool isAncientRomanNavalCampaign(const CvPlayer& player)
+{
+    if (player.getID() != ROME || player.isHuman() || historicalTurns(1) != 2)
+        return false;
+    const int year = GC.getGameINLINE().getGameTurnYear();
+    if (year < -400 || year > 0)
+        return false;
+
+    const int rivals[] = {CARTHAGE, GREECE, EGYPT};
+    for (unsigned int i = 0; i < sizeof(rivals) / sizeof(rivals[0]); ++i)
+    {
+        const CvPlayer& rival = GET_PLAYER((PlayerTypes)rivals[i]);
+        if (rival.isAlive() && (atWar(player.getTeam(), rival.getTeam()) ||
+            GET_TEAM(player.getTeam()).AI_isChosenWar(rival.getTeam())))
+            return true;
+    }
+    return false;
+}
+
+static bool isCityAt(const CvCity& city, const std::vector<int>& site)
+{
+    return site.size() == 2 && city.getX_INLINE() == site[0] && city.getY_INLINE() == site[1];
+}
+
+static void planMediterraneanWar(CvPlayerAI& player)
+{
+    CvTeamAI& team = GET_TEAM(player.getTeam());
+    if (team.isHuman() || team.isAVassal())
+        return;
+
+    const int year = GC.getGameINLINE().getGameTurnYear();
+    const bool ancient = year <= 0;
+    const bool punic = player.getID() == CARTHAGE;
+    if (punic ? (year < -650 || year > -250 || player.getNumCities() < 1)
+              : (year < -300 || player.getNumCities() < 2))
+        return;
+    if (ancient)
+    {
+        if (team.getAtWarCount(true) > (punic ? 0 : 1))
+            return;
+        for (int i = 0; i < MAX_CIV_TEAMS; ++i)
+            if (!team.isAtWar((TeamTypes)i) && team.AI_isChosenWar((TeamTypes)i))
+                return;
+    }
+
+    CvMap& map = GC.getMapINLINE();
+    const std::vector<int>& byzantion = scenarioGeographyValues("World.byzantion");
+    const std::vector<int>& carthage = scenarioGeographyValues("World.carthage");
+
+    const bool hasTransports = player.AI_countCargoSpace(UNITAI_ASSAULT_SEA) >= (punic ? 2 : 3);
+    TeamTypes target = NO_TEAM;
+    int bestValue = 0;
+    for (int i = 0; i < MAX_CIV_PLAYERS; ++i)
+    {
+        const CvPlayer& owner = GET_PLAYER((PlayerTypes)i);
+        if (!owner.isAlive() || owner.getTeam() == team.getID() ||
+            (!team.isAtWar(owner.getTeam()) && !team.canDeclareWar(owner.getTeam())))
+            continue;
+        if ((ancient && team.isAtWar(owner.getTeam())) || (punic && !owner.isMinorCiv()))
+            continue;
+        if (ancient && !owner.isMinorCiv() && team.AI_getAttitude(owner.getTeam()) >= ATTITUDE_PLEASED)
+            continue;
+        // A shared independent slot can have cities well outside this theater.
+        if (!owner.isMinorCiv() && GET_TEAM(owner.getTeam()).getDefensivePower(team.getID()) > team.getPower(true))
+            continue;
+        int cityLoop;
+        for (CvCity* city = owner.firstCity(&cityLoop); city; city = owner.nextCity(&cityLoop))
+        {
+            int priority = 0;
+            if (punic)
+            {
+                if (!city->plot()->isRevealed(team.getID(), false) || !city->plot()->isCoastalLand() ||
+                    !isPunicFoothold(city->getX_INLINE(), city->getY_INLINE()))
+                    continue;
+            }
+            else if (ancient)
+            {
+                if (!city->plot()->isRevealed(team.getID(), false))
+                    continue;
+                if (isCityAt(*city, carthage) || (owner.getID() == CARTHAGE && city->isCapital()))
+                    priority = 30;
+                else if (year >= -200 && isRomanEasternObjective(*city))
+                    priority = city->getX_INLINE() == 109 && city->getY_INLINE() == 67 ? 25 : 10;
+                else if (year >= ROMAN_EGYPT_CAMPAIGN_YEAR && isRomanEgyptianObjective(*city))
+                    priority = 15;
+                else
+                    continue;
+            }
+            else
+            {
+                if (!isRomanEasternObjective(*city))
+                    continue;
+                if (isCityAt(*city, byzantion))
+                    priority = 40;
+            }
+            int distance = MAX_INT;
+            int originLoop;
+            for (CvCity* origin = player.firstCity(&originLoop); origin; origin = player.nextCity(&originLoop))
+            {
+                const CvArea* land = origin->area();
+                if (land->getNumAIUnits(player.getID(), UNITAI_ATTACK_CITY) +
+                    land->getNumAIUnits(player.getID(), UNITAI_ATTACK) < (punic ? 2 : 3))
+                    continue;
+                const int landDistance = map.calculatePathDistance(origin->plot(), city->plot());
+                if (landDistance >= 0)
+                    distance = std::min(distance, landDistance);
+                CvArea* sea = origin->waterArea();
+                if ((ancient || hasTransports) && sea && city->plot()->isAdjacentToArea(sea))
+                    distance = std::min(distance, (hasTransports ? 5 : 12) + plotDistance(origin->getX_INLINE(), origin->getY_INLINE(),
+                        city->getX_INLINE(), city->getY_INLINE()));
+            }
+            if (distance > 40)
+                continue;
+            const int value = 41 - distance + priority;
+            if (value > bestValue)
+            {
+                bestValue = value;
+                target = owner.getTeam();
+            }
+        }
+    }
+    if (target != NO_TEAM && !team.isAtWar(target))
+    {
+        if (ancient)
+            team.AI_setWarPlan(target, WARPLAN_PREPARING_LIMITED);
+        else
+            team.declareWar(target, true, WARPLAN_LIMITED);
+    }
 }
 
 // statics
@@ -193,13 +380,6 @@ void CvPlayerAI::AI_reset(bool bConstructor)
 	m_iCivicTimer = 0;
 	m_iReligionTimer = 0;
 	m_iExtraGoldTarget = 0;
-	m_iRomanCampaignStallTurns = 0;
-	m_bRomanCampaignPreparing = false;
-#if ARFC_ENABLE_REPORTING
-	m_iRomanCampaignReadinessTurn = -1;
-	m_szRomanCampaignReadinessReason = "not_evaluated";
-	m_aiRomanCampaignReadiness.assign(13, -1);
-#endif
 
 	for (iI = 0; iI < NUM_UNITAI_TYPES; iI++)
 	{
@@ -359,6 +539,13 @@ void CvPlayerAI::AI_doTurnPre()
 	{
 		return;
 	}
+
+	if ((getID() == CARTHAGE ||
+		(getID() == ROME && isRomanGoldenAge() && GC.getGameINLINE().getGameTurnYear() < 395)) &&
+		historicalTurns(1) == 2)
+	{
+		planMediterraneanWar(*this);
+	}
 }
 
 
@@ -404,8 +591,13 @@ void CvPlayerAI::AI_doTurnUnitsPre()
     // starting-location recalculations remain immediate. Human players are
     // unchanged; a civilization with settlers refreshes more often.
     const bool fastSites = !isHuman() && fastLateGame();
+    // Early Punic voyages can sail past a newly surveyed island before the
+    // next scheduled refresh. Reassess known sites while an expedition is available.
+    const bool punicExpedition = fastSites && getID() == CARTHAGE && historicalTurns(1) == 2 &&
+        GC.getGameINLINE().getGameTurnYear() <= -250 && AI_getNumAIUnits(UNITAI_SETTLER_SEA) > 0 &&
+        AI_getNumAIUnits(UNITAI_SETTLE) > 0;
     const int settleInterval = fastSites && AI_totalUnitAIs(UNITAI_SETTLE) > 0 ? 8 : 16;
-    if (!fastSites || GC.getGameINLINE().getGameTurn() <= GC.getGameINLINE().getStartTurn() + 1 ||
+    if (!fastSites || punicExpedition || GC.getGameINLINE().getGameTurn() <= GC.getGameINLINE().getStartTurn() + 1 ||
         fastLateDue(getID(), settleInterval)) {
         observerPerformanceCount(fastSites ? "count.fast.foundRefresh" : "count.fast.foundRegularRefresh");
         AI_updateFoundValues();
@@ -634,7 +826,7 @@ void CvPlayerAI::AI_doPeace()
 									{
 										bool bOffered = false;
 
-										setTradeItem(&item, TRADE_SURRENDER);
+										setTradeItem(&item, TRADE_SURRENDER, preferredMilitaryTribute(GET_PLAYER((PlayerTypes)iI)));
 
 										if (canTradeItem((PlayerTypes)iI, item, true))
 										{
@@ -973,14 +1165,17 @@ void CvPlayerAI::AI_updateFoundValues(bool bStartingLoc) const
 			AI_updateCitySites(AI_getMinFoundValue(), iMaxCityCount);
 			// Keep one known coastal overseas opportunity in the shared site list,
 			// even when stronger home sites occupy the ordinary shortlist.
-			if (!isHuman() && !isMinorCiv() && getCapitalCity() != NULL &&
-				GET_TEAM(getTeam()).isHasTech((TechTypes)OPTICS))
+			const bool punicColonies = getID() == CARTHAGE && historicalTurns(1) == 2 &&
+				GC.getGameINLINE().getGameTurnYear() <= -250 && GET_TEAM(getTeam()).isHasTech((TechTypes)SAILING);
+			const bool hasOptics = GET_TEAM(getTeam()).isHasTech((TechTypes)OPTICS);
+			if (!isHuman() && !isMinorCiv() && getCapitalCity() != NULL && (hasOptics || punicColonies))
 			{
 				bool bHasOverseas = false;
 				for (int iSite = 0; iSite < AI_getNumCitySites(); ++iSite)
 				{
 					CvPlot* pSite = AI_getCitySite(iSite);
-					if (pSite->getArea() != getCapitalCity()->getArea() && pSite->isCoastalLand())
+					if (pSite->getArea() != getCapitalCity()->getArea() && pSite->isCoastalLand() &&
+						(hasOptics || isPunicFoothold(pSite->getX_INLINE(), pSite->getY_INLINE())))
 						bHasOverseas = true;
 				}
 				if (!bHasOverseas)
@@ -992,6 +1187,7 @@ void CvPlayerAI::AI_updateFoundValues(bool bStartingLoc) const
 						CvPlot* pCandidate = GC.getMapINLINE().plotByIndexINLINE(iPlot);
 						if (!pCandidate->isRevealed(getTeam(), false) || !pCandidate->isCoastalLand() ||
 							pCandidate->getArea() == getCapitalCity()->getArea() || AI_isPlotCitySite(pCandidate)) continue;
+						if (!hasOptics && !isPunicFoothold(pCandidate->getX_INLINE(), pCandidate->getY_INLINE())) continue;
 						int iFoundValue = pCandidate->getFoundValue(getID());
 						if (iFoundValue > iBestOverseasValue)
 						{
@@ -1304,7 +1500,23 @@ void CvPlayerAI::AI_conquerCity(CvCity* pCity)
 	int iRazeValue;
 	int iI;
 
-	if (canRaze(pCity) && !(isRomanRepublic() && isRomanProvince(pCity->getX_INLINE(), pCity->getY_INLINE())))
+    // Occupied campaign objectives add their normal administrative burden.
+    bool bHunObjective = false;
+    if (getID() == XIONGNU && !isHuman())
+    {
+        int iUnitLoop;
+        for (CvUnit* pUnit = firstUnit(&iUnitLoop); pUnit != NULL; pUnit = nextUnit(&iUnitLoop))
+        {
+            int x, y;
+            if (HunCampaign::getOrder(*pUnit, x, y) && x == pCity->getX_INLINE() && y == pCity->getY_INLINE() &&
+                stepDistance(x, y, pUnit->getX_INLINE(), pUnit->getY_INLINE()) <= 1)
+            {
+                bHunObjective = true;
+                break;
+            }
+        }
+    }
+	if (!bHunObjective && canRaze(pCity))
 	{
 	    iRazeValue = 0;
 		if (GC.getGameINLINE().getElapsedGameTurns() > 20)
@@ -1691,6 +1903,7 @@ int CvPlayerAI::AI_commerceWeight(CommerceTypes eCommerce, CvCity* pCity) const
 // Improved as per Blake - thanks!
 int CvPlayerAI::AI_foundValue(int iX, int iY, int iMinRivalRange, bool bStartingLoc) const
 {
+    CvFloodplainPlanningScope kFloodplainPlanning;
 	CvCity* pNearestCity;
 	CvArea* pArea;
 	CvPlot* pPlot;
@@ -2066,7 +2279,7 @@ int CvPlayerAI::AI_foundValue(int iX, int iY, int iMinRivalRange, bool bStarting
 
 					if (eFeature != NO_FEATURE)
 					{
-						aiYield[eYield] -= GC.getFeatureInfo(eFeature).getYieldChange(eYield);
+						aiYield[eYield] -= pLoopPlot->getFeatureYieldChange(eYield);
 						iBasePlotYield = std::max(iBasePlotYield, aiYield[eYield]);
 					}
 
@@ -2227,7 +2440,7 @@ int CvPlayerAI::AI_foundValue(int iX, int iY, int iMinRivalRange, bool bStarting
 
 						if (eFeature != NO_FEATURE)
 						{
-							if (GC.getFeatureInfo(eFeature).getYieldChange(YIELD_FOOD) < 0)
+							if (pLoopPlot->getFeatureYieldChange(YIELD_FOOD) < 0)
 							{
 								iResourceValue -= 30;
 							}
@@ -3070,12 +3283,16 @@ int CvPlayerAI::AI_foundValue(int iX, int iY, int iMinRivalRange, bool bStarting
 	int tempY = pPlot->getY_INLINE();
 
 
-	iValue *= getSettlerMapValue(getID(), GC.getMapINLINE().getGridHeightINLINE() - 1 - tempY, tempX);
+	int settlementWeight = getSettlerMapValue(getID(), GC.getMapINLINE().getGridHeightINLINE() - 1 - tempY, tempX);
+	if (getID() == CARTHAGE && !isHuman() && historicalTurns(1) == 2 && !bStartingLoc && !bAdvancedStart &&
+		GC.getGameINLINE().getGameTurnYear() <= -250 && pPlot->isCoastalLand() && isPunicFoothold(tempX, tempY))
+		settlementWeight = std::max(260, settlementWeight);
+	iValue *= settlementWeight;
 	iValue /= 100;
 
-	if (getSettlerMapValue(getID(), GC.getMapINLINE().getGridHeightINLINE() - 1 - tempY, tempX) <= 3)
+	if (settlementWeight <= 3)
 		iValue /= 2;
-	if (getSettlerMapValue(getID(), GC.getMapINLINE().getGridHeightINLINE() - 1 - tempY, tempX) <= 60)
+	if (settlementWeight <= 60)
 		iValue /= 2;
 	/*if (getSettlerMapValue(getID(), GC.getMapINLINE().getGridHeightINLINE() - 1 - tempY, tempX) >= 200) {
 		iValue *= 11;
@@ -3085,7 +3302,7 @@ int CvPlayerAI::AI_foundValue(int iX, int iY, int iMinRivalRange, bool bStarting
 		iValue *= 11;
 		iValue /= 10;
 	}*/
-	if (getSettlerMapValue(getID(), GC.getMapINLINE().getGridHeightINLINE() - 1 - tempY, tempX) > 60)
+	if (settlementWeight > 60)
 	//	iValue += GC.getGameINLINE().getSorenRandNum(1000, "Random Value");
 	{
 		//iValue *= 100 + GC.getASyncRand().get(40, "Random Value");
@@ -3165,6 +3382,26 @@ int CvPlayerAI::AI_militaryWeight(CvArea* pArea) const
 	return (pArea->getPopulationPerPlayer(getID()) + pArea->getCitiesPerPlayer(getID()) + 1);
 }
 
+
+bool CvPlayerAI::AI_isRomanConquestTarget(const CvCity& city) const
+{
+	if (getID() != ROME || isHuman() || city.getTeam() == getTeam() || historicalTurns(1) != 2)
+	{
+		return false;
+	}
+
+	if (city.getOwnerINLINE() == CARTHAGE && city.isCapital())
+	{
+		return true;
+	}
+
+	const std::vector<int>& carthage = scenarioGeographyValues("World.carthage");
+	const std::vector<int>& byzantion = scenarioGeographyValues("World.byzantion");
+	const int year = GC.getGameINLINE().getGameTurnYear();
+	return isCityAt(city, carthage) || isCityAt(city, byzantion) ||
+		(year <= 425 && isRomanEasternObjective(city)) ||
+		(year >= ROMAN_EGYPT_CAMPAIGN_YEAR && year <= 0 && isRomanEgyptianObjective(city));
+}
 
 int CvPlayerAI::AI_targetCityValue(CvCity* pCity, bool bRandomize, bool bIgnoreAttackers) const
 {
@@ -3377,16 +3614,6 @@ int CvPlayerAI::AI_targetCityValue(CvCity* pCity, bool bRandomize, bool bIgnoreA
 
 	
 
-	if (AI_isRomanCampaign())
-	{
-		CvCity* pCampaign = AI_romanCampaignTarget();
-		if (pCampaign != NULL && pCampaign->getTeam() == pCity->getTeam())
-		{
-			iValue *= 3;
-			if (pCampaign == pCity) iValue += 100;
-		}
-	}
-
 	// Recruitment makes developed first conquests especially valuable during jihad.
 	// Use the same population tiers as the reward; recaptures grant no troops.
 	if (AI_isArabianJihad() && pCity->getTeam() != getTeam())
@@ -3415,6 +3642,19 @@ int CvPlayerAI::AI_targetCityValue(CvCity* pCity, bool bRandomize, bool bIgnoreA
         if (pCity->isEverOwned(getID())) weight = std::max(50, weight);
         iValue = std::max(1, iValue * std::max(10, weight) / 100);
     }
+	if (AI_isRomanConquestTarget(*pCity))
+	{
+		iValue = std::max(1, iValue) * 3;
+	}
+	if (getID() == CARTHAGE && !isHuman() && historicalTurns(1) == 2 &&
+		GC.getGameINLINE().getGameTurnYear() <= -250 && pCity->getTeam() != getTeam() &&
+		pCity->plot()->isCoastalLand() && isPunicFoothold(pCity->getX_INLINE(), pCity->getY_INLINE()))
+		iValue = std::max(1, iValue) * 3;
+	// The Achaemenid army should prioritize Babylon over frontier territory.
+	if (getID() == PERSIA && !isHuman() && historicalTurns(1) == 2 &&
+		GC.getGameINLINE().getGameTurnYear() <= -400 && pCity->getTeam() != getTeam() &&
+		pCity->getX_INLINE() == 123 && pCity->getY_INLINE() == 65)
+		iValue = std::max(1, iValue) * 3;
 	if (bRandomize)
 	{
 		//iValue += GC.getGameINLINE().getSorenRandNum(((pCity->getPopulation() / 2) + 1), "AI Target City Value");
@@ -3774,7 +4014,7 @@ bool CvPlayerAI::AI_isFinancialTrouble() const
 	//if (getCommercePercent(COMMERCE_GOLD) > 50)
 	{
 		//Rhye - start
-		int iGameTurn = GC.getGameINLINE().getGameTurn() / historicalTurns(1);
+		int iGameTurn = historicalReferenceTurn(GC.getGameINLINE().getGameTurn());
 		if (iGameTurn == startingTurn[getID()] || iGameTurn == startingTurn[getID()] + 1 || iGameTurn == startingTurn[getID()] + 2)
 			return false;
 		if ((GET_PLAYER((PlayerTypes)CELTIA).getCivilizationType() == (CivilizationTypes)4 && iGameTurn <= 181+2) || 
@@ -3900,6 +4140,15 @@ TechTypes CvPlayerAI::AI_bestTech(int iMaxPathLength, bool bIgnoreCost, bool bAs
 	int iCityCount = getNumCities();
 	int iTeamCityCount = kTeam.getNumCities();
 
+	// Value the administration a growing Rome can actually research and use.
+	const bool bRomanAdministration = getID() == ROME && !isHuman() &&
+		historicalTurns(1) == 2 && !Administration::penaltiesSuspended(*this);
+	const int iRomanCapacity = bRomanAdministration ? Administration::capacity100(*this) : 0;
+	const int iRomanDemand = bRomanAdministration ? Administration::totalEffort100(*this) +
+		std::min(iRomanCapacity / 4, iCityCount * 150) : 0;
+	const int iRomanBurden = bRomanAdministration ? Administration::burdenValue(*this, iRomanDemand, iRomanCapacity) : 0;
+	const int iMedievalEra = iRomanBurden > 0 ? GC.getInfoTypeForString("ERA_MEDIEVAL") : -1;
+
 	int iBestValue = 0;
 	TechTypes eBestTech = NO_TECH;
 	
@@ -3987,6 +4236,17 @@ TechTypes CvPlayerAI::AI_bestTech(int iMaxPathLength, bool bIgnoreCost, bool bAs
 								iValue += iRandomFactor;
 
 								iValue += kTeam.getResearchProgress((TechTypes)iI);
+
+								if (iRomanBurden > 0 && GC.getTechInfo((TechTypes)iI).getEra() < iMedievalEra)
+								{
+									const int iCapacityPoints = Administration::capacityTechModifier((TechTypes)iI);
+									if (iCapacityPoints > 0)
+									{
+										const int iRelief = iRomanBurden - Administration::burdenValue(
+											*this, iRomanDemand, iRomanCapacity + 100 * iCapacityPoints);
+										iValue += 8 * iRelief;
+									}
+								}
 
 								if (GC.getTechInfo((TechTypes)iI).isExtraWaterSeeFrom())
 								{
@@ -5714,12 +5974,19 @@ void CvPlayerAI::AI_chooseResearch()
 //		lResult = -1;
 //		gDLL->getPythonIFace()->callFunction(PYGameModule, "AI_chooseTech", argsList.makeFunctionArgs(), &lResult);
 //		eBestTech = ((TechTypes)lResult);
-        // Catapults require Mathematics in this mod. Birth grants it to Rome;
-        // retain the correct prerequisite if a later Roman setup lacks it.
-        const TechTypes eMathematics = (TechTypes)GC.getInfoTypeForString("TECH_MATHEMATICS");
-        if (AI_isRomanCampaignPreparing() && !GET_TEAM(getTeam()).isHasTech(eMathematics) && pushResearch(eMathematics))
-            return;
         eBestTech = NO_TECH;
+        if (getID() == ROME && !isHuman() && historicalTurns(1) == 2 && getNumCities() >= 4)
+        {
+            const TechTypes eCodeOfLaws = (TechTypes)GC.getInfoTypeForString("TECH_CODE_OF_LAWS");
+            const int iCapacity = Administration::capacity100(*this);
+            const int iProjectedEffort = Administration::totalEffort100(*this) + 300 * getNumCities();
+            if (eCodeOfLaws != NO_TECH && !GET_TEAM(getTeam()).isHasTech(eCodeOfLaws) &&
+                iProjectedEffort * 4 >= iCapacity * 3 && canEverResearch(eCodeOfLaws) &&
+                findPathLength(eCodeOfLaws, false) <= 3)
+            {
+                eBestTech = eCodeOfLaws; // pushResearch queues any missing prerequisites.
+            }
+        }
 //Speed: End Modify
 		//Rhye - end
 
@@ -5840,7 +6107,7 @@ bool CvPlayerAI::AI_demandRebukedSneak(PlayerTypes ePlayer) const
 
 	if (GC.getGameINLINE().getSorenRandNum(100, "AI Demand Rebuked") < GC.getLeaderHeadInfo(getPersonalityType()).getDemandRebukedSneakProb())
 	{
-		if (GET_TEAM(getTeam()).getPower(true) > GET_TEAM(GET_PLAYER(ePlayer).getTeam()).getDefensivePower())
+		if (GET_TEAM(getTeam()).getPower(true) > GET_TEAM(GET_PLAYER(ePlayer).getTeam()).getDefensivePower(getTeam()))
 		{
 			return true;
 		}
@@ -5863,7 +6130,7 @@ bool CvPlayerAI::AI_demandRebukedWar(PlayerTypes ePlayer) const
 	// needs to be async because it only happens on the computer of the player who is in diplomacy...
 	if (GC.getASyncRand().get(100, "AI Demand Rebuked ASYNC") < GC.getLeaderHeadInfo(getPersonalityType()).getDemandRebukedWarProb())
 	{
-		if (GET_TEAM(getTeam()).getPower(true) > GET_TEAM(GET_PLAYER(ePlayer).getTeam()).getDefensivePower())
+		if (GET_TEAM(getTeam()).getPower(true) > GET_TEAM(GET_PLAYER(ePlayer).getTeam()).getDefensivePower(getTeam()))
 		{
 			if (GET_TEAM(getTeam()).AI_isAllyLandTarget(GET_PLAYER(ePlayer).getTeam()))
 			{
@@ -6996,6 +7263,29 @@ bool CvPlayerAI::AI_goldDeal(const CLinkList<TradeData>* pList) const
 
 bool CvPlayerAI::AI_considerOffer(PlayerTypes ePlayer, const CLinkList<TradeData>* pTheirList, const CLinkList<TradeData>* pOurList, int iChange) const
 {
+    const CvPlayerAI& payer = GET_PLAYER(ePlayer);
+    for (CLLNode<TradeData>* offer = pTheirList->head(); offer; offer = pTheirList->next(offer))
+    {
+        const TradeData& item = offer->m_data;
+        if (item.m_eItemType == TRADE_VASSAL || item.m_eItemType == TRADE_SURRENDER)
+        {
+            if (!payer.canTradeItem(getID(), item, item.m_eItemType == TRADE_SURRENDER)) return false;
+            for (CLLNode<TradeData>* cost = pOurList->head(); cost; cost = pOurList->next(cost))
+            {
+                if (cost->m_data.m_eItemType != TRADE_PEACE_TREATY) return false;
+            }
+            if (item.m_eItemType == TRADE_VASSAL)
+            {
+                const int current = GET_TEAM(payer.getTeam()).getTributeType();
+                const int change = tributePreference(*this, item.m_iData) - tributePreference(*this, current);
+                return AI_getAttitude(ePlayer) >= ATTITUDE_CAUTIOUS &&
+                    (change >= 0 || (change >= -2 && AI_getAttitude(ePlayer) >= ATTITUDE_PLEASED));
+            }
+            return atWar(getTeam(), payer.getTeam()) ||
+                (AI_getAttitude(ePlayer) >= ATTITUDE_CAUTIOUS &&
+                 (!payer.isHuman() || canProtectTributary(payer)));
+        }
+    }
 	CLLNode<TradeData>* pNode;
 	int iThreshold;
 
@@ -9560,7 +9850,7 @@ int CvPlayerAI::AI_unitValue(UnitTypes eUnit, UnitAITypes eUnitAI, CvArea* pArea
 	case UNITAI_SPY_SEA:
 		iValue += (iCombatValue / 2);
 		iValue += (GC.getUnitInfo(eUnit).getMoves() * 200);
-		iValue += ((GC.getUnitInfo(eUnit).getCargoSpace() + getRomanCargoBonus(eUnit)) * 300);
+		iValue += (GC.getUnitInfo(eUnit).getCargoSpace() * 300);
 		break;
 
 	case UNITAI_CARRIER_SEA:
@@ -10628,49 +10918,9 @@ int CvPlayerAI::AI_civicValue(CivicTypes eCivic) const
 		}
 		iValue += iBuildings * 5 + std::min(3, iWonders) * getNumCities() * 8;
 	}
-	if (eCivic == GC.getInfoTypeForString("CIVIC_REPUBLIC") && !kCivic.isRomanRepublicVariant(getCivilizationType()))
+	if (eCivic == GC.getInfoTypeForString("CIVIC_REPUBLIC"))
 		for (pLoopCity = firstCity(&iLoop); pLoopCity != NULL; pLoopCity = nextCity(&iLoop))
 			iValue += std::max(0, pLoopCity->getSpecialistPopulation() - pLoopCity->getSpecialistCount((SpecialistTypes)GC.getInfoTypeForString("SPECIALIST_SLAVE"))) * 6;
-	if (kCivic.isRomanRepublicVariant(getCivilizationType()))
-	{
-		for (pLoopCity = firstCity(&iLoop); pLoopCity != NULL; pLoopCity = nextCity(&iLoop))
-		{
-			if (pLoopCity->getOccupationTimer() > 0) iValue += 8;
-		}
-		if (getCurrentEra() <= GC.getInfoTypeForString("ERA_CLASSICAL")) iValue += getNumCities() * 8;
-	}
-	if (kCivic.isRomanLegionsVariant(getCivilizationType()))
-	{
-		int iAncient = 0, iMilitary = 0;
-		for (int iUnit = 0; iUnit < GC.getNumUnitClassInfos(); ++iUnit)
-		{
-			UnitTypes eUnit = (UnitTypes)GC.getCivilizationInfo(getCivilizationType()).getCivilizationUnits(iUnit);
-			if (eUnit == NO_UNIT || !canTrain(eUnit)) continue;
-			const CvUnitInfo& kUnit = GC.getUnitInfo(eUnit);
-			if (kUnit.getDomainType() != DOMAIN_LAND || kUnit.getCombat() <= 0) continue;
-			++iMilitary;
-			if (kUnit.getUnitCombatType() == GC.getInfoTypeForString("UNITCOMBAT_MELEE") ||
-				kUnit.getUnitCombatType() == GC.getInfoTypeForString("UNITCOMBAT_SIEGE")) ++iAncient;
-		}
-		const int iShare = (100 * iAncient) / std::max(1, iMilitary);
-		for (pLoopCity = firstCity(&iLoop); pLoopCity != NULL; pLoopCity = nextCity(&iLoop))
-			iValue += (50 * pLoopCity->getBaseYieldRate(YIELD_PRODUCTION) * iWarmongerPercent * iShare) /
-				(bWarPlan ? 150000 : 250000);
-		// Value logistics under the candidate civic, even when it is not active.
-		for (pLoopCity = firstCity(&iLoop); pLoopCity != NULL; pLoopCity = nextCity(&iLoop))
-			if (pLoopCity->isCoastal(GC.getMIN_WATER_SIZE_FOR_OCEAN()))
-			{
-				bool bCanBuildFleet = false;
-				for (int iUnit = 0; iUnit < GC.getNumUnitClassInfos(); ++iUnit)
-				{
-					UnitTypes eUnit = (UnitTypes)GC.getCivilizationInfo(getCivilizationType()).getCivilizationUnits(iUnit);
-					if (isRomanLogisticsUnit(eUnit) && pLoopCity->canTrain(eUnit)) bCanBuildFleet = true;
-				}
-				if (bCanBuildFleet) iValue += pLoopCity->getBaseYieldRate(YIELD_PRODUCTION) / (bWarPlan ? 2 : 4);
-			}
-		// Candidate supply benefit: current expense is already halved when active.
-		iValue += calculateUnitSupply() * (isRomanLegions() ? 8 : 4);
-	}
 	if (kCivic.isDivineKingshipVariant(getCivilizationType()))
 	{
 		const BuildingTypes eObelisk = (BuildingTypes)GC.getInfoTypeForString("BUILDING_EGYPTIAN_OBELISK");
@@ -10857,20 +11107,8 @@ int CvPlayerAI::AI_civicValue(CivicTypes eCivic) const
 	{
 		iValue += (getNumCities() * 8 * AI_getHappinessWeight(isCivic(eCivic) ? -iTempValue : iTempValue, 1)) / 100;
 	}
-	int iExperienceShare = 100;
-	if (kCivic.isRomanLegionsVariant(getCivilizationType()))
-	{
-		int iMelee = 0, iMilitary = 0, iUnitLoop;
-		for (CvUnit* pUnit = firstUnit(&iUnitLoop); pUnit != NULL; pUnit = nextUnit(&iUnitLoop))
-		{
-			if (pUnit->getDomainType() != DOMAIN_LAND || !pUnit->canFight()) continue;
-			++iMilitary;
-			if (pUnit->getUnitCombatType() == GC.getInfoTypeForString("UNITCOMBAT_MELEE")) ++iMelee;
-		}
-		iExperienceShare = (100 * iMelee) / std::max(1, iMilitary);
-	}
 	if (!kCivic.isHordeVariant(getCivilizationType()))
-		iValue += (kCivic.getFreeExperience() * getNumCities() * (bWarPlan ? 8 : 5) * iWarmongerPercent * iExperienceShare) / 10000;
+		iValue += (kCivic.getFreeExperience() * getNumCities() * (bWarPlan ? 8 : 5) * iWarmongerPercent) / 100;
 	iValue += ((kCivic.getWorkerSpeedModifier() * AI_getNumAIUnits(UNITAI_WORKER)) / 15);
 	iValue += ((kCivic.getImprovementUpgradeRateModifier() * getNumCities()) / 50);
 	iValue += (kCivic.getMilitaryProductionModifier() * getNumCities() * iWarmongerPercent) / (bWarPlan ? 300 : 500 );
@@ -12396,321 +12634,8 @@ bool CvPlayerAI::AI_isArabianJihad() const
 	return !isHuman() && isArabianJihadActive();
 }
 
-bool CvPlayerAI::AI_isRomanCampaign() const
-{
-	// Campaign direction ends after the ancient imperial expansion window.
-	// Civic benefits themselves remain available to human and AI Rome.
-	return !isHuman() && isRomanLegions() && getCapitalCity() != NULL &&
-		GC.getGameINLINE().getGameTurnYear() < 300;
-}
-
-bool CvPlayerAI::AI_isRomanCampaignExclusive() const
-{
-	// A stalled special planner must not lock out normal war selection forever.
-	return AI_isRomanCampaign() && GET_TEAM(getTeam()).getNumMembers() == 1 &&
-		m_iRomanCampaignStallTurns < 30;
-}
-
-void CvPlayerAI::AI_romanCampaignRequirements(const CvCity* pTarget, int& iAttackers, int& iSiege) const
-{
-	// Unobserved garrisons use a modest fallback, not a fixed ten-unit army.
-	iAttackers = 6;
-	iSiege = 1;
-	if (pTarget == NULL || !pTarget->plot()->isVisible(getTeam(), false)) return;
-	int iDefenders = 0;
-	for (CLLNode<IDInfo>* pNode = pTarget->plot()->headUnitNode(); pNode != NULL; pNode = pTarget->plot()->nextUnitNode(pNode))
-	{
-		CvUnit* pUnit = ::getUnit(pNode->m_data);
-		if (pUnit->getTeam() == pTarget->getTeam() && pUnit->canDefend() &&
-			pUnit->getDomainType() == DOMAIN_LAND && !pUnit->isCargo() &&
-			!pUnit->isInvisible(getTeam(), false)) ++iDefenders;
-	}
-	const int iDefense = pTarget->getDefenseModifier(false);
-	iSiege = (iDefense >= 60 || iDefenders >= 5) ? 2 : ((iDefense > 20 || iDefenders >= 3) ? 1 : 0);
-	const int iNonSiege = std::max(4, std::min(8, iDefenders + 2));
-	iAttackers = iNonSiege + iSiege;
-}
-
-bool CvPlayerAI::AI_isRomanCampaignPreparing() const
-{
-	return AI_isRomanCampaign() && GET_TEAM(getTeam()).getNumMembers() == 1 &&
-		m_bRomanCampaignPreparing && !AI_isFinancialTrouble();
-}
-
-// Use the existing passable-plot distance finder for strategic route choice.
-// Actual units still validate access, danger and movement on their own paths.
-static CvPlot* romanCampaignWaterPlot(const CvCity* pCity, int iWaterArea)
-{
-	for (int i = 0; i < NUM_DIRECTION_TYPES; ++i)
-	{
-		CvPlot* pPlot = plotDirection(pCity->getX_INLINE(), pCity->getY_INLINE(), (DirectionTypes)i);
-		if (pPlot != NULL && pPlot->isWater() && pPlot->getArea() == iWaterArea && !pPlot->isImpassable()) return pPlot;
-	}
-	return NULL;
-}
-
-int CvPlayerAI::AI_romanCampaignRoute(const CvCity* pTarget, CvCity*& pPort) const
-{
-	pPort = NULL;
-	if (!AI_isRomanCampaign() || pTarget == NULL) return -1;
-	int iLand = MAX_INT, iSea = MAX_INT, iLoop;
-	CvCity* pBestPort = NULL;
-	CvArea* pWater = pTarget->waterArea();
-	CvPlot* pLanding = pWater != NULL ? romanCampaignWaterPlot(pTarget, pWater->getID()) : NULL;
-	for (CvCity* pCity = firstCity(&iLoop); pCity != NULL; pCity = nextCity(&iLoop))
-	{
-		if (pCity->isOccupation()) continue;
-		if (pCity->getArea() == pTarget->getArea())
-		{
-			const int iDistance = GC.getMapINLINE().calculatePathDistance(pCity->plot(), pTarget->plot());
-			if (iDistance >= 0) iLand = std::min(iLand, iDistance);
-		}
-		if (pLanding == NULL || pCity->getArea() != getCapitalCity()->getArea() ||
-			!pCity->isCoastal(GC.getMIN_WATER_SIZE_FOR_OCEAN()) || AI_isPlotDanger(pCity->plot(), 2)) continue;
-		CvPlot* pStart = romanCampaignWaterPlot(pCity, pWater->getID());
-		if (pStart == NULL) continue;
-		const int iDistance = GC.getMapINLINE().calculatePathDistance(pStart, pLanding);
-		// Four steps allow for assembly/landing; prefer land when costs tie.
-		if (iDistance >= 0 && iDistance + 4 < iSea)
-		{
-			iSea = iDistance + 4;
-			pBestPort = pCity;
-		}
-	}
-	if (iSea < iLand) { pPort = pBestPort; return iSea; }
-	return iLand == MAX_INT ? -1 : iLand;
-}
-
-CvCity* CvPlayerAI::AI_romanCampaignPort(const CvCity* pTarget) const
-{
-	CvCity* pPort;
-	AI_romanCampaignRoute(pTarget, pPort);
-	return pPort;
-}
-
-CvCity* CvPlayerAI::AI_romanCampaignTarget() const
-{
-	if (!AI_isRomanCampaign()) return NULL;
-	const CvTeamAI& kTeam = GET_TEAM(getTeam());
-	CvCity* pBest = NULL;
-	int iBest = 0;
-	const bool bCommitted = kTeam.getAnyWarPlanCount(true) > 0;
-	for (int iPlayer = 0; iPlayer < MAX_CIV_PLAYERS; ++iPlayer)
-	{
-		const CvPlayer& kOther = GET_PLAYER((PlayerTypes)iPlayer);
-		if (!kOther.isAlive() || kOther.getTeam() == getTeam() ||
-			!kTeam.isHasMet(kOther.getTeam())) continue;
-		if (bCommitted && kTeam.AI_getWarPlan(kOther.getTeam()) == NO_WARPLAN &&
-			!kTeam.isAtWar(kOther.getTeam())) continue;
-		if (!kTeam.isAtWar(kOther.getTeam()) && !kTeam.canDeclareWar(kOther.getTeam())) continue;
-		// Do not plan around a friendship the normal AI considers binding.
-		if (!kTeam.isAtWar(kOther.getTeam()) && !kOther.isMinorCiv() &&
-			AI_getAttitude((PlayerTypes)iPlayer) >= ATTITUDE_FRIENDLY) continue;
-		int iLoop;
-		for (CvCity* pCity = kOther.firstCity(&iLoop); pCity != NULL; pCity = kOther.nextCity(&iLoop))
-		{
-			if (!pCity->isRevealed(getTeam(), false)) continue;
-			const int iStage = getRomanProvinceStage(pCity->getX_INLINE(), pCity->getY_INLINE());
-			if (iStage == 0) continue;
-			CvCity* pPort;
-			const int iDistance = AI_romanCampaignRoute(pCity, pPort);
-			if (iDistance < 0) continue;
-			int iScore = 160 - iStage * 20 - iDistance * 3 + std::min(12, pCity->getPopulation());
-			if (kTeam.isAtWar(kOther.getTeam())) iScore += 80;
-			if (iScore > iBest) { iBest = iScore; pBest = pCity; }
-		}
-	}
-	return pBest;
-}
-
-
-#if ARFC_ENABLE_REPORTING
-int CvPlayerAI::AI_getRomanCampaignReadiness(int iIndex) const
-{
-	if (iIndex == 13) return m_iRomanCampaignReadinessTurn;
-	return iIndex >= 0 && iIndex < (int)m_aiRomanCampaignReadiness.size() ? m_aiRomanCampaignReadiness[iIndex] : -1;
-}
-
-const CvString& CvPlayerAI::AI_getRomanCampaignReadinessReason() const
-{
-	return m_szRomanCampaignReadinessReason;
-}
-
-void CvPlayerAI::AI_recordRomanCampaign(const char* szReason, const CvCity* pTarget, const CvCity* pPort,
-	int iRequiredAttackers, int iRequiredSiege, int iAttackers, int iSiege, int iCargo, int iEscorts,
-	int iAttackStrength, int iDefenseStrength) const
-{
-	if (!GC.getGameINLINE().isObserverAutoPlay() || g_observerPerformance) return;
-	int aiDetails[13] = {pTarget != NULL ? pTarget->getX_INLINE() : -1,
-		pTarget != NULL ? pTarget->getY_INLINE() : -1,
-		pPort != NULL ? pPort->getX_INLINE() : -1, pPort != NULL ? pPort->getY_INLINE() : -1,
-		iRequiredAttackers, iRequiredSiege, iAttackers, iSiege, iCargo, iEscorts,
-		iAttackStrength, iDefenseStrength, m_iRomanCampaignStallTurns};
-	// Cache the actual decision; the authenticated observer pulls it at end turn.
-	// No Python callback, repeated scoring, RNG work or serialized diagnostic state.
-	m_aiRomanCampaignReadiness.assign(aiDetails, aiDetails + 13);
-	m_szRomanCampaignReadinessReason = szReason;
-	m_iRomanCampaignReadinessTurn = GC.getGameINLINE().getGameTurn();
-}
-
-#endif
-void CvPlayerAI::AI_doRomanCampaign()
-{
-	CvTeamAI& kTeam = GET_TEAM(getTeam());
-	m_bRomanCampaignPreparing = false;
-	if (!AI_isRomanCampaign() || kTeam.isAVassal() || kTeam.getNumMembers() != 1)
-	{
-		m_iRomanCampaignStallTurns = 0;
-		if (getCivilizationType() == GC.getInfoTypeForString("CIVILIZATION_ROME"))
-			AI_recordRomanCampaign(!AI_isRomanCampaign() ? "campaign_inactive" : (kTeam.isAVassal() ? "vassal" : "shared_team"));
-		return;
-	}
-	// Cheap archers hold quiet cities; legions become campaign troops only
-	// once those replacements are physically present. Leave exposed cities alone.
-	const UnitTypes eArcher = (UnitTypes)GC.getInfoTypeForString("UNIT_ARCHER");
-	const UnitTypes ePraetorian = (UnitTypes)GC.getInfoTypeForString("UNIT_ROME_PRAETORIAN");
-	int iRecruitLoop;
-	for (CvUnit* pRecruit = firstUnit(&iRecruitLoop); pRecruit != NULL; pRecruit = nextUnit(&iRecruitLoop))
-	{
-		if (pRecruit->isCargo() || pRecruit->plot()->getOwnerINLINE() != getID()) continue;
-		CvCity* pCity = pRecruit->plot()->getPlotCity();
-		if (pCity != NULL && (pCity->isOccupation() || pCity->AI_isDanger())) continue;
-		if (pRecruit->getUnitType() == eArcher && pCity != NULL)
-		{
-			pRecruit->AI_setUnitAIType(UNITAI_CITY_DEFENSE);
-			if (pRecruit->getGroup()->getNumUnits() > 1) pRecruit->joinGroup(NULL);
-		}
-		if (pRecruit->getUnitType() != ePraetorian || pRecruit->AI_getUnitAIType() == UNITAI_ATTACK_CITY) continue;
-		if (pCity != NULL)
-		{
-			int iArchers = 0;
-			for (CLLNode<IDInfo>* pNode = pCity->plot()->headUnitNode(); pNode != NULL; pNode = pCity->plot()->nextUnitNode(pNode))
-			{
-				CvUnit* pGuard = ::getUnit(pNode->m_data);
-				if (pGuard->getOwnerINLINE() == getID() && pGuard->getUnitType() == eArcher && !pGuard->isCargo() && pGuard->canDefend())
-				{
-					pGuard->AI_setUnitAIType(UNITAI_CITY_DEFENSE);
-					if (pGuard->getGroup()->getNumUnits() > 1) pGuard->joinGroup(NULL);
-					++iArchers;
-				}
-			}
-			if (iArchers < pCity->AI_minDefenders()) continue;
-		}
-		else if (AI_getPlotDanger(pRecruit->plot(), 2, false) ||
-			pRecruit->getGroup()->countNumUnitAIType(UNITAI_SETTLE) > 0) continue;
-		pRecruit->AI_setUnitAIType(UNITAI_ATTACK_CITY);
-	}
-	const bool bCommitted = kTeam.getAnyWarPlanCount(true) > 0 || kTeam.getAtWarCount(true) > 0;
-	if (bCommitted) m_iRomanCampaignStallTurns = 0;
-	else m_iRomanCampaignStallTurns = std::min(30, m_iRomanCampaignStallTurns + 1);
-	CyArgsList args;
-	args.add((int)getID());
-	// Native callbacks resolve entry-point modules, not arbitrary helper modules.
-	// CvEventInterface imports the Roman helper through Python's normal loader.
-	// A failed lookup/call must never masquerade as a gameplay prerequisite.
-	if (!gDLL->getPythonIFace()->moduleExists("CvEventInterface", true))
-	{
-		AI_recordRomanCampaign("prerequisite_module_load_failed");
-		return;
-	}
-	long lReady = -999;
-	if (!gDLL->getPythonIFace()->callFunction("CvEventInterface", "canRomanCampaign", args.makeFunctionArgs(), &lReady))
-	{
-		AI_recordRomanCampaign("prerequisite_callback_failed");
-		return;
-	}
-	if (lReady != 1)
-	{
-		const char* szReason = "prerequisite_result_invalid";
-		switch (lReady)
-		{
-		case -2: szReason = "ineligible_player"; break;
-		case -3: szReason = "stability"; break;
-		case -4: szReason = "plague"; break;
-		case -5: szReason = "capital"; break;
-		case -6: szReason = "italian_occupation"; break;
-		}
-		AI_recordRomanCampaign(szReason);
-		return;
-	}
-	if (AI_isFinancialTrouble()) { AI_recordRomanCampaign("finances"); return; }
-	// Fallback opens normal war selection without abandoning a viable expedition.
-	m_bRomanCampaignPreparing = true;
-	if (bCommitted) { AI_recordRomanCampaign("major_war_or_plan"); return; }
-	CvCity* pTarget = AI_romanCampaignTarget();
-	if (pTarget == NULL) { AI_recordRomanCampaign("no_target"); return; }
-	int iRequiredAttackers, iRequiredSiege;
-	AI_romanCampaignRequirements(pTarget, iRequiredAttackers, iRequiredSiege);
-	int iLoop;
-	for (CvCity* pCity = firstCity(&iLoop); pCity != NULL; pCity = nextCity(&iLoop))
-		if ((pCity->isCapital() || pCity->AI_isDanger()) && !pCity->AI_isDefended())
-		{
-			AI_recordRomanCampaign("garrison", pTarget, NULL, iRequiredAttackers, iRequiredSiege);
-			return;
-		}
-	CvCity* pPort = AI_romanCampaignPort(pTarget);
-	const bool bOverseas = pPort != NULL;
-	int iAttackers = 0, iSiege = 0, iCargo = 0, iEscorts = 0, iAttackStrength = 0;
-	for (CvUnit* pUnit = firstUnit(&iLoop); pUnit != NULL; pUnit = nextUnit(&iLoop))
-	{
-		// An overseas expedition must be assembled at its actual embarkation port.
-		if (bOverseas && pUnit->plot() != pPort->plot()) continue;
-		if (pUnit->AI_getUnitAIType() == UNITAI_ATTACK_CITY && pUnit->getDomainType() == DOMAIN_LAND)
-		{
-			++iAttackers;
-			iAttackStrength += pUnit->currCombatStr(NULL, NULL);
-			if (pUnit->getUnitCombatType() == GC.getInfoTypeForString("UNITCOMBAT_SIEGE")) ++iSiege;
-		}
-		if (pUnit->AI_getUnitAIType() == UNITAI_ASSAULT_SEA) iCargo += pUnit->cargoSpace();
-		if (pUnit->AI_getUnitAIType() == UNITAI_ESCORT_SEA) ++iEscorts;
-	}
-	// Judge the intended theater using visible defenders, not the opponent's
-	// worldwide power. Rome accepts a 20% local strength disadvantage.
-	int iDefenseStrength = 0;
-	for (int iDX = -2; iDX <= 2; ++iDX)
-	{
-		for (int iDY = -2; iDY <= 2; ++iDY)
-		{
-			CvPlot* pPlot = plotXY(pTarget->getX_INLINE(), pTarget->getY_INLINE(), iDX, iDY);
-			if (pPlot == NULL || !pPlot->isVisible(getTeam(), false)) continue;
-			for (CLLNode<IDInfo>* pNode = pPlot->headUnitNode(); pNode != NULL; pNode = pPlot->nextUnitNode(pNode))
-			{
-				CvUnit* pDefender = ::getUnit(pNode->m_data);
-				if (pDefender->getTeam() == pTarget->getTeam() && pDefender->canDefend() &&
-					pDefender->getDomainType() == DOMAIN_LAND && !pDefender->isCargo() &&
-					!pDefender->isInvisible(getTeam(), false))
-					iDefenseStrength += pDefender->currCombatStr(pPlot, NULL);
-			}
-		}
-	}
-	const char* szBlock = NULL;
-	if (iAttackers < iRequiredAttackers) szBlock = "attackers";
-	else if (iSiege < iRequiredSiege) szBlock = "siege";
-	else if (iAttackers - iSiege < iRequiredAttackers - iRequiredSiege) szBlock = "non_siege_attackers";
-	else if (bOverseas && iCargo < iRequiredAttackers) szBlock = "transport_capacity";
-	else if (iAttackStrength * 100 < iDefenseStrength * 80) szBlock = "local_strength";
-	if (szBlock != NULL)
-	{
-		AI_recordRomanCampaign(szBlock, pTarget, pPort, iRequiredAttackers, iRequiredSiege,
-			iAttackers, iSiege, iCargo, iEscorts, iAttackStrength, iDefenseStrength);
-		return;
-	}
-	if (!kTeam.isAtWar(pTarget->getTeam()) && kTeam.AI_getWarPlan(pTarget->getTeam()) == NO_WARPLAN)
-	{
-		kTeam.AI_setWarPlan(pTarget->getTeam(), WARPLAN_PREPARING_TOTAL);
-		m_iRomanCampaignStallTurns = 0;
-		AI_recordRomanCampaign("war_plan_started", pTarget, pPort, iRequiredAttackers, iRequiredSiege,
-			iAttackers, iSiege, iCargo, iEscorts, iAttackStrength, iDefenseStrength);
-	}
-	else AI_recordRomanCampaign("engaged", pTarget, pPort, iRequiredAttackers, iRequiredSiege,
-		iAttackers, iSiege, iCargo, iEscorts, iAttackStrength, iDefenseStrength);
-	pTarget->area()->setTargetCity(getID(), pTarget);
-}
-
-
 void CvPlayerAI::AI_doMilitary()
 {
-	AI_doRomanCampaign();
 	if (GET_TEAM(getTeam()).getAnyWarPlanCount(true) == 0)
 	{
 		while (AI_isFinancialTrouble() && (calculateUnitCost() > 0))
@@ -13504,32 +13429,10 @@ void CvPlayerAI::AI_doDiplo()
 
 											if (!bOffered)
 											{
-												setTradeItem(&item, TRADE_VASSAL);
-
-												// Seek a trusted, substantially stronger protector only under a concrete military threat.
-												CvTeamAI& kOfferTeam = GET_TEAM(getTeam());
-												CvTeamAI& kMasterTeam = GET_TEAM(GET_PLAYER((PlayerTypes)iI).getTeam());
-												const int iOurPower = std::max(1, kOfferTeam.getPower(true));
-												bool bNeedsProtection = false;
-												if ((__int64)kMasterTeam.getPower(false) >= (__int64)2 * iOurPower &&
-												    kOfferTeam.AI_getAttitude(kMasterTeam.getID()) >= ATTITUDE_PLEASED)
-												{
-												    for (int iThreat = 0; iThreat < MAX_CIV_TEAMS && !bNeedsProtection; ++iThreat)
-												    {
-												        CvTeamAI& kThreat = GET_TEAM((TeamTypes)iThreat);
-												        if (!kThreat.isAlive() || kThreat.isMinorCiv() || kThreat.getID() == getTeam() ||
-												            kThreat.getID() == kMasterTeam.getID() || !kOfferTeam.isHasMet(kThreat.getID()) ||
-												            kThreat.isVassal(getTeam()) || kOfferTeam.isVassal(kThreat.getID())) continue;
-												        const int iThreatPower = kThreat.getPower(true);
-												        if (kOfferTeam.isAtWar(kThreat.getID()))
-												            bNeedsProtection = iThreatPower > iOurPower;
-												        else
-												            bNeedsProtection = (__int64)2 * iThreatPower >= (__int64)3 * iOurPower &&
-												                kThreat.AI_isLandTarget(getTeam()) && kThreat.AI_getAttitude(getTeam()) <= ATTITUDE_ANNOYED;
-												    }
-												}
-												if (bNeedsProtection && canTradeItem((PlayerTypes)iI, item, true) &&
-												    GC.getGameINLINE().getSorenRandNum(4 * historicalTurns(1), "AI offer voluntary vassalage") == 0)
+												setTradeItem(&item, TRADE_SURRENDER, preferredMilitaryTribute(GET_PLAYER((PlayerTypes)iI)));
+												if (canTradeItem((PlayerTypes)iI, item) &&
+												    GC.getGameINLINE().getSorenRandNum(4 * historicalTurns(1), "AI offer tributary treaty") == 0 &&
+												    (!GET_PLAYER((PlayerTypes)iI).isHuman() || getTradeDenial((PlayerTypes)iI, item) == NO_DENIAL))
 												{
 													ourList.clear();
 													theirList.clear();
@@ -13543,7 +13446,7 @@ void CvPlayerAI::AI_doDiplo()
 															AI_changeContactTimer(((PlayerTypes)iI), CONTACT_PERMANENT_ALLIANCE, GC.getLeaderHeadInfo(getPersonalityType()).getContactDelay(CONTACT_PERMANENT_ALLIANCE));
 															pDiplo = new CvDiploParameters(getID());
 															FAssertMsg(pDiplo != NULL, "pDiplo must be valid");
-															pDiplo->setDiploComment((DiploCommentTypes)GC.getInfoTypeForString("AI_DIPLOCOMMENT_OFFER_VASSAL"));
+															pDiplo->setDiploComment((DiploCommentTypes)GC.getInfoTypeForString("AI_DIPLOCOMMENT_OFFER_DEAL"));
 															pDiplo->setAIContact(true);
 															pDiplo->setOurOfferList(theirList);
 															pDiplo->setTheirOfferList(ourList);
@@ -13553,24 +13456,7 @@ void CvPlayerAI::AI_doDiplo()
 													}
 													else
 													{
-														bool bAccepted = true;
-														TeamTypes eMasterTeam = GET_PLAYER((PlayerTypes)iI).getTeam();
-														for (int iTeam = 0; iTeam < MAX_CIV_TEAMS; iTeam++)
-														{
-															if (GET_TEAM((TeamTypes)iTeam).isAlive())
-															{
-															if (iTeam != getTeam() && iTeam != eMasterTeam && atWar(getTeam(), (TeamTypes)iTeam) && !atWar(eMasterTeam, (TeamTypes)iTeam))
-															{
-																if (GET_TEAM(eMasterTeam).AI_declareWarTrade((TeamTypes)iTeam, getTeam(), false) != NO_DENIAL)
-																{
-																	bAccepted = false;
-																	break;
-																}
-															}
-														}
-														}
-
-														if (bAccepted)
+														if (GET_PLAYER((PlayerTypes)iI).AI_considerOffer(getID(), &ourList, &theirList))
 														{
 															GC.getGameINLINE().implementDeal(getID(), ((PlayerTypes)iI), &ourList, &theirList);
 														}
@@ -13837,7 +13723,7 @@ void CvPlayerAI::AI_doDiplo()
 									{
 										if (GET_TEAM(getTeam()).canDeclareWar(GET_PLAYER((PlayerTypes)iI).getTeam()) && !GET_TEAM(getTeam()).AI_isSneakAttackPreparing(GET_PLAYER((PlayerTypes)iI).getTeam()))
 										{
-											if (GET_TEAM(GET_PLAYER((PlayerTypes)iI).getTeam()).getDefensivePower() < GET_TEAM(getTeam()).getPower(true))
+											if (GET_TEAM(GET_PLAYER((PlayerTypes)iI).getTeam()).getDefensivePower(getTeam()) < GET_TEAM(getTeam()).getPower(true))
 											{
 												if (AI_getAttitude((PlayerTypes)iI) <= GC.getLeaderHeadInfo(GET_PLAYER((PlayerTypes)iI).getPersonalityType()).getDemandTributeAttitudeThreshold())
 												{
@@ -13879,7 +13765,7 @@ void CvPlayerAI::AI_doDiplo()
 									{
 										if (GET_TEAM(getTeam()).canDeclareWar(GET_PLAYER((PlayerTypes)iI).getTeam()) && !GET_TEAM(getTeam()).AI_isSneakAttackPreparing(GET_PLAYER((PlayerTypes)iI).getTeam()))
 										{
-											if (GET_TEAM(GET_PLAYER((PlayerTypes)iI).getTeam()).getDefensivePower() < GET_TEAM(getTeam()).getPower(true))
+											if (GET_TEAM(GET_PLAYER((PlayerTypes)iI).getTeam()).getDefensivePower(getTeam()) < GET_TEAM(getTeam()).getPower(true))
 											{
 												if (AI_getAttitude((PlayerTypes)iI) <= GC.getLeaderHeadInfo(GET_PLAYER((PlayerTypes)iI).getPersonalityType()).getDemandTributeAttitudeThreshold())
 												{
@@ -13917,7 +13803,7 @@ void CvPlayerAI::AI_doDiplo()
 									{
 										if (GET_TEAM(getTeam()).canDeclareWar(GET_PLAYER((PlayerTypes)iI).getTeam()) && !GET_TEAM(getTeam()).AI_isSneakAttackPreparing(GET_PLAYER((PlayerTypes)iI).getTeam()))
 										{
-											if (GET_TEAM(GET_PLAYER((PlayerTypes)iI).getTeam()).getDefensivePower() < GET_TEAM(getTeam()).getPower(true))
+											if (GET_TEAM(GET_PLAYER((PlayerTypes)iI).getTeam()).getDefensivePower(getTeam()) < GET_TEAM(getTeam()).getPower(true))
 											{
 												if (AI_getAttitude((PlayerTypes)iI) <= GC.getLeaderHeadInfo(GET_PLAYER((PlayerTypes)iI).getPersonalityType()).getDemandTributeAttitudeThreshold())
 												{
@@ -13977,7 +13863,7 @@ void CvPlayerAI::AI_doDiplo()
 									{
 										if (GET_TEAM(getTeam()).canDeclareWar(GET_PLAYER((PlayerTypes)iI).getTeam()) && !GET_TEAM(getTeam()).AI_isSneakAttackPreparing(GET_PLAYER((PlayerTypes)iI).getTeam()))
 										{
-											if (GET_TEAM(GET_PLAYER((PlayerTypes)iI).getTeam()).getDefensivePower() < GET_TEAM(getTeam()).getPower(true))
+											if (GET_TEAM(GET_PLAYER((PlayerTypes)iI).getTeam()).getDefensivePower(getTeam()) < GET_TEAM(getTeam()).getPower(true))
 											{
 												if (AI_getAttitude((PlayerTypes)iI) <= GC.getLeaderHeadInfo(GET_PLAYER((PlayerTypes)iI).getPersonalityType()).getDemandTributeAttitudeThreshold())
 												{
@@ -14686,14 +14572,7 @@ void CvPlayerAI::read(FDataStreamBase* pStream)
 	pStream->Read(&m_iCivicTimer);
 	pStream->Read(&m_iReligionTimer);
 	pStream->Read(&m_iExtraGoldTarget);
-	pStream->Read(&m_iRomanCampaignStallTurns);
-	pStream->Read(&m_bRomanCampaignPreparing);
 	// Diagnostic caches are transient and never restored from saves.
-#if ARFC_ENABLE_REPORTING
-	m_iRomanCampaignReadinessTurn = -1;
-	m_szRomanCampaignReadinessReason = "not_evaluated";
-	m_aiRomanCampaignReadiness.assign(13, -1);
-#endif
 
 	pStream->Read(&m_iStrategyHash);
 	pStream->Read(&m_iStrategyHashCacheTurn);
@@ -14771,8 +14650,6 @@ void CvPlayerAI::write(FDataStreamBase* pStream)
 	pStream->Write(m_iCivicTimer);
 	pStream->Write(m_iReligionTimer);
 	pStream->Write(m_iExtraGoldTarget);
-	pStream->Write(m_iRomanCampaignStallTurns);
-	pStream->Write(m_bRomanCampaignPreparing);
 
 	pStream->Write(m_iStrategyHash);
 	pStream->Write(m_iStrategyHashCacheTurn);
@@ -14862,7 +14739,7 @@ int CvPlayerAI::AI_eventValue(EventTypes eEvent, const EventTriggeredData& kTrig
 			case ATTITUDE_FURIOUS:
 			case ATTITUDE_ANNOYED:
 			case ATTITUDE_CAUTIOUS:
-				if (GET_TEAM(getTeam()).getDefensivePower() < GET_TEAM(GET_PLAYER(kTriggeredData.m_eOtherPlayer).getTeam()).getPower(true))
+				if (GET_TEAM(getTeam()).getDefensivePower(GET_PLAYER(kTriggeredData.m_eOtherPlayer).getTeam()) < GET_TEAM(GET_PLAYER(kTriggeredData.m_eOtherPlayer).getTeam()).getPower(true))
 				{
 					return -MAX_INT + 1;
 				}
@@ -15316,7 +15193,7 @@ int CvPlayerAI::AI_eventValue(EventTypes eEvent, const EventTriggeredData& kTrig
 
 		if (kEvent.isDeclareWar())
 		{
-			int iWarValue = (GET_TEAM(getTeam()).getDefensivePower() - GET_TEAM(GET_PLAYER(kTriggeredData.m_eOtherPlayer).getTeam()).getPower(true));// / std::max(1, GET_TEAM(getTeam()).getDefensivePower());
+			int iWarValue = (GET_TEAM(getTeam()).getDefensivePower(GET_PLAYER(kTriggeredData.m_eOtherPlayer).getTeam()) - GET_TEAM(GET_PLAYER(kTriggeredData.m_eOtherPlayer).getTeam()).getPower(true));// / std::max(1, GET_TEAM(getTeam()).getDefensivePower());
 			iWarValue -= 30 * AI_getAttitudeVal(kTriggeredData.m_eOtherPlayer);
 		}
 			

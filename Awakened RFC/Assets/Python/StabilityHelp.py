@@ -74,13 +74,22 @@ def getHelp(category):
     if expected != recorded:
         lines.append(line(text.getText(PREFIX + 'OTHER_CURRENT', ()), expected - recorded))
     administration = 0
+    westernCrisis = 0
     if category == 4:
         administration = gc.getPlayer(player).getAdministrationValue(3, -1)
         if administration:
             lines.append(line(text.getText('TXT_KEY_ADMIN_NAME', ()), administration))
+        westernCrisis = utils.getRomanWesternCrisisStability(player)
+        if westernCrisis:
+            lines.append(line(text.getText('TXT_KEY_ROMAN_WESTERN_CRISIS_LABEL', ()), westernCrisis))
+    romanBonus = 0
+    if category == 3:
+        romanBonus = utils.getRomanGoldenAgeStability(player)
+        if romanBonus:
+            lines.append(line(text.getText('TXT_KEY_UP_ROM', ()), romanBonus))
     if params[events]:
         lines.append(line(text.getText(PREFIX + 'EVENTS', ()), params[events]))
-    adjustment = totals[category - 1] - expected - params[events] - administration
+    adjustment = totals[category - 1] - expected - params[events] - administration - westernCrisis - romanBonus
     if adjustment:
         lines.append(line(text.getText(PREFIX + 'ERA', ()), adjustment))
     if not lines:

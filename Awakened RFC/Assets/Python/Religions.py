@@ -23,14 +23,14 @@ iIndependent = con.iIndependent
 iIndependent2 = con.iIndependent2
 iCeltia = con.iCeltia
 
-geo.bindTime(globals(), 'i2250BC', con._timeValues['i2250BC'])
-geo.bindTime(globals(), 'i2085BC', con._timeValues['i2085BC'])
-geo.bindTime(globals(), 'i1800BC', con._timeValues['i1800BC'])
-geo.bindTime(globals(), 'i600BC', con._timeValues['i600BC'])
-geo.bindTime(globals(), 'i483BC', con._timeValues['i483BC'])
-geo.bindTime(globals(), 'i479BC', con._timeValues['i479BC'])
-geo.bindTime(globals(), 'i33AD', con._timeValues['i33AD'])
-geo.bindTime(globals(), 'i622AD', con._timeValues['i622AD'])
+geo.bindDate(globals(), 'i2250BC', con._timeValues['i2250BC'])
+geo.bindDate(globals(), 'i2085BC', con._timeValues['i2085BC'])
+geo.bindDate(globals(), 'i1800BC', con._timeValues['i1800BC'])
+geo.bindDate(globals(), 'i600BC', con._timeValues['i600BC'])
+geo.bindDate(globals(), 'i483BC', con._timeValues['i483BC'])
+geo.bindDate(globals(), 'i479BC', con._timeValues['i479BC'])
+geo.bindDate(globals(), 'i33AD', con._timeValues['i33AD'])
+geo.bindDate(globals(), 'i622AD', con._timeValues['i622AD'])
 
 
 

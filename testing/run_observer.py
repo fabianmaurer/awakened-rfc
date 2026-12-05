@@ -12,6 +12,7 @@ import subprocess
 import time
 import threading
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from typing import NamedTuple
 
 from observer_startup import SetupConfirmation
 from observer_crashes import CrashCapture, collect_windows_dump, capture_hang, native_dump_writer
@@ -20,12 +21,33 @@ from observer_safety import BatchSafety
 TESTING = Path(__file__).resolve().parent
 ROOT = TESTING.parent
 DEFAULT_EXE = Path("C:/Program Files (x86)/Steam/steamapps/common/Sid Meier's Civilization IV Beyond the Sword/Beyond the Sword/Civ4BeyondSword.exe")
-SCENARIO = 'Start 1 - 3000 BC.CivBeyondSwordWBSave'
+SCENARIO = 'Start 1 XL - 3000BC.CivBeyondSwordWBSave'
 SCENARIOS = {'3000bc': SCENARIO,
-             '800bc': 'Start 2 - 800 BC.CivBeyondSwordWBSave',
-             '600ad': 'Start 3 - 600 AD.CivBeyondSwordWBSave'}
-XL_SCENARIOS = {'3000bc': 'Start 1 XL - 3000BC.CivBeyondSwordWBSave',
-                '800bc': 'Start 2 XL - 800BC.CivBeyondSwordWBSave'}
+             '800bc': 'Start 2 XL - 800BC.CivBeyondSwordWBSave'}
+
+
+class Checkpoint(NamedTuple):
+    path: Path
+    turn: int
+    seed: int
+    digest: str
+
+
+def load_checkpoint(path, scenario):
+    path = path.resolve()
+    try:
+        label, number = path.stem.rsplit('-', 1)
+        turn = int(number)
+    except ValueError:
+        raise ValueError('--resume requires a named observer checkpoint') from None
+    if (label not in ('initial', 'periodic', 'final', 'autosave') or turn < 0
+            or path.suffix.lower() != '.civbeyondswordsave' or not path.is_file()):
+        raise ValueError('--resume requires a named observer checkpoint')
+    source = read_status(path.parent.parent / 'launch.json')
+    if (not source or not source.get('autoplay') or not source.get('xl')
+            or source.get('scenario') != scenario or not isinstance(source.get('seed'), int)):
+        raise ValueError('--resume requires the original observer checkpoint and matching --start')
+    return Checkpoint(path, turn, source['seed'], hashlib.sha256(path.read_bytes()).hexdigest())
 
 
 def fingerprint(mod):
@@ -89,10 +111,10 @@ def main():
     parser.add_argument('--mode', choices=('balance', 'diagnostics', 'performance'))
     start = parser.add_mutually_exclusive_group()
     start.add_argument('--scenario', choices=tuple(SCENARIOS))
-    start.add_argument('--start', type=int, choices=range(3),
-                       help='0: 3000 BC, 1: 800 BC, 2: 600 AD')
-    parser.add_argument('--xl', action='store_true', help='Use the XL version of the selected start when installed; otherwise use the standard scenario')
-    parser.add_argument('--games', '--runs', dest='games', type=int, default=1)
+    start.add_argument('--start', type=int, choices=range(2),
+                       help='0: XL 3000 BC, 1: XL 800 BC')
+    parser.add_argument('--xl', action='store_true', help='Compatibility flag; all supported scenarios are XL')
+    parser.add_argument('--games', '--runs', dest='games', type=int)
     parser.add_argument('--jobs', type=int, default=1, help='Concurrent games; setup is serialized (default: 1)')
     parser.add_argument('--turns', type=int)
     parser.add_argument('--seed', type=int, default=1, help='First seed; incremented for each game')
@@ -101,6 +123,10 @@ def main():
     parser.add_argument('--capture-worker-paths', action='store_true',
                         help='Performance only: capture busy worker search graphs and compare both pathfinders; sampled turns include substantial extra overhead')
     parser.add_argument('--manual-start', action='store_true', help='Leave scenario setup to the user instead of confirming it automatically')
+    parser.add_argument('--resume', type=Path, action='append',
+                        help='Replay a named observer checkpoint with its saved RNG state. Repeat to batch checkpoints.')
+    parser.add_argument('--naval-trace', action='store_true',
+                        help='Record Rome and Carthage naval decisions, Roman production and battles')
     parser.add_argument('--exe', type=Path, default=DEFAULT_EXE)
     parser.add_argument('--output-dir', type=Path, default=TESTING / 'runs')
     parser.add_argument('--checkpoint-interval', type=int, help='Turns between saves; 0 disables saves')
@@ -121,6 +147,21 @@ def main():
     config = configparser.ConfigParser()
     config.read(TESTING / 'observer.local.ini', encoding='utf-8')
     mode = args.mode or config.get('Observer', 'Mode', fallback='balance')
+    checkpoints = []
+    if args.resume:
+        if not unattended or mode == 'performance':
+            parser.error('--resume requires unattended balance or diagnostics mode')
+        try:
+            checkpoints = [load_checkpoint(path, args.scenario) for path in args.resume]
+        except (OSError, ValueError) as error:
+            parser.error(str(error))
+        if args.games is not None and args.games != len(checkpoints):
+            parser.error('--games must match the number of --resume checkpoints')
+    if args.games is None:
+        args.games = len(checkpoints) or 1
+    seeds = [checkpoint.seed for checkpoint in checkpoints] if checkpoints else range(args.seed, args.seed + args.games)
+    if args.naval_trace and (mode == 'performance' or not unattended):
+        parser.error('--naval-trace requires unattended balance or diagnostics mode')
     if args.capture_worker_paths and mode != 'performance':
         parser.error('--capture-worker-paths requires --mode performance')
     if args.autosave < 0:
@@ -139,7 +180,7 @@ def main():
             parser.error('Performance mode requires AI control')
     if mode not in ('balance', 'diagnostics', 'performance') or args.games < 1 or turns < 1 or interval < 0 or args.record_interval < 1:
         parser.error('Invalid mode, game count, turn count or checkpoint interval')
-    if args.seed < 0 or args.seed + args.games > 2**32 or min(args.startup_timeout, args.stall_timeout) < 1:
+    if min(seeds) < 0 or max(seeds) >= 2**32 or min(args.startup_timeout, args.stall_timeout) < 1:
         parser.error('Seeds must fit unsigned 32-bit values; timeouts must be positive')
     if not args.exe.is_file():
         parser.error('Game executable not found: ' + str(args.exe))
@@ -148,14 +189,7 @@ def main():
     if game_running():
         parser.error('Close Civ4 before starting a batch; existing games are never terminated')
     installed = args.exe.resolve().parent / 'Mods/Awakened RFC'
-    using_xl = False
-    if args.xl:
-        xl_scenario = XL_SCENARIOS.get(args.scenario)
-        if xl_scenario and (installed / 'PublicMaps' / xl_scenario).is_file():
-            scenario = xl_scenario
-            using_xl = True
-        else:
-            print('XL scenario unavailable for %s; using the standard scenario.' % args.scenario, flush=True)
+    using_xl = True
     if not (installed / 'PublicMaps' / scenario).is_file():
         parser.error('Scenario not found: ' + scenario)
     print('Scenario: ' + scenario, flush=True)
@@ -184,7 +218,7 @@ def main():
                              capture_output=True, text=True).stdout.strip() or 'unknown'
     control = 'human' if args.observe_only else 'ai'
     batch_name = '%s-%s-%s-%dgames-%dturns-seeds-%d-%d-%s-%s' % (
-        mode, control, args.scenario + ('-xl' if using_xl else ''), args.games, turns, args.seed, args.seed + args.games - 1,
+        mode, control, args.scenario + ('-xl' if using_xl else ''), args.games, turns, min(seeds), max(seeds),
         time.strftime('%Y%m%d-%H%M%S'), secrets.token_hex(3))
     batch = output_root / batch_name
     batch.mkdir(parents=True)
@@ -224,7 +258,8 @@ def main():
     print('Emergency stop: Ctrl+Alt+Shift+F10 (works without game or console focus).', flush=True)
 
     def run_one(index, release_setup):
-        seed = args.seed + index
+        checkpoint = checkpoints[index] if checkpoints else None
+        seed = seeds[index]
         run = batch / ('game-%03d-%s-%s-%dturns-seed-%d' % (index+1, mode, control, turns, seed))
         run.mkdir()
         token = secrets.token_hex(24)
@@ -232,6 +267,9 @@ def main():
         env = os.environ.copy()
         env.pop('AWAKENED_RFC_PERFORMANCE_OUTPUT', None)
         env.pop('AWAKENED_RFC_CAPTURE_WORKER_PATHS', None)
+        env.pop('AWAKENED_RFC_NAVAL_TRACE', None)
+        if args.naval_trace:
+            env['AWAKENED_RFC_NAVAL_TRACE'] = '1'
         if mode == 'performance':
             env['AWAKENED_RFC_PERFORMANCE_OUTPUT'] = str(run / 'performance-native.csv')
             if args.capture_worker_paths:
@@ -247,6 +285,10 @@ def main():
                                 'RecordInterval': str(args.record_interval), 'Unattended': str(unattended),
                                 'OutputDirectory': str(run), 'Token': token, 'ProcessId': '0',
                                 'ModVersion': version, 'RuntimeFingerprint': runtime_hash, 'RunId': run.name}
+        settings['Observer']['NavalTrace'] = str(args.naval_trace)
+        if checkpoint:
+            settings['Observer']['ResumeTurn'] = str(checkpoint.turn)
+            settings['Observer']['ResumeSHA256'] = checkpoint.digest
         # Write once before launch, then bind to the exact child PID before
         # Civ4 imports Python. Token and environment exist only for this child.
         def write_activation():
@@ -255,8 +297,9 @@ def main():
                 settings.write(handle)
             temporary.replace(activation)
         write_activation()
+        load_path = checkpoint.path if checkpoint else installed / 'PublicMaps' / scenario
         command = ('"' + str(args.exe.resolve()) + '" mod="Mods\\Awakened RFC" /fxsload="'
-                   + str(installed / 'PublicMaps' / scenario) + '"')
+                   + str(load_path) + '"')
         if args.jobs > 1:
             # Civ4 otherwise rejects additional instances before observer setup.
             # Apply to the first child too so the entire batch opts in.
@@ -271,7 +314,8 @@ def main():
                                                    'autosave_interval': args.autosave,
                                                    'crash_capture': mode != 'performance',
                                                    'record_interval': args.record_interval,
-                                                   'runtime_fingerprint': runtime_hash, 'command': command}, indent=2))
+                                                   'runtime_fingerprint': runtime_hash, 'command': command,
+                                                   'resume_sha256': checkpoint.digest if checkpoint else None, 'naval_trace': args.naval_trace}, indent=2))
         # Debug-event handling adds overhead; keep performance measurements untouched.
         capture = None
         process = subprocess.Popen(command, cwd=args.exe.parent, env=env)
@@ -283,8 +327,10 @@ def main():
         try:
             settings['Observer']['ProcessId'] = str(process.pid)
             write_activation()
-            startup = SetupConfirmation(process.pid, run) if unattended else None
+            startup = SetupConfirmation(process.pid, run) if unattended and not checkpoint else None
             instruction = 'Scenario setup will be confirmed automatically.' if unattended else 'Confirm scenario setup if Civ4 displays it.'
+            if checkpoint:
+                instruction = 'Replaying checkpoint turn %d with its saved RNG state.' % checkpoint.turn
             print('Game %d/%d, seed %d. %s' % (index+1, args.games, seed, instruction), flush=True)
             while process.poll() is None:
                 if capture:

@@ -1,0 +1,203 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Civ4GameText xmlns="http://www.firaxis.com">
+  <TEXT>
+    <Tag>TXT_KEY_TRIBUTE_GOLD</Tag>
+    <English>Gold</English>
+    <French>Or</French>
+    <German>Gold</German>
+    <Italian>Oro</Italian>
+    <Spanish>Oro</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_TRIBUTE_MILITARY</Tag>
+    <English>Military units</English>
+    <French>Unit&#233;s militaires</French>
+    <German>Milit&#228;reinheiten</German>
+    <Italian>Unit&#224; militari</Italian>
+    <Spanish>Unidades militares</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_TRIBUTE_FOOD</Tag>
+    <English>Food</English>
+    <French>Nourriture</French>
+    <German>Nahrung</German>
+    <Italian>Cibo</Italian>
+    <Spanish>Alimentos</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_TRIBUTE_SLAVES</Tag>
+    <English>Slaves</English>
+    <French>Esclaves</French>
+    <German>Sklaven</German>
+    <Italian>Schiavi</Italian>
+    <Spanish>Esclavos</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_TRIBUTE_OFFER</Tag>
+    <English>Become a tributary (%s1)</English>
+    <French>Devenir tributaire (%s1)</French>
+    <German>Tributpflichtig werden (%s1)</German>
+    <Italian>Diventare tributario (%s1)</Italian>
+    <Spanish>Convertirse en tributario (%s1)</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_TRIBUTE_CHANGE</Tag>
+    <English>Change tribute to %s1</English>
+    <French>Verser le tribut en %s1</French>
+    <German>Tribut auf %s1 umstellen</German>
+    <Italian>Versare il tributo in %s1</Italian>
+    <Spanish>Pagar el tributo en %s1</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_TRIBUTE_TRADE_HELP</Tag>
+    <English>Tributaries pay every 10 turns. Their hegemon guarantees their defense, and both sides grant military access.</English>
+    <French>Les tributaires paient tous les 10 tours. Le suzerain les prot&#232;ge et les deux parties accordent le passage militaire.</French>
+    <German>Tributpflichtige zahlen alle 10 Runden. Der Hegemon gew&#228;hrt Schutz und beide Seiten erlauben milit&#228;rischen Durchmarsch.</German>
+    <Italian>I tributari pagano ogni 10 turni. L&#8217;egemone li difende ed entrambe le parti concedono il passaggio militare.</Italian>
+    <Spanish>Los tributarios pagan cada 10 turnos. El hegem&#243;n los defiende y ambas partes conceden el paso militar.</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_TRIBUTE_NOTICE_TITLE</Tag>
+    <English>Tribute due in two turns</English>
+    <French>Tribut d&#251; dans deux tours</French>
+    <German>Tribut in zwei Runden f&#228;llig</German>
+    <Italian>Tributo dovuto tra due turni</Italian>
+    <Spanish>Tributo en dos turnos</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_TRIBUTE_NOTICE</Tag>
+    <English>%s1 expects %d2 (%s3). You can currently deliver %d4.</English>
+    <French>%s1 attend %d2 (%s3). Vous pouvez en livrer %d4 pour le moment.</French>
+    <German>%s1 erwartet %d2 (%s3). Ihr k&#246;nnt derzeit %d4 liefern.</German>
+    <Italian>%s1 attende %d2 (%s3). Al momento puoi consegnarne %d4.</Italian>
+    <Spanish>%s1 espera %d2 (%s3). Actualmente puedes entregar %d4.</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_TRIBUTE_PAY</Tag>
+    <English>We will pay our dues</English>
+    <French>Nous paierons notre d&#251;</French>
+    <German>Wir zahlen unseren Tribut</German>
+    <Italian>Pagheremo quanto dovuto</Italian>
+    <Spanish>Pagaremos lo que debemos</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_TRIBUTE_PAY_SLAVES</Tag>
+    <English>Let us send %d1 slaves instead</English>
+    <French>Envoyons plut&#244;t %d1 esclaves</French>
+    <German>Schicken wir stattdessen %d1 Sklaven</German>
+    <Italian>Mandiamo invece %d1 schiavi</Italian>
+    <Spanish>Enviemos %d1 esclavos en su lugar</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_TRIBUTE_DENY</Tag>
+    <English>Deny payment and end treaty</English>
+    <French>Refuser le paiement et rompre le trait&#233;</French>
+    <German>Zahlung verweigern und Vertrag beenden</German>
+    <Italian>Negare il pagamento e sciogliere il trattato</Italian>
+    <Spanish>Negar el pago y romper el tratado</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_TRIBUTE_SUMMARY_TITLE</Tag>
+    <English>Tribute collection</English>
+    <French>Perception du tribut</French>
+    <German>Tributeingang</German>
+    <Italian>Riscossione dei tributi</Italian>
+    <Spanish>Cobro de tributos</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_TRIBUTE_RECEIPT</Tag>
+    <English>Tribute from %d5 countries: %d1 gold, %d2 units, %d3 food and %d4 slaves.</English>
+    <French>Tribut de %d5 pays : %d1 or, %d2 unit&#233;s, %d3 nourriture et %d4 esclaves.</French>
+    <German>Tribut von %d5 L&#228;ndern: %d1 Gold, %d2 Einheiten, %d3 Nahrung und %d4 Sklaven.</German>
+    <Italian>Tributo da %d5 paesi: %d1 oro, %d2 unit&#224;, %d3 cibo e %d4 schiavi.</Italian>
+    <Spanish>Tributo de %d5 pa&#237;ses: %d1 oro, %d2 unidades, %d3 alimentos y %d4 esclavos.</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_TRIBUTE_SHORTFALL</Tag>
+    <English>Select the treaties to cancel.</English>
+    <French>S&#233;lectionnez les trait&#233;s &#224; rompre.</French>
+    <German>W&#228;hlt die Vertr&#228;ge aus, die ihr beenden wollt.</German>
+    <Italian>Seleziona i trattati da sciogliere.</Italian>
+    <Spanish>Selecciona los tratados que quieras romper.</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_TRIBUTE_CANCEL_SHORTFALL</Tag>
+    <English>Cancel with %s1 (%d2 of %d3 unpaid, %s4)</English>
+    <French>Rompre avec %s1 (%d2 sur %d3 impay&#233;s, %s4)</French>
+    <German>Vertrag mit %s1 beenden (%d2 von %d3 fehlen, %s4)</German>
+    <Italian>Sciogli il trattato con %s1 (%d2 su %d3 non versati, %s4)</Italian>
+    <Spanish>Romper con %s1 (%d2 de %d3 sin pagar, %s4)</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_TRIBUTE_CANCEL_REFUSED</Tag>
+    <English>Cancel with %s1 (refused to pay)</English>
+    <French>Rompre avec %s1 (refus de payer)</French>
+    <German>Vertrag mit %s1 beenden (Zahlung verweigert)</German>
+    <Italian>Sciogli il trattato con %s1 (pagamento rifiutato)</Italian>
+    <Spanish>Romper con %s1 (se neg&#243; a pagar)</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_TRIBUTE_CONFIRM</Tag>
+    <English>Cancel selected treaties</English>
+    <French>Rompre les trait&#233;s s&#233;lectionn&#233;s</French>
+    <German>Ausgew&#228;hlte Vertr&#228;ge beenden</German>
+    <Italian>Sciogli i trattati selezionati</Italian>
+    <Spanish>Romper los tratados seleccionados</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_TRIBUTE_KEEP_ALL</Tag>
+    <English>Keep all treaties</English>
+    <French>Maintenir tous les trait&#233;s</French>
+    <German>Alle Vertr&#228;ge beibehalten</German>
+    <Italian>Mantieni tutti i trattati</Italian>
+    <Spanish>Mantener todos los tratados</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_TRIBUTE_HEGEMON_OF</Tag>
+    <English>Protects %s1</English>
+    <French>Prot&#232;ge %s1</French>
+    <German>Sch&#252;tzt %s1</German>
+    <Italian>Protegge %s1</Italian>
+    <Spanish>Protege a %s1</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_TRIBUTE_PAYS_TO</Tag>
+    <English>Pays tribute to %s1</English>
+    <French>Verse un tribut &#224; %s1</French>
+    <German>Zahlt Tribut an %s1</German>
+    <Italian>Versa tributi a %s1</Italian>
+    <Spanish>Paga tributo a %s1</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_TRIBUTE_PROTECTED_BY</Tag>
+    <English>Protected by %s1</English>
+    <French>Prot&#233;g&#233; par %s1</French>
+    <German>Unter dem Schutz von %s1</German>
+    <Italian>Sotto la protezione di %s1</Italian>
+    <Spanish>Bajo la protecci&#243;n de %s1</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_TRIBUTE_WAR_GUARANTEE</Tag>
+    <English>Attacking this country also puts us at war with its protector, %s1.</English>
+    <French>Attaquer ce pays nous met aussi en guerre contre son protecteur, %s1.</French>
+    <German>Ein Angriff auf dieses Land f&#252;hrt auch zum Krieg mit seiner Schutzmacht %s1.</German>
+    <Italian>Attaccare questo paese ci mette anche in guerra con il suo protettore, %s1.</Italian>
+    <Spanish>Atacar a este pa&#237;s tambi&#233;n nos pone en guerra con su protector, %s1.</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_TRIBUTE_DISABLE</Tag>
+    <English>No tributary treaties</English>
+    <French>Aucun trait&#233; de tribut</French>
+    <German>Keine Tributvertr&#228;ge</German>
+    <Italian>Nessun trattato tributario</Italian>
+    <Spanish>Sin tratados de tributo</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_TRIBUTE_DISABLE_HELP</Tag>
+    <English>Countries cannot sign tributary treaties.</English>
+    <French>Les pays ne peuvent pas signer de trait&#233;s de tribut.</French>
+    <German>L&#228;nder k&#246;nnen keine Tributvertr&#228;ge schlie&#223;en.</German>
+    <Italian>I paesi non possono firmare trattati tributari.</Italian>
+    <Spanish>Los pa&#237;ses no pueden firmar tratados de tributo.</Spanish>
+  </TEXT>
+</Civ4GameText>

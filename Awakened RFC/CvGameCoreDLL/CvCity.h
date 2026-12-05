@@ -86,6 +86,13 @@ public:
 	bool canJoin() const;																													// Exposed to Python
 
     int getGrowthRateTimes100() const;
+    static BuildingTypes getUrbanInfrastructureBuilding(int iTier);
+    static TechTypes getUrbanInfrastructureTechnology(int iTier);
+    static int getUrbanInfrastructureBuildingTier(BuildingTypes eBuilding);
+    int getUrbanInfrastructureTier() const;
+    int getSupportedPopulation() const;
+    int getUrbanCrowdingFood(int iPopulation) const;
+    int getUrbanInfrastructureUnlockTier() const;
     int getGrowthFoodTimes100() const;
     int getGrowthFoodStoredTimes100() const;
     int getGrowthFoodRemainder() const;
@@ -182,6 +189,7 @@ public:
 	bool isCoastal(int iMinWaterSize) const;																									// Exposed to Python
 	bool isCoastalOld() const;		//Rhye																						// Exposed to Python
 	bool isDisorder() const;																			// Exposed to Python				 
+	bool isUnderBattle() const;
 	bool isHolyCity(ReligionTypes eIndex) const;									// Exposed to Python				
 	bool isHolyCity() const;																			// Exposed to Python				
 	bool isHeadquarters(CorporationTypes eIndex) const;									// Exposed to Python				

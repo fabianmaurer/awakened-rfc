@@ -185,6 +185,34 @@ XL_METAL_REPLACED = {
 }
 
 
+# Keep the inland ore belt distinct from the lower Bengal crop cluster.
+# Apply after general placement to avoid displacing unrelated atlas sites.
+XL_BENGAL_RELOCATIONS = {
+    ('IRON', 'Odisha'): (151, 60),
+    ('IRON', 'Chota Nagpur'): (149, 61),
+    ('COAL', 'Bengal'): (152, 62),  # Raniganj, west of the delta.
+    ('COTTON', 'Bengal'): (153, 64),
+    ('DYE', 'Bengal indigo'): (153, 65),
+}
+
+
+def review_xl_bengal(plots, catalog, reserved, settlements):
+    moved = [site for site in catalog if (site[0], site[2]) in XL_BENGAL_RELOCATIONS]
+    for bonus, year, label, old in moved:
+        plots[old][:] = [f for f in plots[old] if not f.startswith('BonusType=')]
+        reserved.remove(old)
+    for bonus, year, label, old in moved:
+        pos = XL_BENGAL_RELOCATIONS[bonus, label]
+        fields = plots[pos]
+        if (pos in reserved or pos in settlements
+                or any(f in fields for f in ('PlotType=0', 'PlotType=3', 'TerrainType=TERRAIN_MARSH'))
+                or any('_IMPASSABLE' in f for f in fields)):
+            raise ValueError('Invalid Bengal resource placement: %s %s' % (label, pos))
+        fields.append('BonusType=BONUS_' + bonus)
+        reserved.add(pos)
+        catalog[catalog.index((bonus, year, label, old))] = (bonus, year, label, pos)
+
+
 def review_xl_metals(plots, catalog, reserved, settlements):
     """Retain other atlas sites; represent giant provinces with several tiles."""
     for bonus, year, label, pos in catalog[:]:
@@ -206,6 +234,36 @@ def review_xl_metals(plots, catalog, reserved, settlements):
         fields.append('BonusType=BONUS_' + bonus)
         reserved.add(pos)
         catalog.append((bonus, -3000, label, pos))
+
+
+def review_xl_ivory(plots, catalog, reserved, settlements, additions):
+    # Keep the regional atlas intact while filling gaps in the elephant range.
+    old = next(site for site in catalog if site[:3] == ('IVORY', -3000, 'Sudan elephants'))
+    plots[old[3]].remove('BonusType=BONUS_IVORY')
+    reserved.remove(old[3])
+    index = catalog.index(old)
+    catalog.remove(old)
+    orontes = (119, 67)
+    for year, label, pos in (
+            (-3000, 'White Nile woodland elephants', (110, 41)),
+            (-3000, 'Western Ghats elephants', (145, 51)),
+            (-3000, 'Southern Yunnan elephants', (160, 64)),
+            (-3000, 'Eastern Cambodia elephants', (167, 56)),
+            (-1600, 'Orontes valley elephants', orontes)):
+        fields = plots[pos]
+        if (pos in reserved or pos in settlements
+                or not any(f in fields for f in ('PlotType=1', 'PlotType=2'))
+                or not any(f in fields for f in ('TerrainType=TERRAIN_GRASS', 'TerrainType=TERRAIN_PLAINS'))
+                or any('_IMPASSABLE' in f for f in fields)):
+            raise ValueError('Invalid XL Ivory site: %s %s' % (label, pos))
+        reserved.add(pos)
+        if year == -3000:
+            fields.append('BonusType=BONUS_IVORY')
+        else:
+            additions.append((year, 'BONUS_IVORY', pos))
+        catalog.insert(index, ('IVORY', year, label, pos))
+        index += 1
+    return ((-750, 'BONUS_IVORY', orontes),)
 
 # XL availability review: allow early local exploitation rather than waiting
 # for widespread cultivation or commercial prominence. These are generous
@@ -312,6 +370,11 @@ def place_resources(plots, origins, axis, data_dir, profile='Earth160x88', atlas
         fields[:] = [f for f in fields if not f.startswith('BonusType=')]
     reserved, additions, catalog, omitted, relief_edits = set(), [], [], [], []
     settlements = set(settlements)
+    homeland_rice = {'Red River': (163, 60), 'Yunnan': (160, 66)}
+    tibetan_bonuses = (('WHEAT', 'Yarlung valley grain', (154, 69)),
+                       ('SHEEP', 'Lhasa upland flocks', (156, 70)),
+                       ('HORSE', 'Lhasa upland horses', (156, 71)))
+    homeland_sites = set(homeland_rice.values()) | {pos for _, _, pos in tibetan_bonuses} if review else set()
     crete_land = {pos for pos, origin in origins.items()
                   if origin in ((68, 39), (69, 39)) and 'PlotType=3' not in plots[pos]} if review else set()
     width = max(x for x, y in plots) + 1
@@ -405,7 +468,7 @@ def place_resources(plots, origins, axis, data_dir, profile='Earth160x88', atlas
             # No long-distance relocation; each coordinate describes a local
             # regional envelope within 3.2 enlarged tiles of the anchor.
             if (abs(dx) > 3 or abs(dy) > 3 or dx*dx+dy*dy > 10
-                    or pos in reserved or pos in settlements):
+                    or pos in reserved or pos in settlements or pos in homeland_sites):
                 continue
             if any('_IMPASSABLE' in f or 'FEATURE_ICE' in f for f in fields) or 'PlotType=0' in fields:
                 continue
@@ -509,6 +572,25 @@ def place_resources(plots, origins, axis, data_dir, profile='Earth160x88', atlas
         catalog.append((bonus, year, label, pos))
     if review:
         review_xl_metals(plots, catalog, reserved, settlements)
+        review_xl_bengal(plots, catalog, reserved, settlements)
+        removals = review_xl_ivory(plots, catalog, reserved, settlements, additions)
+        # Keep the existing rice deposits in immediate reach of the two capitals.
+        for label, pos in sorted(homeland_rice.items()):
+            entry = next(site for site in catalog if site[:3] == ('RICE', -3000, label))
+            if pos in reserved or pos in settlements or 'PlotType=2' not in plots[pos]:
+                raise ValueError('Invalid homeland rice site: ' + label)
+            plots[entry[3]].remove('BonusType=BONUS_RICE')
+            reserved.remove(entry[3])
+            plots[pos].append('BonusType=BONUS_RICE')
+            reserved.add(pos)
+            catalog[catalog.index(entry)] = ('RICE', -3000, label, pos)
+        # The atlas has no barley bonus. Wheat represents the Yarlung grain crop.
+        for bonus, label, pos in tibetan_bonuses:
+            if pos in reserved or pos in settlements or pos not in accessible_land:
+                raise ValueError('Invalid Tibetan homeland resource: ' + label)
+            plots[pos].append('BonusType=BONUS_' + bonus)
+            reserved.add(pos)
+            catalog.append((bonus, -3000, label, pos))
         omitted[:] = [site for site in omitted if site not in XL_METAL_REPLACED]
     # Swamp is decorative terrain art, not a traded economic resource. Rebuild
     # it from the finished marsh rather than retaining source-map positions.
@@ -518,6 +600,8 @@ def place_resources(plots, origins, axis, data_dir, profile='Earth160x88', atlas
     output = '# Generated by tools/generate_large_world.py. Python 2.4.\n'
     output += '# Independent Large World introductions: (year, bonus, (x, y)).\n'
     output += 'ADDITIONS = ' + pprint.pformat(tuple(sorted(additions)), width=110) + '\n'
+    if review:
+        output += 'REMOVALS = ' + pprint.pformat(removals, width=110) + '\n'
     (data_dir / (profile + 'Resources.py')).write_text(output, encoding='ascii', newline='\n')
     # Compact reviewable atlas of final coordinates, including later resources.
     out = Path(__file__).resolve().parents[1] / 'docs' / atlas_name

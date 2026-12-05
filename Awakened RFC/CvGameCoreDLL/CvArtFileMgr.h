@@ -40,6 +40,17 @@ class CvArtInfoFeature;
 class CvArtInfoMovie;
 class CvArtInfoInterface;
 
+class CvBattleFlagArtScope
+{
+public:
+	CvBattleFlagArtScope();
+	~CvBattleFlagArtScope();
+	static bool isActive() { return s_bActive; }
+private:
+	const bool m_bPrevious;
+	static bool s_bActive;
+};
+
 // Example usage: ART_INFO_DECL(Unit)
 #define ART_INFO_DECL(name) \
 public: \

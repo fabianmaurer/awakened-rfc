@@ -46,11 +46,15 @@ import CvPopupInterface
 import CvScreenUtilsInterface
 import ScreenInput as PyScreenInput
 import DebugExceptions
+import MenuCompatibility
 from CvScreenEnums import *
 from CvPythonExtensions import *
 
 
 g_bIsScreenActive = -1
+
+def showMenuCompatibility(argsList):
+    MenuCompatibility.show(argsList[0])
 
 #Rhye - start
 import Consts as con
@@ -736,6 +740,13 @@ def update (argsList):
 		screen = HandleInputMap.get(argsList[0])
 		screen.update(argsList[1])
 
+def onLandBattlePresentationStep(argsList=None):
+	mainInterface.updateLandBattlePlayback(nativeStep=True)
+	mainInterface.updateLandBattleMapBars(0)
+
+def onLandBattlePresentationUpdate(argsList):
+	return mainInterface.updateLandBattleMapBars(argsList[0])
+
 def onClose (argsList):
 	# allows overides for mods
 	if (CvScreenUtilsInterface.getScreenUtils().onClose(argsList)):
@@ -940,6 +951,7 @@ HandleCloseMap = {  DAWN_OF_MAN : dawnOfMan,
 DebugExceptions.install()
 
 HandleInputMap = {  DebugExceptions.SCREEN_ID : DebugExceptions,
+					MenuCompatibility.SCREEN_ID : MenuCompatibility,
 					MAIN_INTERFACE : mainInterface,
 					DOMESTIC_ADVISOR : domesticAdvisor,
 					RELIGION_SCREEN : religionScreen,

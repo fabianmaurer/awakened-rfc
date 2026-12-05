@@ -18,6 +18,45 @@
 #include "CvInfos.h"
 #include "CvDLLUtilityIFaceBase.h"
 
+bool CvBattleFlagArtScope::s_bActive = false;
+
+CvBattleFlagArtScope::CvBattleFlagArtScope() : m_bPrevious(s_bActive)
+{
+	s_bActive = true;
+}
+
+CvBattleFlagArtScope::~CvBattleFlagArtScope()
+{
+	s_bActive = m_bPrevious;
+}
+
+namespace
+{
+	template <class ArtInfo>
+	ArtInfo* renderArt(ArtInfo* pArt)
+	{
+		return pArt;
+	}
+
+	CvArtInfoMisc* renderArt(CvArtInfoMisc* pArt)
+	{
+		if (!CvBattleFlagArtScope::isActive()) return pArt;
+		static const char* const aszBattleArt[] = {
+			"ART_UNITGROUP_FLAG_ANCIENT", "ART_UNITGROUP_FLAG_MEDIEVAL", "ART_UNITGROUP_FLAG_MODERN",
+			"ART_UNITGROUP_FLAG_GLOW"
+		};
+		static CvArtInfoMisc aSmallFlags[4];
+		for (int i = 0; i < 4; ++i)
+		{
+			if (strcmp(pArt->getTag(), aszBattleArt[i]) != 0) continue;
+			aSmallFlags[i] = *pArt;
+			aSmallFlags[i].setScale(pArt->getScale() * 0.35f);
+			return &aSmallFlags[i];
+		}
+		return pArt;
+	}
+}
+
 // Macro for Building Art Info Maps
 #if 0	// DEBUGGING
 #define BUILD_INFO_MAP(map, infoArray, numInfos) \
@@ -78,7 +117,7 @@ CvArtInfo##name##* CvArtFileMgr::get##name##ArtInfo( const char *szArtDefineTag 
 			return get##name##ArtInfo( "ERROR" ); \
 		} \
 	} \
-	return it->second; \
+	return renderArt(it->second); \
 } \
 void Cv##name##ArtInfoItem::deInit() \
 { \
@@ -89,7 +128,7 @@ void Cv##name##ArtInfoItem::deInit() \
 	} \
 	ARTFILEMGR.m_pa##name##ArtInfo.clear(); \
 } \
-CvArtInfo##name##& CvArtFileMgr::get##name##ArtInfo(int i) { return *(m_pa##name##ArtInfo[i]); }
+CvArtInfo##name##& CvArtFileMgr::get##name##ArtInfo(int i) { return *renderArt(m_pa##name##ArtInfo[i]); }
 
 //----------------------------------------------------------------------------
 //

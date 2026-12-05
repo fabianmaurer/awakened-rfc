@@ -683,6 +683,11 @@ bool CyTeam::isVassal(int /*TeamTypes*/ eIndex)
 	return m_pTeam ? m_pTeam->isVassal((TeamTypes)eIndex) : false;
 }
 
+int CyTeam::getTributeHegemon() { return m_pTeam ? m_pTeam->getTributeHegemon() : NO_TEAM; }
+int CyTeam::getTributeType() { return m_pTeam ? m_pTeam->getTributeType() : -1; }
+int CyTeam::getTributeStartTurn() { return m_pTeam ? m_pTeam->getTributeStartTurn() : -1; }
+void CyTeam::cancelTributeTreaty() { if (m_pTeam) m_pTeam->setTributeTreaty(NO_TEAM, -1); }
+
 void CyTeam::setVassal(int /*TeamTypes*/ eIndex, bool bVassal, bool bCapitulated)				 
 {
 	if (m_pTeam)

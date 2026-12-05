@@ -27,8 +27,8 @@ class CvPediaUnit:
 		
 		self.X_UNIT_PANE = self.top.X_PEDIA_PAGE + 20
 		self.Y_UNIT_PANE = 55
-		self.W_UNIT_PANE = 325
-		self.H_UNIT_PANE = 145
+		self.W_UNIT_PANE = 350
+		self.H_UNIT_PANE = 168
 
 		self.X_ICON = self.X_UNIT_PANE + 12
 		self.Y_ICON = self.Y_UNIT_PANE + 18
@@ -38,8 +38,8 @@ class CvPediaUnit:
 
 		self.X_STATS_PANE = self.X_UNIT_PANE + 130
 		self.Y_STATS_PANE = self.Y_UNIT_PANE + 50
-		self.W_STATS_PANE = 250
-		self.H_STATS_PANE = 200
+		self.W_STATS_PANE = self.X_UNIT_PANE + self.W_UNIT_PANE - self.X_STATS_PANE - 8
+		self.H_STATS_PANE = self.Y_UNIT_PANE + self.H_UNIT_PANE - self.Y_STATS_PANE
 
 		self.BUTTON_SIZE = 64
 		self.PROMOTION_ICON_SIZE = 32
@@ -129,7 +129,7 @@ class CvPediaUnit:
 										
 		return
 
-	# Place strength/movement
+	# Place base stats and movement
 	def placeStats(self):
 
 		screen = self.top.getScreen()
@@ -145,31 +145,42 @@ class CvPediaUnit:
 		screen.addListBoxGFC(panelName, "", self.X_STATS_PANE, self.Y_STATS_PANE, self.W_STATS_PANE, self.H_STATS_PANE, TableStyles.TABLE_STYLE_EMPTY)
 		screen.enableSelect(panelName, False)
 		
-		if (gc.getUnitInfo(self.iUnit).getAirCombat() > 0 and gc.getUnitInfo(self.iUnit).getCombat() == 0):
-			iStrength = gc.getUnitInfo(self.iUnit).getAirCombat()
+		unitInfo = gc.getUnitInfo(self.iUnit)
+		profile = gc.getGame().getLandCombatProfile(self.iUnit)
+		statsFont = u"<font=3>"
+		if profile:
+			attack, armour, penetration, accuracy, cover, reach, ranged = profile
+			statsFont = u"<font=2>"
+			attackKey = "TXT_KEY_LAND_BATTLE_PROFILE_MELEE"
+			if ranged:
+				attackKey = "TXT_KEY_LAND_BATTLE_PROFILE_RANGED"
+			rows = (((attackKey, attack), ("TXT_KEY_LAND_BATTLE_PROFILE_ARMOUR", armour)),
+				(("TXT_KEY_LAND_BATTLE_PROFILE_PENETRATION", penetration), ("TXT_KEY_LAND_BATTLE_PROFILE_COVER", cover)),
+				(("TXT_KEY_LAND_BATTLE_PROFILE_ACCURACY", accuracy), ("TXT_KEY_LAND_BATTLE_PROFILE_REACH", reach)))
+			for row in rows:
+				line = u" \u00b7 ".join([localText.getText(key, (value,)) for key, value in row if value])
+				if line:
+					screen.appendListBoxStringNoUpdate(panelName, statsFont + line + u"</font>", WidgetTypes.WIDGET_GENERAL, 0, 0, CvUtil.FONT_LEFT_JUSTIFY)
 		else:
-			iStrength = gc.getUnitInfo(self.iUnit).getCombat()
-			
-		szName = self.top.getNextWidgetName()		
-		szStrength = localText.getText("TXT_KEY_PEDIA_STRENGTH", ( iStrength, ) )
-		screen.appendListBoxStringNoUpdate(panelName, u"<font=3>" + szStrength.upper() + u"%c" % CyGame().getSymbolID(FontSymbols.STRENGTH_CHAR) + u"</font>", WidgetTypes.WIDGET_GENERAL, 0, 0, CvUtil.FONT_LEFT_JUSTIFY)
+			iStrength = unitInfo.getCombat()
+			if unitInfo.getAirCombat() > 0 and iStrength == 0:
+				iStrength = unitInfo.getAirCombat()
+			szStrength = localText.getText("TXT_KEY_PEDIA_STRENGTH", (iStrength,))
+			screen.appendListBoxStringNoUpdate(panelName, statsFont + szStrength.upper() + u"%c" % CyGame().getSymbolID(FontSymbols.STRENGTH_CHAR) + u"</font>", WidgetTypes.WIDGET_GENERAL, 0, 0, CvUtil.FONT_LEFT_JUSTIFY)
 
-		szName = self.top.getNextWidgetName()
-		szMovement = localText.getText("TXT_KEY_PEDIA_MOVEMENT", ( gc.getUnitInfo(self.iUnit).getMoves(), ) )
-		screen.appendListBoxStringNoUpdate(panelName, u"<font=3>" + szMovement.upper() + u"%c" % CyGame().getSymbolID(FontSymbols.MOVES_CHAR) + u"</font>", WidgetTypes.WIDGET_GENERAL, 0, 0, CvUtil.FONT_LEFT_JUSTIFY)
+		szMovement = localText.getText("TXT_KEY_PEDIA_MOVEMENT", ( unitInfo.getMoves(), ) )
+		screen.appendListBoxStringNoUpdate(panelName, statsFont + szMovement.upper() + u"%c" % CyGame().getSymbolID(FontSymbols.MOVES_CHAR) + u"</font>", WidgetTypes.WIDGET_GENERAL, 0, 0, CvUtil.FONT_LEFT_JUSTIFY)
 
-		if (gc.getUnitInfo(self.iUnit).getProductionCost() >= 0 and not gc.getUnitInfo(self.iUnit).isFound()):
-			szName = self.top.getNextWidgetName()
+		if (unitInfo.getProductionCost() >= 0 and not unitInfo.isFound()):
 			if self.top.iActivePlayer == -1:
-				szCost = localText.getText("TXT_KEY_PEDIA_COST", ((gc.getUnitInfo(self.iUnit).getProductionCost() * gc.getDefineINT("UNIT_PRODUCTION_PERCENT"))/100,))
+				szCost = localText.getText("TXT_KEY_PEDIA_COST", ((unitInfo.getProductionCost() * gc.getDefineINT("UNIT_PRODUCTION_PERCENT"))/100,))
 			else:
 				szCost = localText.getText("TXT_KEY_PEDIA_COST", ( gc.getActivePlayer().getUnitProductionNeeded(self.iUnit), ) )
-			screen.appendListBoxStringNoUpdate(panelName, u"<font=3>" + szCost.upper() + u"%c" % gc.getYieldInfo(YieldTypes.YIELD_PRODUCTION).getChar() + u"</font>", WidgetTypes.WIDGET_GENERAL, 0, 0, CvUtil.FONT_LEFT_JUSTIFY)
+			screen.appendListBoxStringNoUpdate(panelName, statsFont + szCost.upper() + u"%c" % gc.getYieldInfo(YieldTypes.YIELD_PRODUCTION).getChar() + u"</font>", WidgetTypes.WIDGET_GENERAL, 0, 0, CvUtil.FONT_LEFT_JUSTIFY)
 
-		if (gc.getUnitInfo(self.iUnit).getAirRange() > 0):
-			szName = self.top.getNextWidgetName()
-			szRange = localText.getText("TXT_KEY_PEDIA_RANGE", ( gc.getUnitInfo(self.iUnit).getAirRange(), ) )
-			screen.appendListBoxStringNoUpdate(panelName, u"<font=3>" + szRange.upper() + u"</font>", WidgetTypes.WIDGET_GENERAL, 0, 0, CvUtil.FONT_LEFT_JUSTIFY)
+		if (unitInfo.getAirRange() > 0):
+			szRange = localText.getText("TXT_KEY_PEDIA_RANGE", ( unitInfo.getAirRange(), ) )
+			screen.appendListBoxStringNoUpdate(panelName, statsFont + szRange.upper() + u"</font>", WidgetTypes.WIDGET_GENERAL, 0, 0, CvUtil.FONT_LEFT_JUSTIFY)
 			
 		screen.updateListBox(panelName)
 						

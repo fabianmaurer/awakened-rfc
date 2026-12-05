@@ -1,6 +1,7 @@
 // teamAI.cpp
 
 #include "CvGameCoreDLL.h"
+#include "CvHistoricalCalendar.h"
 #include "CvTeamAI.h"
 #include "CvPlayerAI.h"
 #include "CvRandom.h"
@@ -1001,6 +1002,26 @@ int CvTeamAI::AI_startWarVal(TeamTypes eTeam) const
 	}	
 	iValue /= iMaxCultureVictoryAdjustment;
 
+	const CvPlayerAI& rome = GET_PLAYER((PlayerTypes)ROME);
+	if (rome.getTeam() == getID() && !isHuman() && historicalTurns(1) == 2)
+	{
+		for (int i = 0; i < MAX_CIV_PLAYERS; ++i)
+		{
+			const CvPlayerAI& target = GET_PLAYER((PlayerTypes)i);
+			if (!target.isAlive() || target.getTeam() != eTeam)
+			{
+				continue;
+			}
+			int iLoop;
+			for (CvCity* pCity = target.firstCity(&iLoop); pCity != NULL; pCity = target.nextCity(&iLoop))
+			{
+				if (rome.AI_isRomanConquestTarget(*pCity))
+				{
+					return std::max(1, iValue) * 3;
+				}
+			}
+		}
+	}
 	return iValue;
 }
 
@@ -1024,7 +1045,7 @@ int CvTeamAI::AI_endWarVal(TeamTypes eTeam) const
 	iValue += (GET_TEAM(eTeam).AI_getWarSuccess(getID()) * 20);
 
 	int iOurPower = std::max(1, getPower(true));
-	int iTheirPower = std::max(1, GET_TEAM(eTeam).getDefensivePower());
+	int iTheirPower = std::max(1, GET_TEAM(eTeam).getDefensivePower(getID()));
 
 	iValue *= iTheirPower + 10;
 	iValue /= std::max(1, iOurPower + iTheirPower + 10);
@@ -1267,11 +1288,11 @@ DenialTypes CvTeamAI::AI_techTrade(TechTypes eTech, TeamTypes eTeam) const
 	}
 
 	//Rhye - start (no trading the first turns, for the exploit)
-	if ((GC.getGameINLINE().getGameTurn() / historicalTurns(1)) <= startingTurn[getID()]+2)
+	if ((historicalReferenceTurn(GC.getGameINLINE().getGameTurn())) <= startingTurn[getID()]+2)
 	{
 		return DENIAL_TECH_MONOPOLY;
 	}
-	if ((GC.getGameINLINE().getGameTurn() / historicalTurns(1)) <= startingTurn[eTeam]+2)
+	if ((historicalReferenceTurn(GC.getGameINLINE().getGameTurn())) <= startingTurn[eTeam]+2)
 	{
 		return DENIAL_TECH_WHORE;
 	}
@@ -1725,7 +1746,7 @@ DenialTypes CvTeamAI::AI_surrenderTrade(TeamTypes eTeam, int iPowerMultiplier) c
 	//Rhye - end
 
 	//Rhye - start (lower the first turns)
-	if ((GC.getGameINLINE().getGameTurn() / historicalTurns(1)) <= startingTurn[getID()]+5)
+	if ((historicalReferenceTurn(GC.getGameINLINE().getGameTurn())) <= startingTurn[getID()]+5)
 	{
 		iMasterPower /= 2;
 	}
@@ -2188,7 +2209,7 @@ DenialTypes CvTeamAI::AI_declareWarTrade(TeamTypes eWarTeam, TeamTypes eTeam, bo
 	{
 		bLandTarget = AI_isAllyLandTarget(eWarTeam);
 
-		if ((GET_TEAM(eWarTeam).getDefensivePower() / ((bLandTarget) ? 2 : 1)) >
+		if ((GET_TEAM(eWarTeam).getDefensivePower(getID()) / ((bLandTarget) ? 2 : 1)) >
 			(getPower(true) + ((atWar(eWarTeam, eTeam)) ? GET_TEAM(eTeam).getPower(true) : 0)))
 		{
 			if (bLandTarget)
@@ -2427,7 +2448,7 @@ int CvTeamAI::AI_defensivePactTradeVal(TeamTypes eTeam) const
 	if (isHasTech((TechTypes)ELECTRICITY) || isHasTech((TechTypes)ASSEMBLY_LINE)) {
 		modifier = 200;
 	}	
-	else if (GC.getGameINLINE().getGameTurn() > historicalTurns(400)) { //the last 100 turns, starting from 1900
+	else if (GC.getGameINLINE().getGameTurn() > historicalDateTurn(400)) { //the last 100 turns, starting from 1900
 		modifier = 160;
 	}	
 
@@ -2466,9 +2487,9 @@ DenialTypes CvTeamAI::AI_defensivePactTrade(TeamTypes eTeam) const
 	int iGameTurn = GC.getGameINLINE().getGameTurn();
 
 	//no deal if at war with a friend (moved from CvPlayer::canTradeItem)
-	for (iI = 0; iI < NUM_MAJOR_PLAYERS; iI++)
+	for (iI = 0; iI < MAX_CIV_TEAMS; ++iI)
 	{
-		if (iI != getID() && iI != eTeam && GET_PLAYER((PlayerTypes)iI).isAlive())
+		if (iI != getID() && iI != eTeam && GET_TEAM((TeamTypes)iI).isAlive())
 		{
 			if ((isAtWar((TeamTypes)iI) && GET_TEAM((TeamTypes)eTeam).isDefensivePact((TeamTypes)iI)) ||
 				(GET_TEAM((TeamTypes)eTeam).isAtWar((TeamTypes)iI) && isDefensivePact((TeamTypes)iI)))
@@ -2493,7 +2514,8 @@ DenialTypes CvTeamAI::AI_defensivePactTrade(TeamTypes eTeam) const
 	//Rhye - start
 	//due to easier pact trading, there's a cap of civs alliances
 	//exploring the pacts tree without recursion
-	int civsArray[NUM_MAJOR_PLAYERS] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+	// The regional successors use ordinary teams beyond the legacy major slots.
+	int civsArray[MAX_TEAMS] = {0};
 	civsArray[getID()] = 1;
 	civsArray[eTeam] = 1;
 	int iJ;
@@ -2501,15 +2523,15 @@ DenialTypes CvTeamAI::AI_defensivePactTrade(TeamTypes eTeam) const
 	int targetFlag = 1;
 	while (bContinue) {
 		bContinue = false;		
-		for (iI = 0; iI < NUM_MAJOR_PLAYERS; iI++)
+		for (iI = 0; iI < MAX_CIV_TEAMS; ++iI)
 		{
 			if (civsArray[iI] == targetFlag)
 			{
-				if (GET_PLAYER((PlayerTypes)iI).isAlive())
+				if (GET_TEAM((TeamTypes)iI).isAlive())
 				{
-					for (iJ = 0; iJ < NUM_MAJOR_PLAYERS; iJ++)
+					for (iJ = 0; iJ < MAX_CIV_TEAMS; ++iJ)
 					{
-						if (iI != iJ && GET_PLAYER((PlayerTypes)iJ).isAlive())
+						if (iI != iJ && GET_TEAM((TeamTypes)iJ).isAlive())
 						{
 							if (GET_TEAM((TeamTypes)iI).isDefensivePact((TeamTypes)iJ) && civsArray[iJ] == 0) 
 							{
@@ -2530,16 +2552,17 @@ DenialTypes CvTeamAI::AI_defensivePactTrade(TeamTypes eTeam) const
 	int numVassalsCoalition = 0;
 	int maxNumVassalsPlayer = 0;
 	int iMaxEra = 0;
-	for (int iK = 0; iK < NUM_MAJOR_PLAYERS; iK++) {
+	for (int iK = 0; iK < MAX_CIV_TEAMS; ++iK) {
 		if (civsArray[iK] > 0) {
 			totalNodes++;
-			if (GET_PLAYER((PlayerTypes)iK).getCurrentEra() > iMaxEra)
-				iMaxEra = GET_PLAYER((PlayerTypes)iK).getCurrentEra();
+			const PlayerTypes eLeader = GET_TEAM((TeamTypes)iK).getLeaderID();
+			if (eLeader != NO_PLAYER)
+				iMaxEra = std::max(iMaxEra, (int)GET_PLAYER(eLeader).getCurrentEra());
 			/*char buf2[50];
 			sprintf(buf2, "True: player %d: %d", iK, civsArray[iK]);
 			GC.getGameINLINE().logMsg(buf2);*/
 			int numVassalsPlayer = 0;
-			for (int iL = 0; iL < NUM_MAJOR_PLAYERS; iL++) {				
+			for (int iL = 0; iL < MAX_CIV_TEAMS; ++iL) {
 				if (GET_TEAM((TeamTypes)iL).isVassal((TeamTypes)iK)) {
 					numVassalsCoalition++;
 					numVassalsPlayer++;
@@ -2553,7 +2576,7 @@ DenialTypes CvTeamAI::AI_defensivePactTrade(TeamTypes eTeam) const
 		}
 	}
 	bool bTech = false;
-	for (int iK = 0; iK < NUM_MAJOR_PLAYERS; iK++) {
+	for (int iK = 0; iK < MAX_CIV_TEAMS; ++iK) {
 		if (civsArray[iK] > 0) {
 			if (GET_TEAM((TeamTypes)iK).isHasTech((TechTypes)FASCISM) || isHasTech((TechTypes)FISSION)) {
 				bTech = true;
@@ -3752,8 +3775,7 @@ void CvTeamAI::AI_doWar()
 		}
 	}
 	// if no war plans, consider starting one!
-	else if (getAnyWarPlanCount(true) == 0 &&
-		!(getNumMembers() == 1 && GET_PLAYER(getLeaderID()).AI_isRomanCampaignExclusive()))
+	else if (getAnyWarPlanCount(true) == 0)
 	{
 		bool bAggressive = GC.getGameINLINE().isOption(GAMEOPTION_AGGRESSIVE_AI);
 		
@@ -3901,7 +3923,7 @@ void CvTeamAI::AI_doWar()
 									{
 										if (iNoWarRoll >= AI_noWarAttitudeProb(AI_getAttitude((TeamTypes)iI)))
 										{
-											int iDefensivePower = (GET_TEAM((TeamTypes)iI).getDefensivePower() * 2) / 3;
+											int iDefensivePower = (GET_TEAM((TeamTypes)iI).getDefensivePower(getID()) * 2) / 3;
 											
 											if (iDefensivePower < ((iOurPower * ((iPass > 1) ? AI_maxWarDistantPowerRatio() : AI_maxWarNearbyPowerRatio())) / 100))
 											{
@@ -3961,7 +3983,7 @@ void CvTeamAI::AI_doWar()
 									{
 										if (AI_isLandTarget((TeamTypes)iI) || (AI_isAnyCapitalAreaAlone() && GET_TEAM((TeamTypes)iI).AI_isAnyCapitalAreaAlone()))
 										{
-											if (GET_TEAM((TeamTypes)iI).getDefensivePower() < ((iOurPower * AI_limitedWarPowerRatio()) / 100))
+											if (GET_TEAM((TeamTypes)iI).getDefensivePower(getID()) < ((iOurPower * AI_limitedWarPowerRatio()) / 100))
 											{
 												iValue = AI_startWarVal((TeamTypes)iI);
 
@@ -4026,9 +4048,10 @@ void CvTeamAI::AI_doWar()
 													}
 												}
 
-												FAssert(GET_TEAM((TeamTypes)iI).getPower(true) == GET_TEAM((TeamTypes)iI).getDefensivePower() || GET_TEAM((TeamTypes)iI).isAVassal());
+												FAssert(GET_TEAM((TeamTypes)iI).getPower(true) == GET_TEAM((TeamTypes)iI).getDefensivePower(getID()) ||
+                                                    GET_TEAM((TeamTypes)iI).isAVassal() || GET_TEAM((TeamTypes)iI).getTributeHegemon() != NO_TEAM);
 
-												if (((GET_TEAM((TeamTypes)iI).getDefensivePower() * 3) / 2) < iDogpilePower)
+												if (((GET_TEAM((TeamTypes)iI).getDefensivePower(getID()) * 3) / 2) < iDogpilePower)
 												{
 													iValue = AI_startWarVal((TeamTypes)iI);
 

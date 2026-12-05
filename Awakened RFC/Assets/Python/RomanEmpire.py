@@ -1,86 +1,86 @@
-from Reporting import ENABLED as REPORTING_ENABLED
-# Roman administration and campaign safeguards. Civ4 / Python 2.4.
-from CvPythonExtensions import CyGlobalContext
+# East-West Roman partition. Civ4 / Python 2.4.
+from CvPythonExtensions import CyGlobalContext, CyInterface, CyTranslator, ColorTypes
 import ScenarioGeography as geo
 import cPickle as pickle
 import Consts as con
-import PyHelpers
 import RFCUtils
 
 gc = CyGlobalContext()
 utils = RFCUtils.RFCUtils()
 
-
-def canCampaign(iPlayer):
-    """1 permits preparation; negative codes identify the actual blocking gate."""
-    player = gc.getPlayer(iPlayer)
-    if (iPlayer != con.iRome or player.isHuman() or not player.isAlive()):
-        return -2
-    if (utils.getStability(iPlayer) < -10):
-        return -3
-    if (utils.getPlagueCountdown(iPlayer) > 0):
-        return -4
-    capital = player.getCapitalCity()
-    if (capital.isNone() or capital.getX() != geo.value('RomanEmpire.bound_1') or capital.getY() != geo.value('RomanEmpire.bound_2')):
-        return -5
-    # Preserve Italy before opening another offensive theater.
-    for pyCity in PyHelpers.PyPlayer(iPlayer).getCityList():
-        city = pyCity.GetCy()
-        if (geo.value('RomanEmpire.bound_9') <= city.getX() <= geo.value('RomanEmpire.bound_3') and geo.value('RomanEmpire.bound_10') <= city.getY() <= geo.value('RomanEmpire.bound_4')):
-            if (city.isOccupation() or city.getPopulation() < 1):
-                return -6
-    return 1
+partitioning = False
+COURTS = (con.iRome, con.iEasternRome)
+IMPERIUM_END = 395
+WESTERN_CRISIS_START = 430
+WESTERN_CRISIS_PEAK = 490
+WESTERN_CRISIS_RECOVERY = 510
+WESTERN_CRISIS_END = 540
 
 
-def handleProvincialLoss(iPlayer, reason):
-    """Return true when a viable republic handles losses provincially.
+def westernCrisisStability(player):
+    if player != con.iRome:
+        return 0
+    year = gc.getGame().getGameTurnYear()
+    if not WESTERN_CRISIS_START < year < WESTERN_CRISIS_END or geo.base_profile_name() != 'Earth200x110':
+        return 0
+    peak = 2 * (WESTERN_CRISIS_PEAK - WESTERN_CRISIS_START)
+    if year >= WESTERN_CRISIS_RECOVERY:
+        return -(peak * (WESTERN_CRISIS_END - year) // (WESTERN_CRISIS_END - WESTERN_CRISIS_RECOVERY))
+    return -min(2 * (year - WESTERN_CRISIS_START), peak)
 
-    Severe instability and loss of the Italian base retain full collapse.
-    At most one peripheral city secedes per ten turns; no troops are granted.
-    """
-    if (iPlayer != con.iRome):
+
+def checkTurn(turn):
+    if geo.base_profile_name() != 'Earth200x110':
+        return
+    game = gc.getGame()
+    year = game.getGameTurnYear()
+    rome = gc.getPlayer(con.iRome)
+    if year >= IMPERIUM_END and rome.isRomanGoldenAge():
+        rome.setRomanGoldenAge(False)
+        rome.setIntelligenceStability(utils.getStability(con.iRome))
+    checkPartition(turn, game, year)
+    if (year >= WESTERN_CRISIS_START and game.getTurnYear(turn - 1) < WESTERN_CRISIS_START and
+        rome.isAlive() and game.getActivePlayer() == con.iRome):
+        CyInterface().addMessage(con.iRome, False, con.iDuration,
+            CyTranslator().getText('TXT_KEY_ROMAN_WESTERN_CRISIS_WARNING', ()),
+            '', 0, '', ColorTypes(-1), -1, -1, False, False)
+
+
+def checkPartition(turn, game, year):
+    global partitioning
+    if not 385 <= year <= 425:
+        return
+    if year < IMPERIUM_END:
+        if game.getTurnYear(turn - 1) < 385:
+            game.partitionRome(True)
+        return
+    partitioning = True
+    try:
+        completed = game.partitionRome(False)
+    finally:
+        partitioning = False
+    if not completed:
+        return
+
+    data = pickle.loads(game.getScriptData())
+    data['iRomanPartitionTurn'] = turn
+    for player in COURTS:
+        data['lNumCities'][player] = gc.getPlayer(player).getNumCities()
+        data['lCivilWarHistory'][player] = []
+    game.setScriptData(pickle.dumps(data))
+    utils.setStability(con.iEasternRome, 5)
+    utils.setBaseStabilityLastTurn(con.iEasternRome, 5)
+
+
+def hasPartitionGrace(player, turn, data=None):
+    if player not in COURTS or not gc.getPlayer(con.iEasternRome).isEverAlive():
         return False
-    player = gc.getPlayer(iPlayer)
-    if (not player.isCivic(gc.getInfoTypeForString("CIVIC_REPUBLIC")) or
-        utils.getStability(iPlayer) < -40):
-        return False
-    cities = [pyCity.GetCy() for pyCity in PyHelpers.PyPlayer(iPlayer).getCityList()]
-    italian = [city for city in cities if geo.value('RomanEmpire.bound_11') <= city.getX() <= geo.value('RomanEmpire.bound_5') and geo.value('RomanEmpire.bound_12') <= city.getY() <= geo.value('RomanEmpire.bound_6')]
-    if (len(italian) < 2 or gc.getMap().plot(*geo.value('RomanEmpire.plot_1')).getOwner() != iPlayer):
-        return False
-    data = pickle.loads(gc.getGame().getScriptData())
-    turn = gc.getGame().getGameTurn()
-    if (turn - data['iRomanLastProvincialLossTurn'] < geo.turns(10)):
-        return True
-    candidate = None
-    best = -1
-    for city in cities:
-        if (city.isCapital() or (geo.value('RomanEmpire.bound_13') <= city.getX() <= geo.value('RomanEmpire.bound_7') and geo.value('RomanEmpire.bound_14') <= city.getY() <= geo.value('RomanEmpire.bound_8'))):
-            continue
-        score = abs(city.getX() - geo.value("World.rome")[0]) + abs(city.getY() - geo.value("World.rome")[1])
-        if (not city.isConnectedToCapital(iPlayer)):
-            score += 100
-        if (score > best):
-            best = score
-            candidate = city
-    if (candidate is not None):
-        coords = (candidate.getX(), candidate.getY())
-        if REPORTING_ENABLED:
-            before = player.getNumCities()
-            stability = utils.getStability(iPlayer)
-        utils.cultureManager(coords, 50, con.iIndependent, iPlayer, False, False, False)
-        utils.flipUnitsInCityBefore(coords, con.iIndependent, iPlayer)
-        utils.flipCity(coords, 0, 0, con.iIndependent, [iPlayer])
-        utils.flipUnitsInCityAfter(coords, con.iIndependent)
-        # Flipping invokes event handlers: reload rather than overwrite their data.
+    if data is None:
         data = pickle.loads(gc.getGame().getScriptData())
-        data['iRomanLastProvincialLossTurn'] = turn
-        gc.getGame().setScriptData(pickle.dumps(data))
-        if REPORTING_ENABLED:
-            import GameObserver
-        if REPORTING_ENABLED:
-            GameObserver.record_mechanic('collapse_trigger', iPlayer,
-                {'reason': reason, 'outcome': 'fragmentation', 'partial': True,
-                 'stability_before': stability, 'cities_before': before,
-                 'cities_after': player.getNumCities(), 'province': list(coords)})
-    return True
+    split = data.get('iRomanPartitionTurn', -1)
+    return split >= 0 and turn < split + geo.turns(5)
+
+
+def hasBirthCollapseProtection(player, turn):
+    # Eastern Rome has the partition grace period in place of the spawn grace.
+    return player != con.iEasternRome and turn < con.tBirth[player] + geo.turns(25)

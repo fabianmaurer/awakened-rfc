@@ -2,6 +2,7 @@
 ## Copyright Firaxis Games 2005
 from CvPythonExtensions import *
 import CivicNames
+import TechTreeRouting
 import CvUtil
 import ScreenInput
 import CvScreenEnums
@@ -10,14 +11,13 @@ import Consts as con #Rhye
 
 PIXEL_INCREMENT = 7
 BOX_INCREMENT_WIDTH = 27 # Used to be 33 #Should be a multiple of 3...
-BOX_INCREMENT_HEIGHT = 9 #Should be a multiple of 3...
 BOX_INCREMENT_Y_SPACING = 6 #Should be a multiple of 3...
 BOX_INCREMENT_X_SPACING = 9 #Should be a multiple of 3...
 
-TEXTURE_SIZE = 24
+TEXTURE_SIZE = 21
 X_START = 6
 X_INCREMENT = 27
-Y_ROW = 32
+Y_ROW = 30
 MASTERY_ICON_SIZE = 24
 MASTERY_TILE_SIZE = 34
 MASTERY_ICON_SPACING = 36
@@ -26,6 +26,11 @@ CIV_HAS_TECH = 0
 CIV_IS_RESEARCHING = 1
 CIV_NO_RESEARCH = 2
 CIV_TECH_AVAILABLE = 3
+CIV_TECH_RESEARCHABLE = 4
+CIV_TECH_QUEUED = 5
+TECH_CARD_COLORS = ((206, 163, 61), (65, 162, 183), (47, 57, 65),
+	(47, 57, 65), (91, 155, 63), (71, 105, 125))
+TECH_TREE_ART = "Art/Interface/Screens/TechTree/"
 
 # globals
 gc = CyGlobalContext()
@@ -39,6 +44,7 @@ class CvTechChooser:
 		self.nWidgetCount = 0
 		self.iCivSelected = 0
 		self.aiCurrentState = []
+		self.prereqArrowWidgets = {}
 		
 		# Advanced Start
 		self.m_iSelectedTech = -1
@@ -108,7 +114,7 @@ class CvTechChooser:
 		screen.showWindowBackground( False )
 		screen.setDimensions(screen.centerX(0), screen.centerY(0) - (self.H_SCREEN - 768) // 2, 1024, self.H_SCREEN)
 		screen.addPanel( "TechTopPanel", u"", u"", True, False, 0, 0, 1024, 55, PanelStyles.PANEL_STYLE_TOPBAR )
-		screen.addDDSGFC("TechBG", ArtFileMgr.getInterfaceArtInfo("SCREEN_BG_OPAQUE").getPath(), 0, 48, 1024, self.H_SCREEN - 96, WidgetTypes.WIDGET_GENERAL, -1, -1 )
+		screen.addDDSGFC("TechBG", TECH_TREE_ART + "ChooserBackground.dds", 0, 48, 1024, self.H_SCREEN - 96, WidgetTypes.WIDGET_GENERAL, -1, -1)
 		screen.addPanel( "TechBottomPanel", u"", u"", True, False, 0, self.H_SCREEN - 55, 1024, 55, PanelStyles.PANEL_STYLE_BOTTOMBAR )
 		screen.setText( "TechChooserExit", "Background", u"<font=4>" + CyTranslator().getText("TXT_KEY_PEDIA_SCREEN_EXIT", ()).upper() + "</font>", CvUtil.FONT_RIGHT_JUSTIFY, 994, self.H_SCREEN - 42, 0, FontTypes.TITLE_FONT, WidgetTypes.WIDGET_CLOSE_SCREEN, -1, -1 )
 		screen.setActivation( "TechChooserExit", ActivationTypes.ACTIVATE_MIMICPARENTFOCUS )
@@ -125,7 +131,6 @@ class CvTechChooser:
 		screen.hide( "TechList" )
 		
 		# Add the Highlight
-		#screen.addDDSGFC( "TechHighlight", ArtFileMgr.getInterfaceArtInfo("TECH_HIGHLIGHT").getPath(), 0, 0, self.getXStart() + 6, 12 + ( BOX_INCREMENT_HEIGHT * PIXEL_INCREMENT ), WidgetTypes.WIDGET_GENERAL, -1, -1 )
 		#screen.hide( "TechHighlight" )
 
 		# Place the tech blocks
@@ -168,19 +173,20 @@ class CvTechChooser:
 		masteryRows = max([0] + [(len(items) + iconsPerRow - 1) // iconsPerRow for items in columns.values()])
 		masteryHeight = max(0, (masteryRows - 1) * MASTERY_ICON_SPACING + MASTERY_TILE_SIZE)
 		self.techRowSpacing = BOX_INCREMENT_Y_SPACING * PIXEL_INCREMENT
-		self.techPanelHeight = 12 + BOX_INCREMENT_HEIGHT * PIXEL_INCREMENT
-		normalBottom = (maxGridY - 1) * self.techRowSpacing + self.techPanelHeight - 1
+		self.techPanelHeight = TechTreeRouting.CARD_HEIGHT
+		self.techPanelArtInset = 8
+		normalBottom = (maxGridY - 1) * self.techRowSpacing + self.techPanelHeight + TechTreeRouting.CARD_TOP
 		# Reserve room for the header, footer and horizontal scrollbar.
 		desiredHeight = 64 + normalBottom + 12 + masteryHeight + 44 + 78
 		if bResize:
 			self.H_SCREEN = min(max(768, screen.getYResolution()), max(768, desiredHeight))
 		if self.H_SCREEN < desiredHeight:
-			# At 768px, preserve the icons/text inside ordinary cards while
-			# trimming their empty bottom margin and the gaps between rows.
-			self.techPanelHeight = 70
+			# Fit the card rows in the available space.
 			available = self.H_SCREEN - 142 - 44 - 12 - masteryHeight
-			self.techRowSpacing = min(self.techRowSpacing, (available - self.techPanelHeight + 1) // max(1, maxGridY - 1))
-		normalBottom = (maxGridY - 1) * self.techRowSpacing + self.techPanelHeight - 1
+			fit = (available - self.techPanelHeight + 1) // max(1, maxGridY - 1)
+			unit = TechTreeRouting.LAYOUT_UNIT
+			self.techRowSpacing = max(TechTreeRouting.ROW_HEIGHT, min(self.techRowSpacing, fit) // unit * unit)
+		normalBottom = (maxGridY - 1) * self.techRowSpacing + self.techPanelHeight + TechTreeRouting.CARD_TOP
 		self.masteryPositions = {}
 		for x, items in columns.items():
 			for slot in range(len(items)):
@@ -191,7 +197,7 @@ class CvTechChooser:
 		if iTech in self.masteryPositions:
 			return self.masteryPositions[iTech]
 		return (30 + (gc.getTechInfo(iTech).getGridX() - 1) * (BOX_INCREMENT_X_SPACING + BOX_INCREMENT_WIDTH) * PIXEL_INCREMENT,
-			(gc.getTechInfo(iTech).getGridY() - 1) * self.techRowSpacing + 5)
+			(gc.getTechInfo(iTech).getGridY() - 1) * self.techRowSpacing + TechTreeRouting.CARD_TOP + 6)
 
 	def colorMasteryIcon(self, screen, iTech):
 		states = ("Complete", "Researching", "Available", "Unavailable")
@@ -199,13 +205,47 @@ class CvTechChooser:
 		szFrame = "MasteryFrame" + str(iTech)
 		screen.changeImageButton(szFrame, texture)
 
+	def hasResearchPrerequisites(self, iTech, team):
+		info = gc.getTechInfo(iTech)
+		for slot in range(gc.getNUM_AND_TECH_PREREQS()):
+			prereq = info.getPrereqAndTechs(slot)
+			if prereq >= 0 and not team.isHasTech(prereq):
+				return False
+
+		hasAlternatives = False
+		for slot in range(gc.getNUM_OR_TECH_PREREQS()):
+			prereq = info.getPrereqOrTechs(slot)
+			if prereq >= 0:
+				hasAlternatives = True
+				if team.isHasTech(prereq):
+					return True
+		return not hasAlternatives
+
+	def techState(self, iTech, player, team):
+		isMastery = self.masteryUnit(iTech) != -1
+		if team.isHasTech(iTech) or (isMastery and team.getTechCount(iTech) >= gc.getGame().getUnitMasteryMaxLevel(iTech)):
+			return CIV_HAS_TECH
+		queued = player.isResearchingTech(iTech)
+		if player.getCurrentResearch() == iTech or (isMastery and queued):
+			return CIV_IS_RESEARCHING
+		if not isMastery and player.canResearch(iTech, False):
+			return CIV_TECH_RESEARCHABLE
+		canEverResearch = player.canEverResearch(iTech)
+		# The engine blocks research before the first city. Show prerequisite readiness anyway.
+		if (not isMastery and canEverResearch and not player.isFoundedFirstCity()
+				and self.hasResearchPrerequisites(iTech, team)):
+			return CIV_TECH_RESEARCHABLE
+		if queued:
+			return CIV_TECH_QUEUED
+		if canEverResearch:
+			return CIV_NO_RESEARCH
+		return CIV_TECH_AVAILABLE
+
 	def techLabel(self, iTech):
 		szText = gc.getTechInfo(iTech).getDescription()
 		iUnit = self.masteryUnit(iTech)
 		if iUnit != -1:
-			szText = localText.getText("TXT_KEY_UNIT_MASTERY_NAME", (gc.getUnitInfo(iUnit).getDescription(),))
-			iLevel = min(2, gc.getTeam(gc.getPlayer(self.iCivSelected).getTeam()).getTechCount(iTech))
-			szText += " " + ("I", "II", "III")[iLevel]
+			szText = gc.getGame().getUnitMasteryName(iTech, gc.getPlayer(self.iCivSelected).getTeam())
 		return szText
 
 	def placeTechs (self):
@@ -219,6 +259,8 @@ class CvTechChooser:
 			
 		# Get the screen
 		screen = CyGInterfaceScreen( "TechChooser", CvScreenEnums.TECH_CHOOSER )
+		player = gc.getPlayer(self.iCivSelected)
+		team = gc.getTeam(player.getTeam())
 	
 		# Go through all the techs
 		for i in range(gc.getNumTechInfos()):
@@ -264,28 +306,16 @@ class CvTechChooser:
 			iX = 6
 			iY = 6
 			
-			if ( gc.getTeam(gc.getPlayer(self.iCivSelected).getTeam()).isHasTech(i) or (self.masteryUnit(i) != -1 and gc.getTeam(gc.getPlayer(self.iCivSelected).getTeam()).getTechCount(i) >= 3) ):
-				screen.setPanelColor(szTechRecord, 85, 150, 87)
-				self.aiCurrentState.append(CIV_HAS_TECH)
-			elif ( gc.getPlayer(self.iCivSelected).getCurrentResearch() == i ):
-				screen.setPanelColor(szTechRecord, 104, 158, 165)
-				self.aiCurrentState.append(CIV_IS_RESEARCHING)
-			elif ( gc.getPlayer(self.iCivSelected).isResearchingTech(i) ):
-				screen.setPanelColor(szTechRecord, 104, 158, 165)
-				self.aiCurrentState.append(CIV_IS_RESEARCHING)
-			elif ( gc.getPlayer(self.iCivSelected).canEverResearch(i) ):
-				screen.setPanelColor(szTechRecord, 100, 104, 160)
-				self.aiCurrentState.append(CIV_NO_RESEARCH)
-			else:
-				screen.setPanelColor(szTechRecord, 206, 65, 69)
-				self.aiCurrentState.append(CIV_TECH_AVAILABLE)
+			state = self.techState(i, player, team)
+			self.aiCurrentState.append(state)
+			screen.setPanelColor(szTechRecord, *TECH_CARD_COLORS[state])
 
 			szTechID = "TechID" + str(i)
-			szTechString = "<font=1>"
+			szTechString = u""
 			if ( gc.getPlayer(self.iCivSelected).isResearchingTech(i) ):
 				szTechString = szTechString + str(gc.getPlayer(self.iCivSelected).getQueuePosition(i)) + ". "
 			szTechString += self.techLabel(i)
-			szTechString = szTechString + "</font>"
+			szTechString = u"<font=1>%s</font>" % szTechString
 			screen.setTextAt( szTechID, szTechRecord, szTechString, CvUtil.FONT_LEFT_JUSTIFY, iX + 6 + X_INCREMENT, iY + 6, -0.1, FontTypes.SMALL_FONT, WidgetTypes.WIDGET_TECH_TREE, i, -1 )
 			screen.setActivation( szTechID, ActivationTypes.ACTIVATE_MIMICPARENTFOCUS )
 
@@ -310,13 +340,18 @@ class CvTechChooser:
 							WidgetTypes.WIDGET_GENERAL, 7104, unlock, False)
 						fX += X_INCREMENT
 
-			# Administration capacity uses the shared ledger glyph.
+			# Keep the administration ledger in the same slot as other unlocks.
 			if gc.getTechInfo(i).getType() in ("TECH_WRITING", "TECH_CODE_OF_LAWS", "TECH_CIVIL_SERVICE",
 				"TECH_PRINTING_PRESS", "TECH_CONSTITUTION", "TECH_RADIO", "TECH_COMPUTERS"):
-				screen.setTextAt("AdminCapacity" + str(i), szTechRecord,
-					u"<font=3>%c</font>" % gc.getGame().getSymbolID(FontSymbols.MAP_CHAR),
-					CvUtil.FONT_LEFT_JUSTIFY, iX + fX, iY + Y_ROW, -0.1,
-					FontTypes.SMALL_FONT, WidgetTypes.WIDGET_GENERAL, 7106, i)
+				screen.addDDSGFCAt("AdminCapacity" + str(i), szTechRecord,
+					"Art/Interface/Buttons/AdministrationCapacity.dds", iX + fX, iY + Y_ROW,
+					TEXTURE_SIZE, TEXTURE_SIZE, WidgetTypes.WIDGET_GENERAL, 7106, i, False)
+				fX += X_INCREMENT
+
+			if gc.getGame().isLandBattleWidthTech(i):
+				screen.addDDSGFCAt("CombatWidth" + str(i), szTechRecord,
+					"Art/Interface/Buttons/BattleCombatWidth.dds", iX + fX, iY + Y_ROW, TEXTURE_SIZE, TEXTURE_SIZE,
+					WidgetTypes.WIDGET_TECH_TREE, i, -1, False)
 				fX += X_INCREMENT
 
 			# Unlockable units...
@@ -772,6 +807,8 @@ class CvTechChooser:
 	
 		abChanged = []
 		bAnyChanged = 0
+		player = gc.getPlayer(self.iCivSelected)
+		team = gc.getTeam(player.getTeam())
 	
 		# Go through all the techs
 		for i in range(gc.getNumTechInfos()):
@@ -780,31 +817,15 @@ class CvTechChooser:
 			if not self.visibleTech(i):
 				continue
 		
-			if ( gc.getTeam(gc.getPlayer(self.iCivSelected).getTeam()).isHasTech(i) or (self.masteryUnit(i) != -1 and gc.getTeam(gc.getPlayer(self.iCivSelected).getTeam()).getTechCount(i) >= 3) ):
-				if ( self.aiCurrentState[i] != CIV_HAS_TECH ):
-					self.aiCurrentState[i] = CIV_HAS_TECH
-					abChanged[i] = 1
-					bAnyChanged = 1
-			elif ( gc.getPlayer(self.iCivSelected).getCurrentResearch() == i ):
-				if ( self.aiCurrentState[i] != CIV_IS_RESEARCHING ):
-					self.aiCurrentState[i] = CIV_IS_RESEARCHING
-					abChanged[i] = 1
-					bAnyChanged = 1
-			elif ( gc.getPlayer(self.iCivSelected).isResearchingTech(i) ):
-				if ( self.aiCurrentState[i] != CIV_IS_RESEARCHING ):
-					self.aiCurrentState[i] = CIV_IS_RESEARCHING
-					abChanged[i] = 1
-					bAnyChanged = 1
-			elif ( gc.getPlayer(self.iCivSelected).canEverResearch(i) ):
-				if ( self.aiCurrentState[i] != CIV_NO_RESEARCH ):
-					self.aiCurrentState[i] = CIV_NO_RESEARCH
-					abChanged[i] = 1
-					bAnyChanged = 1
-			else:
-				if ( self.aiCurrentState[i] != CIV_TECH_AVAILABLE ):
-					self.aiCurrentState[i] = CIV_TECH_AVAILABLE
-					abChanged[i] = 1
-					bAnyChanged = 1
+			previous = self.aiCurrentState[i]
+			state = self.techState(i, player, team)
+			if previous != state:
+				self.aiCurrentState[i] = state
+				abChanged[i] = 1
+				bAnyChanged = 1
+				if (previous == CIV_HAS_TECH) != (state == CIV_HAS_TECH):
+					for name, texture in self.prereqArrowWidgets.get(i, []):
+						screen.changeDDSGFC(name, self.prereqArrowArt(texture, state == CIV_HAS_TECH))
 
 		for i in range(gc.getNumTechInfos()):
 
@@ -818,7 +839,7 @@ class CvTechChooser:
 				# Create and place a tech in its proper location
 				szTechRecord = "TechRecord" + str(i)
 				szTechID = "TechID" + str(i)
-				szTechString = "<font=1>"
+				szTechString = u""
 				
 				if ( gc.getPlayer(self.iCivSelected).isResearchingTech(i) ):
 					szTechString = szTechString + unicode(gc.getPlayer(self.iCivSelected).getQueuePosition(i)) + ". "
@@ -830,142 +851,101 @@ class CvTechChooser:
 					szTechString += " ("
 					szTechString += str(gc.getPlayer(self.iCivSelected).getResearchTurnsLeft(i, ( gc.getPlayer(self.iCivSelected).getCurrentResearch() == i )))
 					szTechString += ")"
-				szTechString = szTechString + "</font>"
+				szTechString = u"<font=1>%s</font>" % szTechString
 				screen.setTextAt( szTechID, "TechList", szTechString, CvUtil.FONT_LEFT_JUSTIFY, iX + 6 + X_INCREMENT, iY + 6, -0.1, FontTypes.SMALL_FONT, WidgetTypes.WIDGET_TECH_TREE, i, -1 )
 				screen.setActivation( szTechID, ActivationTypes.ACTIVATE_MIMICPARENTFOCUS )
 
-				if ( gc.getTeam(gc.getPlayer(self.iCivSelected).getTeam()).isHasTech(i) or (self.masteryUnit(i) != -1 and gc.getTeam(gc.getPlayer(self.iCivSelected).getTeam()).getTechCount(i) >= 3) ):
-					screen.setPanelColor(szTechRecord, 85, 150, 87)
-				elif ( gc.getPlayer(self.iCivSelected).getCurrentResearch() == i ):
-					screen.setPanelColor(szTechRecord, 104, 158, 165)
-				elif ( gc.getPlayer(self.iCivSelected).isResearchingTech(i) ):
-					screen.setPanelColor(szTechRecord, 104, 158, 165)
-				elif ( gc.getPlayer(self.iCivSelected).canEverResearch(i) ):
-					screen.setPanelColor(szTechRecord, 100, 104, 160)
-				else:
-					screen.setPanelColor(szTechRecord, 206, 65, 69)
+				screen.setPanelColor(szTechRecord, *TECH_CARD_COLORS[self.aiCurrentState[i]])
 
-	# Will draw the arrows
-	def drawArrows (self):
-
-		screen = CyGInterfaceScreen( "TechChooser", CvScreenEnums.TECH_CHOOSER )
-
-		iLoop = 0
+	def drawArrows(self):
+		screen = CyGInterfaceScreen("TechChooser", CvScreenEnums.TECH_CHOOSER)
 		self.nWidgetCount = 0
-		
-		ARROW_X = ArtFileMgr.getInterfaceArtInfo("ARROW_X").getPath()
-		ARROW_Y = ArtFileMgr.getInterfaceArtInfo("ARROW_Y").getPath()
-		ARROW_MXMY = ArtFileMgr.getInterfaceArtInfo("ARROW_MXMY").getPath()
-		ARROW_XY = ArtFileMgr.getInterfaceArtInfo("ARROW_XY").getPath()
-		ARROW_MXY = ArtFileMgr.getInterfaceArtInfo("ARROW_MXY").getPath()
-		ARROW_XMY = ArtFileMgr.getInterfaceArtInfo("ARROW_XMY").getPath()
-		ARROW_HEAD = ArtFileMgr.getInterfaceArtInfo("ARROW_HEAD").getPath()
+		self.prereqArrowWidgets = {}
+		positions, edges = {}, []
+		for iTech in range(gc.getNumTechInfos()):
+			if self.visibleTech(iTech) and self.masteryUnit(iTech) == -1:
+				info = gc.getTechInfo(iTech)
+				positions[iTech] = (info.getGridX(), info.getGridY())
 
-		for i in range(gc.getNumTechInfos()):
+		for iTech in sorted(positions):
+			info = gc.getTechInfo(iTech)
+			for j in range(gc.getNUM_OR_TECH_PREREQS()):
+				iPrereq = info.getPrereqOrTechs(j)
+				if iPrereq in positions:
+					edges.append((iPrereq, iTech))
 
-			# Hidden technologies have no valid endpoint in the visible tree.
-			if not self.visibleTech(i) or self.masteryUnit(i) != -1:
-				continue
+		routes = TechTreeRouting.route_prerequisites(positions, edges)
+		for edge in edges:
+			if edge in routes:
+				self.drawPrereqRoute(screen, edge, routes[edge])
 
-			bFirst = 1
+		for iTech in sorted(positions):
+			info = gc.getTechInfo(iTech)
+			# Attach badges to the card so its background cannot cover them or intercept hover.
+			techRecord = "TechRecord" + str(iTech)
+			iconX = self.getXStart() + 6 - 3 * TechTreeRouting.LAYOUT_UNIT
+			prereqs = [info.getPrereqAndTechs(j) for j in range(gc.getNUM_AND_TECH_PREREQS())]
+			# A badge still identifies a prerequisite if an edited tree leaves no room for its arrow.
+			prereqs.extend(source for source, target in edges if target == iTech and (source, target) not in routes)
+			for slot, iPrereq in enumerate(prereqs):
+				if iPrereq < 0:
+					continue
+				iconX -= X_INCREMENT
+				iconName = "TechPrereqID%d_%d" % (iTech, slot)
+				screen.addDDSGFCAt(iconName, techRecord, gc.getTechInfo(iPrereq).getButton(),
+					iconX, 12, TEXTURE_SIZE, TEXTURE_SIZE, WidgetTypes.WIDGET_HELP_TECH_PREPREQ, iPrereq, -1, False)
 
-			fX = (BOX_INCREMENT_WIDTH * PIXEL_INCREMENT) - 8
+	def prereqArrowArt(self, texture, researched):
+		folder = "Unresearched"
+		if researched:
+			folder = "Researched"
+		return TECH_TREE_ART + folder + "/" + texture + ".dds"
 
-			for j in range( gc.getNUM_AND_TECH_PREREQS() ):
+	def drawPrereqRoute(self, screen, edge, compactPoints):
+		tile = TechTreeRouting.TILE_SIZE
+		half = tile // 2
+		source, target = edge
+		researched = self.aiCurrentState[source] == CIV_HAS_TECH
+		widgets = self.prereqArrowWidgets.setdefault(source, [])
 
-				eTech = gc.getTechInfo(i).getPrereqAndTechs(j)
+		def part(texture, x, y, width, height):
+			name = self.getNextWidgetName()
+			widgets.append((name, texture))
+			screen.addDDSGFCAt(name, "TechList", self.prereqArrowArt(texture, researched),
+				x, y, width, height, WidgetTypes.WIDGET_GENERAL, -1, -1, False)
 
-				if ( eTech > -1 ):
-
-					fX = fX - X_INCREMENT
-
-					iX = 30 + ( (gc.getTechInfo(i).getGridX() - 1) * ( ( BOX_INCREMENT_X_SPACING + BOX_INCREMENT_WIDTH ) * PIXEL_INCREMENT ) )
-					iY = ( gc.getTechInfo(i).getGridY() - 1 ) * self.techRowSpacing + 5
-
-					szTechPrereqID = "TechPrereqID" + str((i * 1000) + j)
-					screen.addDDSGFCAt( szTechPrereqID, "TechList", gc.getTechInfo(eTech).getButton(), iX + fX, iY + 6, TEXTURE_SIZE, TEXTURE_SIZE, WidgetTypes.WIDGET_HELP_TECH_PREPREQ, eTech, -1, False )
-
-					#szTechPrereqBorderID = "TechPrereqBorderID" + str((i * 1000) + j)
-					#screen.addDDSGFCAt( szTechPrereqBorderID, "TechList", ArtFileMgr.getInterfaceArtInfo("TECH_TREE_BUTTON_BORDER").getPath(), iX + fX + 4, iY + 22, 32, 32, WidgetTypes.WIDGET_HELP_TECH_PREPREQ, eTech, -1, False )
-
-			j = 0
-
-			for j in range( gc.getNUM_OR_TECH_PREREQS() ):
-
-				eTech = gc.getTechInfo(i).getPrereqOrTechs(j)
-
-				if ( eTech > -1 ):
-					if gc.getTechInfo(eTech).getGridX() < 0 or gc.getTechInfo(eTech).getGridY() < 0:
-						continue
-
-					iX = 24 + ( (gc.getTechInfo(eTech).getGridX() - 1) * ( ( BOX_INCREMENT_X_SPACING + BOX_INCREMENT_WIDTH ) * PIXEL_INCREMENT ) )
-					iY = ( gc.getTechInfo(eTech).getGridY() - 1 ) * self.techRowSpacing + 5
-					
-					# j is the pre-req, i is the tech...
-					xDiff = gc.getTechInfo(i).getGridX() - gc.getTechInfo(eTech).getGridX()
-					yDiff = gc.getTechInfo(i).getGridY() - gc.getTechInfo(eTech).getGridY()
-
-					if (yDiff == 0):
-						iArrowY = self.getYStart(3)
-						# Pass below the Environmental Quality box in the intervening column.
-						if (gc.getTechInfo(eTech).getType() == "TECH_FIBER_OPTICS" and
-							gc.getTechInfo(i).getType() == "TECH_DIGITAL_ADMINISTRATION"):
-							iArrowY = self.getYStart(4)
-						screen.addDDSGFCAt( self.getNextWidgetName(), "TechList", ARROW_X, iX + self.getXStart(), iY + iArrowY, self.getWidth(xDiff), 8, WidgetTypes.WIDGET_GENERAL, -1, -1, False )
-						screen.addDDSGFCAt( self.getNextWidgetName(), "TechList", ARROW_HEAD, iX + self.getXStart() + self.getWidth(xDiff), iY + iArrowY, 8, 8, WidgetTypes.WIDGET_GENERAL, -1, -1, False )
-					elif (yDiff < 0):
-						if ( yDiff == -6 ):
-							screen.addDDSGFCAt( self.getNextWidgetName(), "TechList", ARROW_X, iX + self.getXStart(), iY + self.getYStart(1), self.getWidth(xDiff) / 2, 8, WidgetTypes.WIDGET_GENERAL, -1, -1, False )
-							screen.addDDSGFCAt( self.getNextWidgetName(), "TechList", ARROW_XY, iX + self.getXStart() + ( self.getWidth(xDiff) / 2 ), iY + self.getYStart(1), 8, 8, WidgetTypes.WIDGET_GENERAL, -1, -1, False )
-							screen.addDDSGFCAt( self.getNextWidgetName(), "TechList", ARROW_Y, iX + self.getXStart() + ( self.getWidth(xDiff) / 2 ), iY + self.getYStart(1) + 8 - self.getHeight(yDiff, 0), 8, self.getHeight(yDiff, 0) - 8, WidgetTypes.WIDGET_GENERAL, -1, -1, False )
-							screen.addDDSGFCAt( self.getNextWidgetName(), "TechList", ARROW_XMY, iX + self.getXStart() + ( self.getWidth(xDiff) / 2 ), iY + self.getYStart(1) - self.getHeight(yDiff, 0), 8, 8, WidgetTypes.WIDGET_GENERAL, -1, -1, False )
-							screen.addDDSGFCAt( self.getNextWidgetName(), "TechList", ARROW_X, iX + 8 + self.getXStart() + ( self.getWidth(xDiff) / 2 ), iY + self.getYStart(1) - self.getHeight(yDiff, 0), ( self.getWidth(xDiff) / 2 ) - 8, 8, WidgetTypes.WIDGET_GENERAL, -1, -1, False )
-							screen.addDDSGFCAt( self.getNextWidgetName(), "TechList", ARROW_HEAD, iX + self.getXStart() + self.getWidth(xDiff), iY + self.getYStart(1) - self.getHeight(yDiff, 0), 8, 8, WidgetTypes.WIDGET_GENERAL, -1, -1, False )
-						elif ( yDiff == -2 and xDiff == 2 ):
-							screen.addDDSGFCAt( self.getNextWidgetName(), "TechList", ARROW_X, iX + self.getXStart(), iY + self.getYStart(2), self.getWidth(xDiff) * 5 / 6, 8, WidgetTypes.WIDGET_GENERAL, -1, -1, False )
-							screen.addDDSGFCAt( self.getNextWidgetName(), "TechList", ARROW_XY, iX + self.getXStart() + ( self.getWidth(xDiff) * 5 / 6 ), iY + self.getYStart(2), 8, 8, WidgetTypes.WIDGET_GENERAL, -1, -1, False )
-							screen.addDDSGFCAt( self.getNextWidgetName(), "TechList", ARROW_Y, iX + self.getXStart() + ( self.getWidth(xDiff) * 5 / 6 ), iY + self.getYStart(2) + 8 - self.getHeight(yDiff, 3), 8, self.getHeight(yDiff, 3) - 8, WidgetTypes.WIDGET_GENERAL, -1, -1, False )
-							screen.addDDSGFCAt( self.getNextWidgetName(), "TechList", ARROW_XMY, iX + self.getXStart() + ( self.getWidth(xDiff) * 5 / 6 ), iY + self.getYStart(2) - self.getHeight(yDiff, 3), 8, 8, WidgetTypes.WIDGET_GENERAL, -1, -1, False )
-							screen.addDDSGFCAt( self.getNextWidgetName(), "TechList", ARROW_X, iX + 8 + self.getXStart() + ( self.getWidth(xDiff) * 5 / 6 ), iY + self.getYStart(2) - self.getHeight(yDiff, 3), ( self.getWidth(xDiff) / 6 ) - 8, 8, WidgetTypes.WIDGET_GENERAL, -1, -1, False )
-							screen.addDDSGFCAt( self.getNextWidgetName(), "TechList", ARROW_HEAD, iX + self.getXStart() + self.getWidth(xDiff), iY + self.getYStart(2) - self.getHeight(yDiff, 3), 8, 8, WidgetTypes.WIDGET_GENERAL, -1, -1, False )
-						else:
-							iArrowBend = self.getWidth(xDiff) / 2
-							iArrowTail = iArrowBend - 8
-							# Give the long Combustion-to-Rocketry line its own lane.
-							if (gc.getTechInfo(eTech).getType() == "TECH_COMBUSTION" and
-								gc.getTechInfo(i).getType() == "TECH_ROCKETRY"):
-								iArrowBend += 16
-								iArrowTail -= 16
-							screen.addDDSGFCAt( self.getNextWidgetName(), "TechList", ARROW_X, iX + self.getXStart(), iY + self.getYStart(2), iArrowBend, 8, WidgetTypes.WIDGET_GENERAL, -1, -1, False )
-							screen.addDDSGFCAt( self.getNextWidgetName(), "TechList", ARROW_XY, iX + self.getXStart() + ( iArrowBend ), iY + self.getYStart(2), 8, 8, WidgetTypes.WIDGET_GENERAL, -1, -1, False )
-							screen.addDDSGFCAt( self.getNextWidgetName(), "TechList", ARROW_Y, iX + self.getXStart() + ( iArrowBend ), iY + self.getYStart(2) + 8 - self.getHeight(yDiff, 3), 8, self.getHeight(yDiff, 3) - 8, WidgetTypes.WIDGET_GENERAL, -1, -1, False )
-							screen.addDDSGFCAt( self.getNextWidgetName(), "TechList", ARROW_XMY, iX + self.getXStart() + ( iArrowBend ), iY + self.getYStart(2) - self.getHeight(yDiff, 3), 8, 8, WidgetTypes.WIDGET_GENERAL, -1, -1, False )
-							screen.addDDSGFCAt( self.getNextWidgetName(), "TechList", ARROW_X, iX + 8 + self.getXStart() + ( iArrowBend ), iY + self.getYStart(2) - self.getHeight(yDiff, 3), iArrowTail, 8, WidgetTypes.WIDGET_GENERAL, -1, -1, False )
-							screen.addDDSGFCAt( self.getNextWidgetName(), "TechList", ARROW_HEAD, iX + self.getXStart() + self.getWidth(xDiff), iY + self.getYStart(2) - self.getHeight(yDiff, 3), 8, 8, WidgetTypes.WIDGET_GENERAL, -1, -1, False )
-					elif (yDiff > 0):
-						if ( yDiff == 2 and xDiff == 2):
-							screen.addDDSGFCAt( self.getNextWidgetName(), "TechList", ARROW_X, iX + self.getXStart(), iY + self.getYStart(4), self.getWidth(xDiff) / 6, 8, WidgetTypes.WIDGET_GENERAL, -1, -1, False )
-							screen.addDDSGFCAt( self.getNextWidgetName(), "TechList", ARROW_MXMY, iX + self.getXStart() + ( self.getWidth(xDiff) / 6 ), iY + self.getYStart(4), 8, 8, WidgetTypes.WIDGET_GENERAL, -1, -1, False )
-							screen.addDDSGFCAt( self.getNextWidgetName(), "TechList", ARROW_Y, iX + self.getXStart() + ( self.getWidth(xDiff) / 6 ), iY + self.getYStart(4) + 8, 8, self.getHeight(yDiff, 3) - 8, WidgetTypes.WIDGET_GENERAL, -1, -1, False )
-							screen.addDDSGFCAt( self.getNextWidgetName(), "TechList", ARROW_MXY, iX + self.getXStart() + ( self.getWidth(xDiff) / 6 ), iY + self.getYStart(4) + self.getHeight(yDiff, 3), 8, 8, WidgetTypes.WIDGET_GENERAL, -1, -1, False )
-							screen.addDDSGFCAt( self.getNextWidgetName(), "TechList", ARROW_X, iX + 8 + self.getXStart() + ( self.getWidth(xDiff) / 6 ), iY + self.getYStart(4) + self.getHeight(yDiff, 3), ( self.getWidth(xDiff) * 5 / 6 ) - 8, 8, WidgetTypes.WIDGET_GENERAL, -1, -1, False )
-							screen.addDDSGFCAt( self.getNextWidgetName(), "TechList", ARROW_HEAD, iX + self.getXStart() + self.getWidth(xDiff), iY + self.getYStart(4) + self.getHeight(yDiff, 3), 8, 8, WidgetTypes.WIDGET_GENERAL, -1, -1, False )
-						elif ( yDiff == 4 and xDiff == 1):
-							screen.addDDSGFCAt( self.getNextWidgetName(), "TechList", ARROW_X, iX + self.getXStart(), iY + self.getYStart(5), self.getWidth(xDiff) / 3, 8, WidgetTypes.WIDGET_GENERAL, -1, -1, False )
-							screen.addDDSGFCAt( self.getNextWidgetName(), "TechList", ARROW_MXMY, iX + self.getXStart() + ( self.getWidth(xDiff) / 3 ), iY + self.getYStart(5), 8, 8, WidgetTypes.WIDGET_GENERAL, -1, -1, False )
-							screen.addDDSGFCAt( self.getNextWidgetName(), "TechList", ARROW_Y, iX + self.getXStart() + ( self.getWidth(xDiff) / 3 ), iY + self.getYStart(5) + 8, 8, self.getHeight(yDiff, 0) - 8, WidgetTypes.WIDGET_GENERAL, -1, -1, False )
-							screen.addDDSGFCAt( self.getNextWidgetName(), "TechList", ARROW_MXY, iX + self.getXStart() + ( self.getWidth(xDiff) / 3 ), iY + self.getYStart(5) + self.getHeight(yDiff, 0), 8, 8, WidgetTypes.WIDGET_GENERAL, -1, -1, False )
-							screen.addDDSGFCAt( self.getNextWidgetName(), "TechList", ARROW_X, iX + 8 + self.getXStart() + ( self.getWidth(xDiff) / 3 ), iY + self.getYStart(5) + self.getHeight(yDiff, 0), ( self.getWidth(xDiff) * 2 / 3 ) - 8, 8, WidgetTypes.WIDGET_GENERAL, -1, -1, False )
-							screen.addDDSGFCAt( self.getNextWidgetName(), "TechList", ARROW_HEAD, iX + self.getXStart() + self.getWidth(xDiff), iY + self.getYStart(5) + self.getHeight(yDiff, 0), 8, 8, WidgetTypes.WIDGET_GENERAL, -1, -1, False )
-						else:
-							screen.addDDSGFCAt( self.getNextWidgetName(), "TechList", ARROW_X, iX + self.getXStart(), iY + self.getYStart(4), self.getWidth(xDiff) / 2, 8, WidgetTypes.WIDGET_GENERAL, -1, -1, False )
-							screen.addDDSGFCAt( self.getNextWidgetName(), "TechList", ARROW_MXMY, iX + self.getXStart() + ( self.getWidth(xDiff) / 2 ), iY + self.getYStart(4), 8, 8, WidgetTypes.WIDGET_GENERAL, -1, -1, False )
-							screen.addDDSGFCAt( self.getNextWidgetName(), "TechList", ARROW_Y, iX + self.getXStart() + ( self.getWidth(xDiff) / 2 ), iY + self.getYStart(4) + 8, 8, self.getHeight(yDiff, 3) - 8, WidgetTypes.WIDGET_GENERAL, -1, -1, False )
-							screen.addDDSGFCAt( self.getNextWidgetName(), "TechList", ARROW_MXY, iX + self.getXStart() + ( self.getWidth(xDiff) / 2 ), iY + self.getYStart(4) + self.getHeight(yDiff, 3), 8, 8, WidgetTypes.WIDGET_GENERAL, -1, -1, False )
-							screen.addDDSGFCAt( self.getNextWidgetName(), "TechList", ARROW_X, iX + 8 + self.getXStart() + ( self.getWidth(xDiff) / 2 ), iY + self.getYStart(4) + self.getHeight(yDiff, 3), ( self.getWidth(xDiff) / 2 ) - 8, 8, WidgetTypes.WIDGET_GENERAL, -1, -1, False )
-							screen.addDDSGFCAt( self.getNextWidgetName(), "TechList", ARROW_HEAD, iX + self.getXStart() + self.getWidth(xDiff), iY + self.getYStart(4) + self.getHeight(yDiff, 3), 8, 8, WidgetTypes.WIDGET_GENERAL, -1, -1, False )
-
-		return
+		points = [(x, TechTreeRouting.scale_track_y(y, self.techRowSpacing, self.techPanelHeight))
+			for x, y in compactPoints]
+		# Reach the visible panel borders, with extra overlap for the padded arrowhead.
+		sourceX = self.techPosition(source)[0] + self.getXStart() - self.techPanelArtInset - 1
+		targetX = self.techPosition(target)[0] - 6 + self.techPanelArtInset + half
+		points.insert(0, (sourceX, points[0][1]))
+		points.append((targetX, points[-1][1]))
+		turns = [b for a, b, c in zip(points, points[1:], points[2:]) if a[0] != c[0] and a[1] != c[1]]
+		points = points[:1] + turns + points[-1:]
+		for i, ((x, y), (nextX, nextY)) in enumerate(zip(points, points[1:])):
+			if y == nextY:
+				if i > 0:
+					x += half
+				if i == len(points) - 2:
+					nextX -= tile
+					part("ARROW_HEAD", nextX, y - half, tile, tile)
+				else:
+					nextX -= half
+				if nextX > x:
+					part("ARROW_X", x, y - half, nextX - x, tile)
+			else:
+				part("ARROW_Y", x - half, min(y, nextY) + half, tile, abs(nextY - y) - tile)
+		for a, b, c in zip(points, points[1:], points[2:]):
+			if a[1] == b[1]:
+				texture = "ARROW_XY"
+				if c[1] > b[1]:
+					texture = "ARROW_MXMY"
+			else:
+				texture = "ARROW_XMY"
+				if a[1] < b[1]:
+					texture = "ARROW_MXY"
+			part(texture, b[0] - half, b[1] - half, tile, tile)
 
 	def TechRecord (self, inputClass):
 		return 0
@@ -1032,15 +1012,6 @@ class CvTechChooser:
 	def getXSpacing(self):
 		return ( BOX_INCREMENT_X_SPACING * PIXEL_INCREMENT )
 										
-	def getYStart(self, iY):
-		return int((((BOX_INCREMENT_HEIGHT * PIXEL_INCREMENT ) / 6.0) * iY) - PIXEL_INCREMENT )
-
-	def getWidth(self, xDiff):
-		return ( ( xDiff * self.getXSpacing() ) + ( ( xDiff - 1 ) * self.getXStart() ) )
-		
-	def getHeight(self, yDiff, nFactor):
-		return nFactor * PIXEL_INCREMENT + (abs(yDiff) - 1) * self.techRowSpacing
-		
 	def update(self, fDelta):
 
 		if (CyInterface().isDirty(InterfaceDirtyBits.Advanced_Start_DIRTY_BIT)):		

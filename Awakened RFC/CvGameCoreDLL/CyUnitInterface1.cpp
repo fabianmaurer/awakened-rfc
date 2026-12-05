@@ -21,6 +21,7 @@ void CyUnitPythonInterface1(python::class_<CyUnit>& x)
 	x
 		.def("isNone", &CyUnit::isNone, "bool () - Is this a valid unit instance?")
 		.def("convert", &CyUnit::convert, "void (CyUnit* pUnit)")
+        .def("transferAsTribute", &CyUnit::transferAsTribute)
 		.def("kill", &CyUnit::kill, "void (bool bDelay, int /*PlayerTypes*/ ePlayer)")
 		.def("NotifyEntity", &CyUnit::NotifyEntity, "void (int EntityEventType)")
 		

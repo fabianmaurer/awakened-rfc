@@ -90,12 +90,12 @@ class Plague:
 ##                self.setGenericPlagueDates(3, geo.turns(277 + utils.getFakeRandNum(30, 'Variation') - 15)) #1630
 ##                self.setGenericPlagueDates(4, geo.turns(340 + utils.getFakeRandNum(30, 'Variation') - 15)) #1850 ca
                 if (not gc.getPlayer(con.iCeltia).getCivilizationType() == 4 ):  #late start condition (RFCMP)
-                        self.setGenericPlagueDates(0, geo.turns(170 + utils.getFakeRandNum(40, 'Variation') - 20)) #400
+                        self.setGenericPlagueDates(0, geo.dateTurn(170 + utils.getFakeRandNum(40, 'Variation') - 20)) #400
                 else:
-                        self.setGenericPlagueDates(0, geo.turns(80)) #safe value
-                self.setGenericPlagueDates(1, geo.turns(250 + utils.getFakeRandNum(40, 'Variation') - 20)) #1300 ca
-                self.setGenericPlagueDates(2, geo.turns(315 + utils.getFakeRandNum(40, 'Variation') - 20)) #1650 ca
-                self.setGenericPlagueDates(3, geo.turns(380 + utils.getFakeRandNum(40, 'Variation') - 20)) #1850 ca
+                        self.setGenericPlagueDates(0, geo.dateTurn(80)) #safe value
+                self.setGenericPlagueDates(1, geo.dateTurn(250 + utils.getFakeRandNum(40, 'Variation') - 20)) #1300 ca
+                self.setGenericPlagueDates(2, geo.dateTurn(315 + utils.getFakeRandNum(40, 'Variation') - 20)) #1650 ca
+                self.setGenericPlagueDates(3, geo.dateTurn(380 + utils.getFakeRandNum(40, 'Variation') - 20)) #1850 ca
 
                 undoPlague = utils.getFakeRandNum(8, 'undo')
                 if (undoPlague <= 3):

@@ -1,0 +1,179 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Civ4GameText xmlns="http://www.firaxis.com">
+  <TEXT>
+    <Tag>TXT_KEY_TECH_MILITIA</Tag>
+    <English>Militia</English>
+    <French>Milice</French>
+    <German>Miliz</German>
+    <Italian>Milizia</Italian>
+    <Spanish>Milicia</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_TECH_MILITIA_PEDIA</Tag>
+    <English>Local levies can defend settlements with simple spears.</English>
+    <French>Les lev&#233;es locales d&#233;fendent les colonies avec de simples lances.</French>
+    <German>&#214;rtliche Aufgebote verteidigen Siedlungen mit einfachen Speeren.</German>
+    <Italian>Le leve locali difendono gli insediamenti con semplici lance.</Italian>
+    <Spanish>Las levas locales defienden los asentamientos con lanzas sencillas.</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_TECH_MOUNTED_WARFARE</Tag>
+    <English>Mounted Warfare</English>
+    <French>Guerre &#224; cheval</French>
+    <German>Berittene Kriegsf&#252;hrung</German>
+    <Italian>Guerra a cavallo</Italian>
+    <Spanish>Guerra a caballo</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_TECH_MOUNTED_WARFARE_PEDIA</Tag>
+    <English>Specialized tactics let mounted troops fight as an organized force.</English>
+    <French>Des tactiques sp&#233;cialis&#233;es permettent aux cavaliers de combattre en formation.</French>
+    <German>Spezialisierte Taktiken erm&#246;glichen Reitern den Kampf in Formation.</German>
+    <Italian>Tattiche specializzate permettono alle truppe a cavallo di combattere in formazione.</Italian>
+    <Spanish>Las t&#225;cticas especializadas permiten a los jinetes combatir en formaci&#243;n.</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_TECH_ARMORSMITHING</Tag>
+    <English>Armorsmithing</English>
+    <French>Forge d&#8217;armures</French>
+    <German>R&#252;stungsschmiedekunst</German>
+    <Italian>Fabbricazione di armature</Italian>
+    <Spanish>Fabricaci&#243;n de armaduras</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_TECH_ARMORSMITHING_PEDIA</Tag>
+    <English>Skilled armorers equip professional infantry with better protection.</English>
+    <French>Les armuriers &#233;quipent l&#8217;infanterie professionnelle de meilleures protections.</French>
+    <German>R&#252;stungsschmiede statten den Berufssoldaten der Infanterie mit besserem Schutz aus.</German>
+    <Italian>Gli armaioli forniscono protezioni migliori alla fanteria professionale.</Italian>
+    <Spanish>Los armeros equipan a la infanter&#237;a profesional con mejores protecciones.</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_TECH_SIEGECRAFT</Tag>
+    <English>Siegecraft</English>
+    <French>Art du si&#232;ge</French>
+    <German>Belagerungskunst</German>
+    <Italian>Arte dell&#8217;assedio</Italian>
+    <Spanish>Arte del asedio</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_TECH_SIEGECRAFT_PEDIA</Tag>
+    <English>Purpose-built fortifications and siege engines transform warfare around cities.</English>
+    <French>Les fortifications et les engins de si&#232;ge transforment les combats autour des villes.</French>
+    <German>Befestigungen und Belagerungsmaschinen ver&#228;ndern den Kampf um St&#228;dte.</German>
+    <Italian>Fortificazioni e macchine d&#8217;assedio trasformano i combattimenti intorno alle citt&#224;.</Italian>
+    <Spanish>Las fortificaciones y las m&#225;quinas de asedio transforman la lucha por las ciudades.</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_TECH_JURISPRUDENCE</Tag>
+    <English>Jurisprudence</English>
+    <French>Jurisprudence</French>
+    <German>Rechtswissenschaft</German>
+    <Italian>Giurisprudenza</Italian>
+    <Spanish>Jurisprudencia</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_TECH_JURISPRUDENCE_PEDIA</Tag>
+    <English>Permanent courts apply written law and administer districts.</English>
+    <French>Des tribunaux permanents appliquent les lois &#233;crites et administrent les districts.</French>
+    <German>St&#228;ndige Gerichte wenden geschriebenes Recht an und verwalten die Bezirke.</German>
+    <Italian>Tribunali permanenti applicano le leggi scritte e amministrano i distretti.</Italian>
+    <Spanish>Los tribunales permanentes aplican las leyes escritas y administran los distritos.</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_TECH_CHIVALRY</Tag>
+    <English>Chivalry</English>
+    <French>Chevalerie</French>
+    <German>Rittertum</German>
+    <Italian>Cavalleria</Italian>
+    <Spanish>Caballer&#237;a</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_TECH_CHIVALRY_PEDIA</Tag>
+    <English>Professional mounted warriors train and equip for shock combat.</English>
+    <French>Les guerriers &#224; cheval s&#8217;entra&#238;nent et s&#8217;&#233;quipent pour la charge.</French>
+    <German>Berittene Krieger &#252;ben den Sturmangriff und r&#252;sten sich daf&#252;r aus.</German>
+    <Italian>I guerrieri a cavallo si addestrano e si equipaggiano per la carica.</Italian>
+    <Spanish>Los guerreros a caballo se entrenan y se equipan para la carga.</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_UNIT_LIGHT_SPEARMAN</Tag>
+    <English>Light Spearman</English>
+    <French>Lancier l&#233;ger</French>
+    <German>Leichter Speerk&#228;mpfer</German>
+    <Italian>Lanciere leggero</Italian>
+    <Spanish>Lancero ligero</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_UNIT_LIGHT_SPEARMAN_PEDIA</Tag>
+    <English>An inexpensive infantry unit that counters mounted troops and needs no metal.</English>
+    <French>Infanterie bon march&#233; contre les troupes mont&#233;es. Ne n&#233;cessite aucun m&#233;tal.</French>
+    <German>G&#252;nstige Infanterie gegen berittene Truppen. Ben&#246;tigt kein Metall.</German>
+    <Italian>Fanteria economica contro le unit&#224; a cavallo. Non richiede metallo.</Italian>
+    <Spanish>Infanter&#237;a econ&#243;mica contra tropas montadas. No requiere metal.</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_UNIT_LIGHT_CAVALRY</Tag>
+    <English>Light Cavalry</English>
+    <French>Cavalerie l&#233;g&#232;re</French>
+    <German>Leichte Kavallerie</German>
+    <Italian>Cavalleria leggera</Italian>
+    <Spanish>Caballer&#237;a ligera</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_UNIT_LIGHT_CAVALRY_PEDIA</Tag>
+    <English>Mobile melee cavalry with greater reach than a Chariot.</English>
+    <French>Cavalerie de m&#234;l&#233;e mobile avec une port&#233;e sup&#233;rieure &#224; celle du char.</French>
+    <German>Bewegliche Nahkampfkavallerie mit gr&#246;&#223;erer Reichweite als ein Streitwagen.</German>
+    <Italian>Cavalleria mobile da mischia con una portata maggiore di quella del carro.</Italian>
+    <Spanish>Caballer&#237;a m&#243;vil de cuerpo a cuerpo con mayor alcance que un carro.</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_UNIT_HEAVY_SWORDSMAN</Tag>
+    <English>Heavy Swordsman</English>
+    <French>&#201;p&#233;iste lourd</French>
+    <German>Schwerer Schwertk&#228;mpfer</German>
+    <Italian>Spadaccino pesante</Italian>
+    <Spanish>Espadach&#237;n pesado</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_UNIT_HEAVY_SWORDSMAN_PEDIA</Tag>
+    <English>Well-armored infantry with strong melee attacks.</English>
+    <French>Infanterie bien prot&#233;g&#233;e, puissante au corps &#224; corps.</French>
+    <German>Gut gepanzerte Infanterie mit starken Nahkampfangriffen.</German>
+    <Italian>Fanteria ben corazzata, forte nel combattimento in mischia.</Italian>
+    <Spanish>Infanter&#237;a bien acorazada y potente en combate cuerpo a cuerpo.</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_TECH_HYDRAULICS</Tag>
+    <English>Hydraulics</English>
+    <French>Hydraulique</French>
+    <German>Hydraulik</German>
+    <Italian>Idraulica</Italian>
+    <Spanish>Hidr&#225;ulica</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_TECH_HYDRAULICS_PEDIA</Tag>
+    <English>Aqueducts carry water to cities for households, baths, and gardens.</English>
+    <French>Les aqueducs alimentent les habitations, les bains et les jardins des villes.</French>
+    <German>Aqu&#228;dukte versorgen Haushalte, B&#228;der und G&#228;rten in St&#228;dten mit Wasser.</German>
+    <Italian>Gli acquedotti portano acqua alle case, alle terme e ai giardini delle citt&#224;.</Italian>
+    <Spanish>Los acueductos abastecen de agua a viviendas, ba&#241;os y jardines urbanos.</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_TECH_MARITIME_TRADE</Tag>
+    <English>Maritime Trade</English>
+    <French>Commerce maritime</French>
+    <German>Seehandel</German>
+    <Italian>Commercio marittimo</Italian>
+    <Spanish>Comercio mar&#237;timo</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_TECH_MARITIME_TRADE_PEDIA</Tag>
+    <English>Harbors and lighthouses help ships carry goods between coastal cities.</English>
+    <French>Les ports et les phares facilitent le transport de marchandises entre les villes c&#244;ti&#232;res.</French>
+    <German>H&#228;fen und Leuchtt&#252;rme erleichtern den Warentransport zwischen K&#252;stenst&#228;dten.</German>
+    <Italian>Porti e fari facilitano il trasporto di merci tra le citt&#224; costiere.</Italian>
+    <Spanish>Los puertos y los faros facilitan el transporte de mercanc&#237;as entre ciudades costeras.</Spanish>
+  </TEXT>
+</Civ4GameText>

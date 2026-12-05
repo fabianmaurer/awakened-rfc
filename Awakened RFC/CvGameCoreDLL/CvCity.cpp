@@ -1,6 +1,7 @@
 // city.cpp
 
 #include "CvGameCoreDLL.h"
+#include "CvHistoricalCalendar.h"
 #include "CvAdministration.h"
 #include "TradePlanning.h"
 #include "CityAssignmentTradeCache.h"
@@ -1066,7 +1067,8 @@ void CvCity::doTurn()
 
 	AI_doTurn();
 
-	bool bAllowNoProduction = !doCheckProduction();
+	const bool bUnderBattle = isUnderBattle();
+	const bool bAllowNoProduction = !bUnderBattle && !doCheckProduction();
 
 	if (!doGrowth()) return;
 
@@ -1074,9 +1076,11 @@ void CvCity::doTurn()
 
 	doPlotCulture(false, getOwnerINLINE(), getCommerceRate(COMMERCE_CULTURE));
 
-	doProduction(bAllowNoProduction);
-
-	doDecay();
+	if (!bUnderBattle)
+	{
+		doProduction(bAllowNoProduction);
+		doDecay();
+	}
 
 	doTradeInfluence();
 
@@ -1468,6 +1472,9 @@ bool CvCity::canWork(CvPlot* pPlot) const
 	{
 		return false;
 	}
+
+	if (GC.getGameINLINE().isLandBattlePlot(*pPlot))
+		return false;
 
 	FAssertMsg(getCityPlotIndex(pPlot) != -1, "getCityPlotIndex(pPlot) is expected to be assigned (not -1)");
 
@@ -2040,6 +2047,14 @@ bool CvCity::canConstruct(BuildingTypes eBuilding, bool bContinue, bool bTestVis
 		return false;
 	}
 
+    const int iInfrastructureTier = getUrbanInfrastructureBuildingTier(eBuilding);
+    if (iInfrastructureTier > 0 &&
+        (iInfrastructureTier > getUrbanInfrastructureUnlockTier() ||
+         (!bTestVisible && iInfrastructureTier != getUrbanInfrastructureTier() + 1)))
+    {
+        return false;
+    }
+
 	// Civic prerequisites govern construction, including queued production.
 	// Existing wonders retain their effects after a government change.
 	if (!bTestVisible)
@@ -2147,7 +2162,7 @@ bool CvCity::canConstruct(BuildingTypes eBuilding, bool bContinue, bool bTestVis
 			return false;
 		if ((GET_TEAM(getTeam()).isAtWar((TeamTypes)((int)eBuilding - NUM_BUILDINGS_PLAGUE))))
 			return false;
-		if ((GC.getGameINLINE().getGameTurn() / historicalTurns(1)) <= startingTurn[eBuilding - NUM_BUILDINGS_PLAGUE] + 2)
+		if ((historicalReferenceTurn(GC.getGameINLINE().getGameTurn())) <= startingTurn[eBuilding - NUM_BUILDINGS_PLAGUE] + 2)
 			return false;
 		int iEspionagePoints = GET_TEAM(getTeam()).getEspionagePointsAgainstTeam((TeamTypes)((int)eBuilding - NUM_BUILDINGS_PLAGUE));
 		int iCost = 10;
@@ -3384,11 +3399,6 @@ int CvCity::getMilitaryCivicProductionModifier(UnitTypes eUnit, CivicTypes eCivi
 	// Combat strength includes armed transports but excludes those civilians.
 	if (!kUnit.isMilitaryProduction() || kUnit.getCombat() <= 0)
 		return 0;
-	if (GC.getCivicInfo(eCivic).isRomanLegionsVariant(GET_PLAYER(getOwnerINLINE()).getCivilizationType()) &&
-		(kUnit.getUnitCombatType() == GC.getInfoTypeForString("UNITCOMBAT_MELEE") ||
-		 kUnit.getUnitCombatType() == GC.getInfoTypeForString("UNITCOMBAT_SIEGE") ||
-		 GET_PLAYER(getOwnerINLINE()).isRomanLogisticsUnit(eUnit)))
-		return 50;
 	if (GC.getCivicInfo(eCivic).isHordeVariant(GET_PLAYER(getOwnerINLINE()).getCivilizationType()) &&
 		kUnit.getUnitCombatType() == GC.getInfoTypeForString("UNITCOMBAT_MOUNTED"))
 		return 50;
@@ -3495,7 +3505,7 @@ int CvCity::getProductionModifier(ProjectTypes eProject) const
 
 int CvCity::getProductionDifference(int iProductionNeeded, int iProduction, int iProductionModifier, bool bFoodProduction, bool bOverflow) const
 {
-	if (isDisorder())
+	if (isDisorder() || isUnderBattle())
 	{
 		return 0;
 	}
@@ -3572,7 +3582,7 @@ bool CvCity::canHurry(HurryTypes eHurry, bool bTestVisible) const
 		return false;
 	}
 
-	if (isDisorder())
+	if (isDisorder() || isUnderBattle())
 	{
 		return false;
 	}
@@ -3617,7 +3627,7 @@ bool CvCity::canHurryUnit(HurryTypes eHurry, UnitTypes eUnit, bool bIgnoreNew) c
 		return false;
 	}
 
-	if (isDisorder())
+	if (isDisorder() || isUnderBattle())
 	{
 		return false;
 	}
@@ -3659,7 +3669,7 @@ bool CvCity::canHurryBuilding(HurryTypes eHurry, BuildingTypes eBuilding, bool b
 		return false;
 	}
 
-	if (isDisorder())
+	if (isDisorder() || isUnderBattle())
 	{
 		return false;
 	}
@@ -3819,7 +3829,7 @@ int CvCity::flatConscriptAngerLength() const
 
 bool CvCity::canConscript() const
 {
-	if (isDisorder())
+	if (isDisorder() || isUnderBattle())
 	{
 		return false;
 	}
@@ -4463,6 +4473,13 @@ bool CvCity::isDisorder() const
 }
 
 
+bool CvCity::isUnderBattle() const
+{
+	const CvPlot* pPlot = plot();
+	return pPlot != NULL && GC.getGameINLINE().isLandBattlePlot(*pPlot);
+}
+
+
 bool CvCity::isHolyCity(ReligionTypes eIndex) const
 {
 	return (GC.getGameINLINE().getHolyCity(eIndex) == this);
@@ -5048,16 +5065,101 @@ int CvCity::healthRate(bool bNoAngry, int iExtra) const
 }
 
 
+namespace
+{
+    const int NUM_URBAN_INFRASTRUCTURE_TIERS = 7;
+
+    const BuildingTypes* urbanInfrastructureBuildings()
+    {
+        static const BuildingTypes buildings[] = {
+            (BuildingTypes)GC.getInfoTypeForString("BUILDING_URBAN_INFRASTRUCTURE_1"),
+            (BuildingTypes)GC.getInfoTypeForString("BUILDING_URBAN_INFRASTRUCTURE_2"),
+            (BuildingTypes)GC.getInfoTypeForString("BUILDING_URBAN_INFRASTRUCTURE_3"),
+            (BuildingTypes)GC.getInfoTypeForString("BUILDING_URBAN_INFRASTRUCTURE_4"),
+            (BuildingTypes)GC.getInfoTypeForString("BUILDING_URBAN_INFRASTRUCTURE_5"),
+            (BuildingTypes)GC.getInfoTypeForString("BUILDING_URBAN_INFRASTRUCTURE_6"),
+            (BuildingTypes)GC.getInfoTypeForString("BUILDING_URBAN_INFRASTRUCTURE_7")
+        };
+        return buildings;
+    }
+}
+
+BuildingTypes CvCity::getUrbanInfrastructureBuilding(int iTier)
+{
+    return iTier > 0 && iTier <= NUM_URBAN_INFRASTRUCTURE_TIERS ?
+        urbanInfrastructureBuildings()[iTier - 1] : NO_BUILDING;
+}
+
+int CvCity::getUrbanInfrastructureBuildingTier(BuildingTypes eBuilding)
+{
+    if (eBuilding != NO_BUILDING)
+    {
+        const BuildingTypes* buildings = urbanInfrastructureBuildings();
+        for (int i = 0; i < NUM_URBAN_INFRASTRUCTURE_TIERS; ++i)
+        {
+            if (eBuilding == buildings[i])
+                return i + 1;
+        }
+    }
+    return 0;
+}
+
+int CvCity::getUrbanInfrastructureTier() const
+{
+    for (int iTier = NUM_URBAN_INFRASTRUCTURE_TIERS; iTier > 0; --iTier)
+    {
+        const BuildingTypes eBuilding = getUrbanInfrastructureBuilding(iTier);
+        if (eBuilding != NO_BUILDING && getNumRealBuilding(eBuilding) > 0)
+            return iTier;
+    }
+    return 0;
+}
+
+int CvCity::getSupportedPopulation() const
+{
+    return 3 * (getUrbanInfrastructureTier() + 1);
+}
+
+int CvCity::getUrbanCrowdingFood(int iPopulation) const
+{
+    return 2 * std::max(0, iPopulation - getSupportedPopulation());
+}
+
+TechTypes CvCity::getUrbanInfrastructureTechnology(int iTier)
+{
+    static const TechTypes technologies[] = {
+        (TechTypes)GC.getInfoTypeForString("TECH_MASONRY"),
+        (TechTypes)GC.getInfoTypeForString("TECH_HYDRAULICS"),
+        (TechTypes)GC.getInfoTypeForString("TECH_ENGINEERING"),
+        (TechTypes)GC.getInfoTypeForString("TECH_CHEMISTRY"),
+        (TechTypes)GC.getInfoTypeForString("TECH_MEDICINE"),
+        (TechTypes)GC.getInfoTypeForString("TECH_REFRIGERATION")
+    };
+    return iTier > 0 && iTier < NUM_URBAN_INFRASTRUCTURE_TIERS ? technologies[iTier - 1] : NO_TECH;
+}
+
+int CvCity::getUrbanInfrastructureUnlockTier() const
+{
+    const CvTeam& team = GET_TEAM(getTeam());
+    for (int iTier = NUM_URBAN_INFRASTRUCTURE_TIERS - 1; iTier > 0; --iTier)
+    {
+        const TechTypes eTech = getUrbanInfrastructureTechnology(iTier);
+        if (eTech != NO_TECH && team.isHasTech(eTech))
+            return iTier + (isCapital() ? 1 : 0);
+    }
+    return isCapital() ? 1 : 0;
+}
+
 int CvCity::foodConsumption(bool bNoAngry, int iExtra) const
 {
 	int iDiscount = 0;
-	if (GET_PLAYER(getOwnerINLINE()).isCivic((CivicTypes)GC.getInfoTypeForString("CIVIC_REPUBLIC")) &&
-		!GET_PLAYER(getOwnerINLINE()).isRomanRepublic())
+	if (GET_PLAYER(getOwnerINLINE()).isCivic((CivicTypes)GC.getInfoTypeForString("CIVIC_REPUBLIC")))
 	{
 		for (int i = 0; i < GC.getNumSpecialistInfos(); ++i)
 			if (i != GC.getInfoTypeForString("SPECIALIST_SLAVE")) iDiscount += getSpecialistCount((SpecialistTypes)i);
 	}
-	return std::max(0, (((getPopulation() + iExtra) - ((bNoAngry) ? angryPopulation(iExtra) : 0)) * GC.getFOOD_CONSUMPTION_PER_POPULATION()) - healthRate(bNoAngry, iExtra) - iDiscount);
+	return std::max(0, (((getPopulation() + iExtra) - ((bNoAngry) ? angryPopulation(iExtra) : 0)) * GC.getFOOD_CONSUMPTION_PER_POPULATION()) - healthRate(bNoAngry, iExtra) - iDiscount) +
+        getUrbanCrowdingFood(getPopulation() + iExtra);
 }
 
 
@@ -5065,7 +5167,7 @@ int CvCity::foodDifference(bool bBottom) const
 {
 	int iDifference;
 
-	if (isDisorder())
+	if (isDisorder() || isUnderBattle())
 	{
         // Local growth stops, but a shipment already booked by the partner
         // still has its matching credit/debit here. Unbooked routes cancel.
@@ -6072,6 +6174,11 @@ int CvCity::getMaintenance() const
 
 int CvCity::getMaintenanceTimes100() const
 {
+	if (GET_PLAYER(getOwnerINLINE()).isAnarchy())
+	{
+		return 0;
+	}
+
 	return (int)((__int64)Administration::effort100(*this) * (10000 + 2 * Administration::overload100(GET_PLAYER(getOwnerINLINE()))) / 20000) + Administration::residenceCost100(*this);
 }
 
@@ -8244,6 +8351,7 @@ void CvCity::updateCoveredPlots(bool bUpdatePlotGroups)
 			if (pPlot->canPapalCultureClaim(getOwnerINLINE()) && pPlot->getCulture(getOwnerINLINE()) == 0) pPlot->setCulture(getOwnerINLINE(), 1, false, false);
 		}
 		pPlot->changeCultureRangeCities(getOwnerINLINE(), iRange, iNewCount > iOldCount ? 1 : -1, bUpdatePlotGroups);
+        if (getOwnerINLINE() == INDEPENDENT) pPlot->updateWorkingCity();
 	}
 	if (bExpanded && GC.getGameINLINE().isFinalInitialized())
 	{
@@ -8498,7 +8606,8 @@ int CvCity::foodTradeAmount(const FoodTradeTransfer& transfer) const
     if (transfer.locked) return transfer.amount;
     CvCity* pPartner = getCity(transfer.partner);
     if (pPartner == NULL || pPartner->getGameTurnFounded() != transfer.partnerFounded ||
-        isDisorder() || pPartner->isDisorder() || isPlundered() || pPartner->isPlundered()) return 0;
+        isDisorder() || pPartner->isDisorder() || isPlundered() || pPartner->isPlundered() ||
+        isUnderBattle() || pPartner->isUnderBattle()) return 0;
     const CvCity* pOrigin = transfer.routeFromSelf ? this : pPartner;
     const CvCity* pDestination = transfer.routeFromSelf ? pPartner : this;
     if (!GET_PLAYER(pOrigin->getOwnerINLINE()).canHaveTradeRoutesWith(pDestination->getOwnerINLINE())) return 0;
@@ -9237,7 +9346,10 @@ void CvCity::updateCommerce(CommerceTypes eIndex)
 	else
 	{
 		iNewCommerce = (getBaseCommerceRateTimes100(eIndex) * getTotalCommerceRateModifier(eIndex)) / 100;
-		iNewCommerce += getYieldRate(YIELD_PRODUCTION) * getProductionToCommerceModifier(eIndex);
+		if (getProductionToCommerceModifier(eIndex) != 0 && !isUnderBattle())
+		{
+			iNewCommerce += getYieldRate(YIELD_PRODUCTION) * getProductionToCommerceModifier(eIndex);
+		}
 		if (eIndex == COMMERCE_GOLD) iNewCommerce += 100 * getWorkedPlotGold();
 	}
 
@@ -10592,8 +10704,17 @@ int CvCity::getGreatPeopleUnitRate(UnitTypes eIndex) const
 {
 	FAssertMsg(eIndex >= 0, "eIndex expected to be >= 0");
 	FAssertMsg(eIndex < GC.getNumUnitInfos(), "eIndex expected to be < GC.getNumUnitInfos()");
-	return m_paiGreatPeopleUnitRate[eIndex] +
+	int iRate = m_paiGreatPeopleUnitRate[eIndex] +
 		(eIndex == GC.getInfoTypeForString("UNIT_SCIENTIST") && getCivilizationType() == GC.getInfoTypeForString("CIVILIZATION_ESKIMO") ? countWorkedDeepArchives() : 0);
+	if (getCivilizationType() == GC.getInfoTypeForString("CIVILIZATION_GANGES"))
+	{
+		// Sacred Learning redirects one point per priest without changing total GPP.
+		SpecialistTypes ePriest = (SpecialistTypes)GC.getInfoTypeForString("SPECIALIST_PRIEST");
+		int iPriests = getSpecialistCount(ePriest) + getFreeSpecialistCount(ePriest);
+		if (eIndex == GC.getInfoTypeForString("UNIT_SCIENTIST")) iRate += iPriests;
+		if (eIndex == GC.getInfoTypeForString("UNIT_PROPHET")) iRate -= iPriests;
+	}
+	return iRate;
 }
 
 
@@ -12838,6 +12959,13 @@ bool CvCity::doGrowth()
 {
 	OBSERVER_PERFORMANCE("CvCity::doGrowth");
     lockFoodTrade();
+    if (isUnderBattle())
+    {
+        // Settle food shipments the other city already booked this turn.
+        const int iNetShipment = getFoodTradeImports() - getFoodTradeExports();
+        if (iNetShipment != 0) changeFood(iNetShipment);
+        return true;
+    }
 	int iDiff;
 
 	//Rhye - start
@@ -12948,7 +13076,7 @@ void CvCity::doCulture()
 	//changeCultureTimes100(getOwnerINLINE(), getCommerceRateTimes100(COMMERCE_CULTURE), false, true);
 	// Independent and Barbarian cities retain their actual culture output. They must
     // be able to develop borders instead of losing culture as output improves.
-	if (getOwnerINLINE() < NUM_MAJOR_PLAYERS || getOwnerINLINE() == INDEPENDENT ||
+	if (getOwnerINLINE() < NUM_MAJOR_PLAYERS || isRegionalSuccessor(getOwnerINLINE()) || getOwnerINLINE() == INDEPENDENT ||
         getOwnerINLINE() == INDEPENDENT2 || getOwnerINLINE() == BARBARIAN ||
         getCommerceRate(COMMERCE_CULTURE) <= 4)
 		changeCultureTimes100(getOwnerINLINE(), getCommerceRateTimes100(COMMERCE_CULTURE), false, true);
@@ -14114,11 +14242,15 @@ void CvCity::getVisibleBuildings(std::list<BuildingTypes>& kChosenVisible, int& 
 	for(int i = 0; i < iNumBuildings; i++)
 	{
 		eCurType = (BuildingTypes) i;
-		if(getNumBuilding(eCurType) > 0)
+		if (getNumBuilding(eCurType) > 0 && getUrbanInfrastructureBuildingTier(eCurType) == 0)
 		{
 			kVisible.push_back(eCurType);
 		}
 	}
+
+    const BuildingTypes eInfrastructure = getUrbanInfrastructureBuilding(getUrbanInfrastructureTier());
+    if (eInfrastructure != NO_BUILDING)
+        kChosenVisible.push_back(eInfrastructure);
 
 	// sort the visible ones by decreasing priority
 	VisibleBuildingComparator kComp;

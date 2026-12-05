@@ -17,7 +17,7 @@ utils = RFCUtils.RFCUtils()
 ### Constants ###
 
 
-geo.bindTime(globals(), 'iStartTurn', con._timeValues['i600BC'])
+geo.bindDate(globals(), 'iStartTurn', con._timeValues['i600BC'])
 iMinIntervalEarly = 15
 iMaxIntervalEarly = 30
 iMinIntervalLate = 40
@@ -70,9 +70,9 @@ class AIWars:
                         utils.restorePeaceHuman(con.iIndependent2, False)
                 if (geo.historyTurn(iGameTurn) % 20 == 14):
                         utils.restorePeaceHuman(con.iIndependent, False)
-                if (geo.historyTurn(iGameTurn) % 60 == 55 and iGameTurn > geo.turns(50)):
+                if (geo.historyTurn(iGameTurn) % 60 == 55 and iGameTurn > geo.dateTurn(50)):
                         utils.restorePeaceAI(con.iIndependent, False)
-                if (geo.historyTurn(iGameTurn) % 60 == 30 and iGameTurn > geo.turns(50)):
+                if (geo.historyTurn(iGameTurn) % 60 == 30 and iGameTurn > geo.dateTurn(50)):
                         utils.restorePeaceAI(con.iIndependent2, False)
                 #RFCMP
 ##                #turn automatically war on between independent cities and some AI major civs
@@ -176,8 +176,6 @@ class AIWars:
                         iCiv = -1
                         for i in range( iRndnum, iRndnum + iMaxCivs ):
                                 iLoopCiv = i % iMaxCivs
-                                if (iLoopCiv == con.iRome and gc.getPlayer(iLoopCiv).isRomanCampaignExclusive()):
-                                        continue
                                 if (gc.getPlayer(iLoopCiv).isAlive() and not gc.getPlayer(iLoopCiv).isHuman()):
                                         if (utils.getPlagueCountdown(iLoopCiv) >= -10 and utils.getPlagueCountdown(iLoopCiv) <= 0): #civ is not under plague or quit recently from it
                                                 iAlreadyAttacked = self.getAttackingCivsArray(iLoopCiv)
@@ -213,7 +211,8 @@ class AIWars:
                 pCiv = gc.getPlayer(iCiv)
                 tCiv = gc.getTeam(pCiv.getTeam())
                 iGameTurn = gc.getGame().getGameTurn()
-                bPunicCampaign = (iCiv == con.iCarthage and iGameTurn >= con.tBirth[con.iCarthage] + geo.turns(20) and iGameTurn <= con.i300AD)
+                bPunicCampaign = (iCiv == con.iCarthage and geo.base_profile_name() == 'Earth200x110' and
+                                  iGameTurn >= con.tBirth[con.iCarthage] + geo.turns(20) and iGameTurn <= con.i300AD)
                 bArabianCampaign = (iCiv == con.iArabia)
                 lTargetCivs = []
                 #lTargetCivs = con.l0ArrayTotal
@@ -247,21 +246,24 @@ class AIWars:
                                 
                 for j in range(geo.height()):
                         for i in range(geo.width()):
-                                iOwner = gc.getMap().plot( i, j ).getOwner()
+                                pPlot = gc.getMap().plot(i, j)
+                                iOwner = pPlot.getOwner()
                                 if (iOwner >= 0 and iOwner < iNumTotalPlayers and iOwner != iCiv):
                                         if (lTargetCivs[iOwner] > 0):
                                                 lTargetCivs[iOwner] += tWarsMap[iCiv][(geo.height() - 1) - j][i]
                                                 # Prefer actual western Mediterranean footholds
                                                 # over broad inland territory. The ordinary
                                                 # contact, vassal, attitude and peace checks apply.
-                                                if (bPunicCampaign and gc.getMap().plot(i, j).isCity()):
-                                                        if ((49 <= i <= 55 and 40 <= j <= 45) or
-                                                            (57 <= i <= 63 and 40 <= j <= 44)):
-                                                                lTargetCivs[iOwner] += 60
+                                                if (bPunicCampaign and
+                                                    ((81 <= i <= 88 and 65 <= j <= 68) or
+                                                     (93 <= i <= 95 and 67 <= j <= 69) or
+                                                     (96 <= i <= 98 and 65 <= j <= 66)) and
+                                                    pPlot.isCity() and pPlot.isCoastalLand()):
+                                                        lTargetCivs[iOwner] += 60
                                                 # Egypt must be conquered rather than inherited at birth.
                                                 # Prefer its cities regardless of their current owner.
                                                 if (bArabianCampaign and 65 <= i <= 72 and 30 <= j <= 37 and
-                                                    gc.getMap().plot(i, j).isCity()):
+                                                    pPlot.isCity()):
                                                         lTargetCivs[iOwner] += 60
                                                 
                 #there are other routines for this

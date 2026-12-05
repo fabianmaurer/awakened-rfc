@@ -1,6 +1,7 @@
 // plot.cpp
 
 #include "CvGameCoreDLL.h"
+#include "CameraProfile.h"
 #include "CvAdministration.h"
 #include "CvPlot.h"
 #include "ObserverPerformance.h"
@@ -31,6 +32,76 @@
 
 #define STANDARD_MINIMAP_ALPHA		(0.6f)
 
+
+int CvFloodplainPlanningScope::m_iDepth = 0;
+CvFloodplainPlanningScope::CvFloodplainPlanningScope() { ++m_iDepth; }
+CvFloodplainPlanningScope::~CvFloodplainPlanningScope() { --m_iDepth; }
+bool CvFloodplainPlanningScope::isActive() { return m_iDepth > 0; }
+
+namespace
+{
+    const CvPlot* g_pFloodplainEstimatePlot = NULL;
+    int g_iFloodplainEstimateState = 0;
+    class FloodplainStateScope
+    {
+        const CvPlot* m_pPrevious;
+        int m_iPrevious;
+    public:
+        FloodplainStateScope(const CvPlot* pPlot, int iState) :
+            m_pPrevious(g_pFloodplainEstimatePlot), m_iPrevious(g_iFloodplainEstimateState)
+        { g_pFloodplainEstimatePlot = pPlot; g_iFloodplainEstimateState = iState; }
+        ~FloodplainStateScope()
+        { g_pFloodplainEstimatePlot = m_pPrevious; g_iFloodplainEstimateState = m_iPrevious; }
+    };
+
+	const CvPlot* g_pBattleFlagPlot = NULL;
+	const NiPoint3* g_pBattleFlagPoint = NULL;
+
+	class BattleFlagPointScope
+	{
+	public:
+		BattleFlagPointScope(const CvPlot& kPlot, const NiPoint3& kPoint)
+			: m_pPreviousPlot(g_pBattleFlagPlot), m_pPreviousPoint(g_pBattleFlagPoint)
+		{
+			g_pBattleFlagPlot = &kPlot;
+			g_pBattleFlagPoint = &kPoint;
+		}
+		~BattleFlagPointScope()
+		{
+			g_pBattleFlagPlot = m_pPreviousPlot;
+			g_pBattleFlagPoint = m_pPreviousPoint;
+		}
+	private:
+		const CvPlot* const m_pPreviousPlot;
+		const NiPoint3* const m_pPreviousPoint;
+	};
+
+	void updateBattleFlag(CvPlot& kPlot, CvFlagEntity*& pFlag, PlayerTypes eOwner, const NiPoint3& kPoint, bool bOffset)
+	{
+		CvDLLFlagEntityIFaceBase& kFlags = *gDLL->getFlagEntityIFace();
+		if (eOwner == NO_PLAYER)
+		{
+			kFlags.destroy(pFlag);
+			return;
+		}
+		if (pFlag != NULL && kFlags.getPlayer(pFlag) != eOwner)
+			kFlags.destroy(pFlag);
+		// The native stack flag has a westward placement offset of its own.
+		// Counter it in world coordinates so the two poles flank the battle.
+		NiPoint3 kPlacement = kPoint;
+		kPlacement.z = gDLL->getEngineIFace()->GetHeightmapZ(kPoint);
+		kPlacement.x += GC.getPLOT_SIZE() / 3.0f;
+		CvBattleFlagArtScope kArt;
+		BattleFlagPointScope kPosition(kPlot, kPlacement);
+		if (pFlag == NULL)
+			pFlag = kFlags.create(eOwner);
+		if (pFlag != NULL)
+		{
+			kFlags.setPlot(pFlag, &kPlot, bOffset);
+			kFlags.setVisible(pFlag, true);
+		}
+	}
+}
 
 // Public Functions...
 
@@ -173,7 +244,8 @@ void CvPlot::reset(int iX, int iY, bool bConstructorCall)
 	m_iForceUnownedTimer = 0;
 	m_iCityRadiusCount = 0;
 	m_iRiverID = -1;
-	m_iRiverDroughtEdges = 0;
+	m_iFloodplainState = 0;
+    for (int iFlood = 0; iFlood < 5; ++iFlood) m_aiFloodplainWeights[iFlood] = iFlood == 0 ? 10000 : 0;
     m_aeRuinsBuildings.clear();
 	m_iMinOriginalStartDist = -1;
 	m_iReconCount = 0;
@@ -187,6 +259,7 @@ void CvPlot::reset(int iX, int iY, bool bConstructorCall)
 	m_bPotentialCityWork = false;
 	m_bShowCitySymbols = false;
 	m_bFlagDirty = false;
+	m_bLandBattleFlags = false;
 	m_bPlotLayoutDirty = false;
 	m_bLayoutStateWorked = false;
 	
@@ -238,7 +311,13 @@ void CvPlot::updateGraphicEra()
 	if(m_pRouteSymbol != NULL)
 		gDLL->getRouteIFace()->updateGraphicEra(m_pRouteSymbol);
 
-	if(m_pFlagSymbol != NULL)
+	if (m_bLandBattleFlags)
+	{
+		gDLL->getFlagEntityIFace()->destroy(m_pFlagSymbol);
+		gDLL->getFlagEntityIFace()->destroy(m_pFlagSymbolOffset);
+		setFlagDirty(true);
+	}
+	else if(m_pFlagSymbol != NULL)
 		gDLL->getFlagEntityIFace()->updateGraphicEra(m_pFlagSymbol);
 }
 
@@ -337,18 +416,21 @@ void CvPlot::eraseAIDevelopment()
 
 float CvPlot::getPointX() const
 {
+	if (this == g_pBattleFlagPlot) return g_pBattleFlagPoint->x;
 	return GC.getMapINLINE().plotXToPointX(getX_INLINE());
 }
 
 
 float CvPlot::getPointY() const
 {
+	if (this == g_pBattleFlagPlot) return g_pBattleFlagPoint->y;
 	return GC.getMapINLINE().plotYToPointY(getY_INLINE());
 }
 
 
 NiPoint3 CvPlot::getPoint() const
 {
+	if (this == g_pBattleFlagPlot) return *g_pBattleFlagPoint;
 	NiPoint3 pt3Point;
 
 	pt3Point.x = getPointX();
@@ -390,12 +472,14 @@ float CvPlot::getSymbolSize() const
 
 float CvPlot::getSymbolOffsetX(int iOffset) const
 {
+	if (this == g_pBattleFlagPlot) return 0.0f;
 	return ((40.0f + (((float)iOffset) * 28.0f * getSymbolSize())) - (GC.getPLOT_SIZE() / 2.0f));
 }
 
 
 float CvPlot::getSymbolOffsetY(int iOffset) const
 {
+	if (this == g_pBattleFlagPlot) return 0.0f;
 	return (-(GC.getPLOT_SIZE() / 2.0f) + 50.0f);
 }
 
@@ -512,6 +596,7 @@ void CvPlot::doImprovement()
 
 void CvPlot::doImprovementUpgrade()
 {
+    if (isFloodPlains() && getRiverDrought() == 4) return;
 	if (getImprovementType() != NO_IMPROVEMENT)
 	{
 		ImprovementTypes eImprovementUpdrade = (ImprovementTypes)GC.getImprovementInfo(getImprovementType()).getImprovementUpgrade();
@@ -582,6 +667,7 @@ void CvPlot::updateFog()
 
 void CvPlot::updateVisibility()
 {
+	CAMERA_PROFILE(CAMERA_PLOT_VISIBILITY);
 	PROFILE("CvPlot::updateVisibility");
 
 	if (!GC.IsGraphicsInitialized())
@@ -635,6 +721,7 @@ void CvPlot::updateHuntingGroundsHerd()
 
 void CvPlot::updateSymbolDisplay()
 {
+	CAMERA_PROFILE(CAMERA_PLOT_SYMBOL_DISPLAY);
 	PROFILE_FUNC();
 
 	CvSymbol* pLoopSymbol;
@@ -680,6 +767,7 @@ void CvPlot::updateSymbolDisplay()
 
 void CvPlot::updateSymbolVisibility()
 {
+	CAMERA_PROFILE(CAMERA_PLOT_SYMBOL_VISIBILITY);
 	PROFILE_FUNC();
 
 	CvSymbol* pLoopSymbol;
@@ -721,6 +809,7 @@ void CvPlot::updateSymbolVisibility()
 
 void CvPlot::updateSymbols()
 {
+	CAMERA_PROFILE(CAMERA_PLOT_SYMBOLS);
 	PROFILE_FUNC();
 
 	if (!GC.IsGraphicsInitialized())
@@ -859,6 +948,25 @@ void CvPlot::updateCenterUnit()
 	if (getCenterUnit() == NULL)
 	{
 		setCenterUnit(getBestDefender(NO_PLAYER, GC.getGameINLINE().getActivePlayer()));
+	}
+
+	const CvGame& kGame = GC.getGameINLINE();
+	const CvUnit* pCenter = getCenterUnit();
+	const LandBattleModel* pCenterModel = pCenter == NULL ? NULL : kGame.getLandBattleModel(*pCenter);
+	if (pCenterModel != NULL && pCenterModel->formation < 0)
+	{
+		setCenterUnit(NULL);
+		const TeamTypes eViewer = kGame.getActiveTeam();
+		if (eViewer == NO_TEAM) return;
+		for (CLLNode<IDInfo>* pNode = headUnitNode(); pNode != NULL; pNode = nextUnitNode(pNode))
+		{
+			CvUnit* pUnit = ::getUnit(pNode->m_data);
+			if (pUnit == NULL || pUnit->isDead() || pUnit->isCargo() || pUnit->isInvisible(eViewer, false)) continue;
+			const LandBattleModel* pModel = kGame.getLandBattleModel(*pUnit);
+			if (pModel != NULL && pModel->formation < 0) continue;
+			setCenterUnit(pUnit);
+			break;
+		}
 	}
 }
 
@@ -1422,6 +1530,7 @@ bool CvPlot::isLake() const
 // XXX precalculate this???
 bool CvPlot::isFreshWater(bool bForIrrigation) const
 {
+    if (bForIrrigation && isFloodplainIrrigationSuppressed()) return false;
 	CvPlot* pLoopPlot;
 	int iDX, iDY;
 
@@ -1435,7 +1544,7 @@ bool CvPlot::isFreshWater(bool bForIrrigation) const
 		return false;
 	}
 
-	if (isRiver() && (!bForIrrigation || getRiverDrought() < 2))
+	if (isRiver())
 	{
 		return true;
 	}
@@ -1470,6 +1579,7 @@ bool CvPlot::isFreshWater(bool bForIrrigation) const
 
 bool CvPlot::isPotentialIrrigation() const
 {
+    if (isFloodplainIrrigationSuppressed()) return false;
 	if ((isCity() && !isHills()) || ((getImprovementType() != NO_IMPROVEMENT) && (GC.getImprovementInfo(getImprovementType()).isCarriesIrrigation())))
 	{
 		if ((getTeam() != NO_TEAM) && GET_TEAM(getTeam()).isIrrigation())
@@ -1508,6 +1618,9 @@ bool CvPlot::canHavePotentialIrrigation() const
 
 bool CvPlot::isIrrigationAvailable(bool bIgnoreSelf) const
 {
+    if (isFloodplainIrrigationSuppressed()) return false;
+    // Planning averages each fertility state without changing the cached network.
+    if (g_pFloodplainEstimatePlot == this && isRiver()) return true;
 	CvPlot* pAdjacentPlot;
 	int iI;
 
@@ -2937,14 +3050,6 @@ int CvPlot::movementCost(const CvUnit* pUnit, const CvPlot* pFromPlot) const
 		iRouteCost = MAX_INT;
 		iRouteFlatCost = MAX_INT;
 	}
-
-	//Rhye - start UP
-	if (getOwnerINLINE() == ROME)
-	{
-		iRouteCost /= 2;
-		iRouteFlatCost /= 2;
-	}
-	//Rhye - end UP
 
 	return std::max(1, std::min(iRegularCost, std::min(iRouteCost, iRouteFlatCost)));
 }
@@ -4701,6 +4806,8 @@ bool CvPlot::hasCoastAtSECorner() const
 
 bool CvPlot::isIrrigated() const
 {
+    if (isFloodplainIrrigationSuppressed()) return false;
+    if (g_pFloodplainEstimatePlot == this && isRiver() && isPotentialIrrigation()) return true;
 	return m_bIrrigated;
 }
 
@@ -4710,7 +4817,7 @@ void CvPlot::setIrrigated(bool bNewValue)
 	CvPlot* pLoopPlot;
 	int iDX, iDY;
 
-	if (isIrrigated() != bNewValue)
+	if (m_bIrrigated != bNewValue)
 	{
 		m_bIrrigated = bNewValue;
 
@@ -4913,6 +5020,7 @@ void CvPlot::updateShowCitySymbols()
 
 bool CvPlot::isFlagDirty() const
 {
+	CAMERA_PROFILE(CAMERA_PLOT_FLAG_DIRTY);
 	return m_bFlagDirty;
 }
 
@@ -5558,12 +5666,14 @@ void CvPlot::setFeatureType(FeatureTypes eNewValue, int iVariety)
 
 	eOldFeature = getFeatureType();
     const FeatureTypes flood = (FeatureTypes)GC.getInfoTypeForString("FEATURE_FLOOD_PLAINS");
-    const FeatureTypes drought = (FeatureTypes)GC.getInfoTypeForString("FEATURE_FLOOD_PLAINS_DROUGHT");
-    const FeatureTypes severe = (FeatureTypes)GC.getInfoTypeForString("FEATURE_FLOOD_PLAINS_SEVERE_DROUGHT");
-    if (eNewValue == flood || eNewValue == drought || eNewValue == severe)
+    const FeatureTypes weak = (FeatureTypes)GC.getInfoTypeForString("FEATURE_FLOOD_PLAINS_DROUGHT");
+    const FeatureTypes drought = (FeatureTypes)GC.getInfoTypeForString("FEATURE_FLOOD_PLAINS_SEVERE_DROUGHT");
+    const FeatureTypes strong = (FeatureTypes)GC.getInfoTypeForString("FEATURE_FLOOD_PLAINS_STRONG");
+    const FeatureTypes extreme = (FeatureTypes)GC.getInfoTypeForString("FEATURE_FLOOD_PLAINS_EXTREME");
+    if (eNewValue == flood || eNewValue == weak || eNewValue == drought || eNewValue == strong || eNewValue == extreme)
     {
-        const int stage = getRiverDrought();
-        eNewValue = stage == 2 ? severe : (stage == 1 ? drought : flood);
+        const FeatureTypes features[5] = {flood, weak, drought, strong, extreme};
+        eNewValue = features[getRiverDrought()];
         iVariety = 0;
     }
 
@@ -6071,6 +6181,35 @@ void CvPlot::setPlotCity(CvCity* pNewValue)
 }
 
 
+// One internal owner, but each Independent city controls its own footprint.
+// Distance and founding order resolve overlap independently of citizen allocation.
+CvCity* CvPlot::getIndependentTerritoryCity() const
+{
+    if (getOwnerINLINE() != INDEPENDENT) return NULL;
+    if (getPlotCity() != NULL) return getPlotCity();
+    CvCity* pBest = NULL;
+    int iBestDistance = MAX_INT;
+    // Culture footprints are bounded to radius four in CvCity::initCulturePlots.
+    for (int iDX = -4; iDX <= 4; ++iDX)
+    {
+        for (int iDY = -4; iDY <= 4; ++iDY)
+        {
+            CvPlot* pCityPlot = plotXY(getX_INLINE(), getY_INLINE(), iDX, iDY);
+            CvCity* pCity = pCityPlot == NULL ? NULL : pCityPlot->getPlotCity();
+            if (pCity == NULL || pCity->getOwnerINLINE() != INDEPENDENT || !pCity->isCultureCovered(this)) continue;
+            const int iDistance = plotDistance(getX_INLINE(), getY_INLINE(), pCity->getX_INLINE(), pCity->getY_INLINE());
+            if (pBest == NULL || iDistance < iBestDistance ||
+                (iDistance == iBestDistance && (pCity->getGameTurnFounded() < pBest->getGameTurnFounded() ||
+                (pCity->getGameTurnFounded() == pBest->getGameTurnFounded() && pCity->getID() < pBest->getID()))))
+            {
+                pBest = pCity;
+                iBestDistance = iDistance;
+            }
+        }
+    }
+    return pBest;
+}
+
 CvCity* CvPlot::getWorkingCity() const
 {
 	return getCity(m_workingCity);
@@ -6086,15 +6225,17 @@ void CvPlot::updateWorkingCity()
 	int iBestPlot;
 	int iI;
 
-	pBestCity = getPlotCity();
+    const bool bIndependent = getOwnerINLINE() == INDEPENDENT;
+    pBestCity = bIndependent ? getIndependentTerritoryCity() : getPlotCity();
+    if (bIndependent && pBestCity != NULL && pBestCity->getCityPlotIndex(this) < 0) pBestCity = NULL;
 
-	if (pBestCity == NULL)
+	if (!bIndependent && pBestCity == NULL)
 	{
 		pBestCity = getWorkingCityOverride();
 		FAssertMsg((pBestCity == NULL) || (pBestCity->getOwnerINLINE() == getOwnerINLINE()), "pBest city is expected to either be NULL or the current plot instance's");
 	}
 
-	if ((pBestCity == NULL) && isOwned())
+	if (!bIndependent && (pBestCity == NULL) && isOwned())
 	{
 		iBestPlot = 0;
 
@@ -6183,6 +6324,8 @@ CvCity* CvPlot::getWorkingCityOverride() const
 
 void CvPlot::setWorkingCityOverride( const CvCity* pNewValue)
 {
+    // Independent neighbours cannot lend or take each other's workable tiles.
+    if (getOwnerINLINE() == INDEPENDENT && pNewValue != NULL) return;
 	if (getWorkingCityOverride() != pNewValue)
 	{
 		if (pNewValue != NULL)
@@ -6235,58 +6378,54 @@ int CvPlot::getRuinsRecoveryCount() const
 
 int CvPlot::getRiverDrought() const
 {
-    // A usable second river protects the tile. Civ4 stores its south and east
-    // edges here, and its north/west edges on the neighbouring plots.
-    int iBest = 2;
-    bool bFound = false;
-    if (isNOfRiver())
-    {
-        iBest = std::min(iBest, m_iRiverDroughtEdges % 3);
-        bFound = true;
-    }
-    if (isWOfRiver())
-    {
-        iBest = std::min(iBest, m_iRiverDroughtEdges / 3);
-        bFound = true;
-    }
-    const CvPlot* pNorth = plotDirection(getX_INLINE(), getY_INLINE(), DIRECTION_NORTH);
-    if (pNorth != NULL && pNorth->isNOfRiver())
-    {
-        iBest = std::min(iBest, pNorth->m_iRiverDroughtEdges % 3);
-        bFound = true;
-    }
-    const CvPlot* pWest = plotDirection(getX_INLINE(), getY_INLINE(), DIRECTION_WEST);
-    if (pWest != NULL && pWest->isWOfRiver())
-    {
-        iBest = std::min(iBest, pWest->m_iRiverDroughtEdges / 3);
-        bFound = true;
-    }
-    return bFound ? iBest : 0;
+    if (g_pFloodplainEstimatePlot == this) return g_iFloodplainEstimateState;
+    return m_iFloodplainState;
 }
 
-int CvPlot::getRiverDroughtEdges() const
+int CvPlot::getFloodplainChecksum() const
 {
-    return m_iRiverDroughtEdges;
+    if (!isFloodPlains()) return 0;
+    int iValue = m_iFloodplainState;
+    for (int i = 0; i < 5; ++i) iValue += (i + 1) * m_aiFloodplainWeights[i];
+    return iValue;
 }
 
-void CvPlot::setRiverDrought(int iSouthEdge, int iEastEdge)
+void CvPlot::setFloodplainWeights(int iNormal, int iWeak, int iDrought, int iStrong, int iExtreme)
 {
-    // Independent base-three digits: 0 normal, 1 drought, 2 severe drought.
-    int iNew = range(iSouthEdge, 0, 2) + 3 * range(iEastEdge, 0, 2);
-    if (m_iRiverDroughtEdges == iNew) return;
-    m_iRiverDroughtEdges = iNew;
-    for (int iDX = -1; iDX <= 1; ++iDX)
-    {
-        for (int iDY = -1; iDY <= 1; ++iDY)
-        {
-            CvPlot* pPlot = plotXY(getX_INLINE(), getY_INLINE(), iDX, iDY);
-            if (pPlot == NULL) continue;
-            if (pPlot->isFloodPlains())
-                pPlot->setFeatureType(pPlot->getFeatureType(), pPlot->getRiverDrought());
-            pPlot->updateYield();
-            pPlot->setLayoutDirty(true);
-        }
-    }
+    FAssert(iNormal + iWeak + iDrought + iStrong + iExtreme == 10000);
+    m_aiFloodplainWeights[0] = iNormal;
+    m_aiFloodplainWeights[1] = iWeak;
+    m_aiFloodplainWeights[2] = iDrought;
+    m_aiFloodplainWeights[3] = iStrong;
+    m_aiFloodplainWeights[4] = iExtreme;
+}
+
+void CvPlot::setFloodplainState(int iState)
+{
+    iState = range(iState, 0, 4);
+    if (m_iFloodplainState == iState) return;
+    m_iFloodplainState = iState;
+    if (isFloodPlains()) setFeatureType(getFeatureType(), 0);
+    updateYield();
+    setLayoutDirty(true);
+}
+
+bool CvPlot::isFloodplainIrrigationSuppressed() const
+{
+    return isFloodPlains() && getRiverDrought() == 2 &&
+        getTerrainType() == GC.getInfoTypeForString("TERRAIN_DESERT");
+}
+
+int CvPlot::getFloodplainPlanningNatureYield(YieldTypes eYield, TeamTypes eTeam, bool bIgnoreFeature) const
+{
+    CvFloodplainPlanningScope kScope;
+    return calculateNatureYield(eYield, eTeam, bIgnoreFeature);
+}
+
+int CvPlot::getFloodplainPlanningImprovementYield(ImprovementTypes eImprovement, YieldTypes eYield, PlayerTypes ePlayer, bool bOptimal) const
+{
+    CvFloodplainPlanningScope kScope;
+    return calculateImprovementYieldChange(eImprovement, eYield, ePlayer, bOptimal);
 }
 
 int CvPlot::getRiverID() const
@@ -6347,6 +6486,7 @@ short* CvPlot::getYield()
 
 int CvPlot::getYield(YieldTypes eIndex) const
 {
+    if (CvFloodplainPlanningScope::isActive() && isFloodPlains()) return calculateYield(eIndex, false);
 	FAssertMsg(eIndex >= 0, "eIndex is expected to be non-negative (invalid Index)");
 	FAssertMsg(eIndex < NUM_YIELD_TYPES, "eIndex is expected to be within maximum bounds (invalid Index)");
 	return m_aiYield[eIndex];
@@ -6355,21 +6495,41 @@ int CvPlot::getYield(YieldTypes eIndex) const
 
 bool CvPlot::isFloodPlains() const
 {
-    const FeatureTypes feature = getFeatureType();
-    return feature == GC.getInfoTypeForString("FEATURE_FLOOD_PLAINS") ||
-        feature == GC.getInfoTypeForString("FEATURE_FLOOD_PLAINS_DROUGHT") ||
-        feature == GC.getInfoTypeForString("FEATURE_FLOOD_PLAINS_SEVERE_DROUGHT");
+    return GC.isFloodplainFeature(getFeatureType());
 }
 
-bool CvPlot::isDroughtFoodSuppressed() const
+int CvPlot::getFeatureYieldChange(YieldTypes eYield) const
 {
-    return isFloodPlains() && getRiverDrought() == 2;
+    if (getFeatureType() == NO_FEATURE) return 0;
+    if (eYield != YIELD_FOOD || !isFloodPlains())
+        return GC.getFeatureInfo(getFeatureType()).getYieldChange(eYield);
+    const int fertility[5] = {3, 2, 1, 4, 1};
+    const int iTerrain = GC.getTerrainInfo(getTerrainType()).getYield(YIELD_FOOD);
+    if (CvFloodplainPlanningScope::isActive() && g_pFloodplainEstimatePlot != this)
+    {
+        int iWeighted = 0;
+        for (int i = 0; i < 5; ++i)
+            iWeighted += m_aiFloodplainWeights[i] * std::max(0, fertility[i] - iTerrain);
+        return (iWeighted + 5000) / 10000;
+    }
+    return std::max(0, fertility[getRiverDrought()] - iTerrain);
 }
-
 
 int CvPlot::calculateNatureYield(YieldTypes eYield, TeamTypes eTeam, bool bIgnoreFeature) const
 {
-    if (eYield == YIELD_FOOD && !bIgnoreFeature && isDroughtFoodSuppressed()) return 0;
+    if (CvFloodplainPlanningScope::isActive() && isFloodPlains() &&
+        g_pFloodplainEstimatePlot != this && !bIgnoreFeature)
+    {
+        int iWeighted = 0;
+        for (int iState = 0; iState < 5; ++iState)
+        {
+            if (m_aiFloodplainWeights[iState] == 0) continue;
+            FloodplainStateScope kState(this, iState);
+            iWeighted += m_aiFloodplainWeights[iState] * calculateNatureYield(eYield, eTeam, bIgnoreFeature);
+        }
+        return (iWeighted + 5000) / 10000;
+    }
+
 	BonusTypes eBonus;
 	int iYield;
 
@@ -6428,9 +6588,6 @@ int CvPlot::calculateNatureYield(YieldTypes eYield, TeamTypes eTeam, bool bIgnor
 		if (eBonus != NO_BONUS)
 		{
             int bonusYield = GC.getBonusInfo(eBonus).getYieldChange(eYield);
-            if (eYield == YIELD_FOOD && !bIgnoreFeature &&
-                isFloodPlains() && getRiverDrought() == 1)
-                bonusYield = std::max(0, bonusYield - 2);
             iYield += bonusYield;
 		}
 	}
@@ -6449,10 +6606,7 @@ int CvPlot::calculateNatureYield(YieldTypes eYield, TeamTypes eTeam, bool bIgnor
 	{
 		if (getFeatureType() != NO_FEATURE)
 		{
-			iYield += GC.getFeatureInfo(getFeatureType()).getYieldChange(eYield);
-			if (eYield == YIELD_FOOD && getRiverDrought() > 0 &&
-				isFloodPlains())
-				iYield -= (getRiverDrought() == 2 ? 3 : 2);
+            iYield += getFeatureYieldChange(eYield);
 		}
 	}
 
@@ -6541,7 +6695,19 @@ int CvPlot::calculateGold(bool bDisplay) const
 
 int CvPlot::calculateImprovementYieldChange(ImprovementTypes eImprovement, YieldTypes eYield, PlayerTypes ePlayer, bool bOptimal) const
 {
-    if (eYield == YIELD_FOOD && isDroughtFoodSuppressed()) return 0;
+    if (CvFloodplainPlanningScope::isActive() && isFloodPlains() &&
+        g_pFloodplainEstimatePlot != this)
+    {
+        int iWeighted = 0;
+        for (int iState = 0; iState < 5; ++iState)
+        {
+            if (m_aiFloodplainWeights[iState] == 0) continue;
+            FloodplainStateScope kState(this, iState);
+            iWeighted += m_aiFloodplainWeights[iState] * calculateImprovementYieldChange(eImprovement, eYield, ePlayer, bOptimal);
+        }
+        return (iWeighted + 5000) / 10000;
+    }
+
 	PROFILE_FUNC();
 
 	BonusTypes eBonus;
@@ -6572,7 +6738,7 @@ int CvPlot::calculateImprovementYieldChange(ImprovementTypes eImprovement, Yield
 		iYield += GC.getImprovementInfo(eImprovement).getHillsYieldChange(eYield);
 	}
 
-	if (bOptimal || isIrrigationAvailable())
+	if ((bOptimal || isIrrigationAvailable()) && !isFloodplainIrrigationSuppressed())
 	{
 		iYield += GC.getImprovementInfo(eImprovement).getIrrigatedYieldChange(eYield);
 	}
@@ -6621,14 +6787,6 @@ int CvPlot::calculateImprovementYieldChange(ImprovementTypes eImprovement, Yield
 		if (eBonus != NO_BONUS)
 		{
             int bonusYield = GC.getImprovementInfo(eImprovement).getImprovementBonusYield(eBonus, eYield);
-            if (eYield == YIELD_FOOD &&
-                isFloodPlains() && getRiverDrought() == 1)
-            {
-                // The natural resource yield above consumes the first part of
-                // a shared two-food reduction; never subtract that part twice.
-                const int naturalBonus = std::max(0, GC.getBonusInfo(eBonus).getYieldChange(YIELD_FOOD));
-                bonusYield = std::max(0, bonusYield - std::max(0, 2 - naturalBonus));
-            }
             iYield += bonusYield;
 		}
 	}
@@ -6639,8 +6797,19 @@ int CvPlot::calculateImprovementYieldChange(ImprovementTypes eImprovement, Yield
 
 int CvPlot::calculateYield(YieldTypes eYield, bool bDisplay) const
 {
-    // Total food is zero, including city centres, resources and named bonuses.
-    if (eYield == YIELD_FOOD && isDroughtFoodSuppressed()) return 0;
+    if (CvFloodplainPlanningScope::isActive() && isFloodPlains() &&
+        g_pFloodplainEstimatePlot != this)
+    {
+        int iWeighted = 0;
+        for (int iState = 0; iState < 5; ++iState)
+        {
+            if (m_aiFloodplainWeights[iState] == 0) continue;
+            FloodplainStateScope kState(this, iState);
+            iWeighted += m_aiFloodplainWeights[iState] * calculateYield(eYield, bDisplay);
+        }
+        return (iWeighted + 5000) / 10000;
+    }
+
 	CvCity* pCity;
 	CvCity* pWorkingCity;
 	ImprovementTypes eImprovement;
@@ -8180,6 +8349,9 @@ int CvPlot::getBuildProgress(BuildTypes eBuild) const
 // Returns true if build finished...
 bool CvPlot::changeBuildProgress(BuildTypes eBuild, int iChange, TeamTypes eTeam)
 {
+    // Keep both queued orders and accumulated work; only improvement work pauses.
+    if (iChange > 0 && isFloodPlains() && getRiverDrought() == 4 &&
+        GC.getBuildInfo(eBuild).getImprovement() != NO_IMPROVEMENT) return false;
 	CvCity* pCity;
 	CvWString szBuffer;
 	int iProduction;
@@ -8254,6 +8426,7 @@ bool CvPlot::changeBuildProgress(BuildTypes eBuild, int iChange, TeamTypes eTeam
 
 void CvPlot::updateFeatureSymbolVisibility()
 {
+	CAMERA_PROFILE(CAMERA_PLOT_FEATURE_VISIBILITY);
 	PROFILE_FUNC();
 
 	if (!GC.IsGraphicsInitialized())
@@ -8289,6 +8462,7 @@ void CvPlot::updateFeatureSymbolVisibility()
 
 void CvPlot::updateFeatureSymbol(bool bForce)
 {
+	CAMERA_PROFILE(CAMERA_PLOT_FEATURE);
 	PROFILE_FUNC();
 
 	FeatureTypes eFeature;
@@ -8538,13 +8712,30 @@ void CvPlot::updateFlagSymbol()
 		return;
 	}
 
+	const CvGame& kGame = GC.getGameINLINE();
+	PlayerTypes aeBattleOwners[2];
+	NiPoint3 akBattlePoints[2];
+	const bool bBattleFlags = kGame.getLandBattleBanners(*this, aeBattleOwners, akBattlePoints);
+	if (m_bLandBattleFlags != bBattleFlags)
+	{
+		gDLL->getFlagEntityIFace()->destroy(m_pFlagSymbol);
+		gDLL->getFlagEntityIFace()->destroy(m_pFlagSymbolOffset);
+		m_bLandBattleFlags = bBattleFlags;
+	}
+	if (bBattleFlags)
+	{
+		updateBattleFlag(*this, m_pFlagSymbol, aeBattleOwners[1], akBattlePoints[1], false);
+		updateBattleFlag(*this, m_pFlagSymbolOffset, aeBattleOwners[0], akBattlePoints[0], true);
+		return;
+	}
+
 	PlayerTypes ePlayer = NO_PLAYER;
 	PlayerTypes ePlayerOffset = NO_PLAYER;
 
 	CvUnit* pCenterUnit = getCenterUnit();
 
 	//get the plot's unit's flag
-	if (pCenterUnit != NULL)
+	if (pCenterUnit != NULL && !kGame.isInLandBattle(*pCenterUnit))
 	{
 		ePlayer = pCenterUnit->getVisualOwner();
 	}
@@ -8963,6 +9154,7 @@ void CvPlot::deleteAllSymbols()
 
 CvString CvPlot::getScriptData() const
 {
+	CAMERA_PROFILE(CAMERA_PLOT_SCRIPT);
 	return m_szScriptData;
 }
 
@@ -9467,7 +9659,8 @@ void CvPlot::read(FDataStreamBase* pStream)
 	pStream->Read(&m_iForceUnownedTimer);
 	pStream->Read(&m_iCityRadiusCount);
 	pStream->Read(&m_iRiverID);
-	pStream->Read(&m_iRiverDroughtEdges);
+	pStream->Read(&m_iFloodplainState);
+    pStream->Read(5, m_aiFloodplainWeights);
     int ruinsCount;
     pStream->Read(&ruinsCount);
     for (int iRuins = 0; iRuins < ruinsCount; ++iRuins)
@@ -9704,7 +9897,8 @@ void CvPlot::write(FDataStreamBase* pStream)
 	pStream->Write(m_iForceUnownedTimer);
 	pStream->Write(m_iCityRadiusCount);
 	pStream->Write(m_iRiverID);
-	pStream->Write(m_iRiverDroughtEdges);
+	pStream->Write(m_iFloodplainState);
+    pStream->Write(5, m_aiFloodplainWeights);
     pStream->Write((int)m_aeRuinsBuildings.size());
     for (size_t iRuins = 0; iRuins < m_aeRuinsBuildings.size(); ++iRuins)
         pStream->Write((int)m_aeRuinsBuildings[iRuins]);
@@ -9960,6 +10154,7 @@ bool CvPlot::updatePlotBuilder()
 
 bool CvPlot::isLayoutDirty() const
 {
+	CAMERA_PROFILE(CAMERA_PLOT_LAYOUT_DIRTY);
 	return m_bPlotLayoutDirty;	
 }
 
@@ -9982,6 +10177,7 @@ void CvPlot::setLayoutStateToCurrent()
 
 void CvPlot::getVisibleImprovementState(ImprovementTypes& eType, bool& bWorked)
 {
+	CAMERA_PROFILE(CAMERA_PLOT_IMPROVEMENT);
 	eType = NO_IMPROVEMENT;
 	bWorked = false;
 
@@ -10028,6 +10224,7 @@ void CvPlot::getVisibleImprovementState(ImprovementTypes& eType, bool& bWorked)
 
 void CvPlot::getVisibleBonusState(BonusTypes& eType, bool& bImproved, bool& bWorked)
 {
+	CAMERA_PROFILE(CAMERA_PLOT_BONUS);
 	eType = NO_BONUS;
 	bImproved = false;
 	bWorked = false;
@@ -10061,6 +10258,7 @@ void CvPlot::getVisibleBonusState(BonusTypes& eType, bool& bImproved, bool& bWor
 
 bool CvPlot::shouldUsePlotBuilder()
 {
+	CAMERA_PROFILE(CAMERA_PLOT_BUILDER);
 	bool bBonusImproved; bool bBonusWorked; bool bImprovementWorked;
 	BonusTypes eBonusType;
 	ImprovementTypes eImprovementType;
@@ -10076,7 +10274,6 @@ bool CvPlot::shouldUsePlotBuilder()
 
 int CvPlot::calculateMaxYield(YieldTypes eYield) const
 {
-    if (eYield == YIELD_FOOD && isDroughtFoodSuppressed()) return 0;
 	if (getTerrainType() == NO_TERRAIN)
 	{
 		return 0;
@@ -10136,6 +10333,19 @@ int CvPlot::calculateMaxYield(YieldTypes eYield) const
 
 int CvPlot::getYieldWithBuild(BuildTypes eBuild, YieldTypes eYield, bool bWithUpgrade) const
 {
+    if (CvFloodplainPlanningScope::isActive() && isFloodPlains() &&
+        g_pFloodplainEstimatePlot != this)
+    {
+        int iWeighted = 0;
+        for (int iState = 0; iState < 5; ++iState)
+        {
+            if (m_aiFloodplainWeights[iState] == 0) continue;
+            FloodplainStateScope kState(this, iState);
+            iWeighted += m_aiFloodplainWeights[iState] * getYieldWithBuild(eBuild, eYield, bWithUpgrade);
+        }
+        return (iWeighted + 5000) / 10000;
+    }
+
 	int iYield = 0;
 
 	bool bIgnoreFeature = false;
@@ -10146,8 +10356,6 @@ int CvPlot::getYieldWithBuild(BuildTypes eBuild, YieldTypes eYield, bool bWithUp
 			bIgnoreFeature = true;
 		}
 	}
-		
-	if (eYield == YIELD_FOOD && !bIgnoreFeature && isDroughtFoodSuppressed()) return 0;
 	iYield += calculateNatureYield(eYield, getTeam(), bIgnoreFeature);
     if (eBuild == GC.getInfoTypeForString("BUILD_DRAIN_MARSH") &&
         getTerrainType() == GC.getInfoTypeForString("TERRAIN_MARSH"))

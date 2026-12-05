@@ -42,6 +42,11 @@ void CvDLLWidgetData::freeInstance()
 
 void CvDLLWidgetData::parseHelp(CvWStringBuffer &szBuffer, CvWidgetDataStruct &widgetDataStruct)
 {
+	if (widgetDataStruct.m_eWidgetType == WIDGET_GENERAL && widgetDataStruct.m_iData1 == 7107)
+	{
+		szBuffer.assign(gDLL->getText(widgetDataStruct.m_iData2 == 2 ? "TXT_KEY_TURN_SKIP_FORCE_HELP" : "TXT_KEY_TURN_SKIP_AUTO_HELP"));
+		return;
+	}
     if (widgetDataStruct.m_eWidgetType == WIDGET_GENERAL && widgetDataStruct.m_iData1 == 7106)
     {
         if (widgetDataStruct.m_iData2 >= 0 && widgetDataStruct.m_iData2 < GC.getNumTechInfos())
@@ -3281,6 +3286,16 @@ void CvDLLWidgetData::parseContactCivHelp(CvWidgetDataStruct &widgetDataStruct, 
 	}
 	else
 	{
+        const CvTeam& contactTeam = GET_TEAM(GET_PLAYER((PlayerTypes)widgetDataStruct.m_iData1).getTeam());
+        const TeamTypes protector = contactTeam.getTributeHegemon();
+        if (protector != NO_TEAM && GET_TEAM(protector).isAlive() &&
+            (protector == GC.getGameINLINE().getActiveTeam() ||
+             GET_TEAM(GC.getGameINLINE().getActiveTeam()).isHasMet(protector)))
+        {
+            szBuffer.append(NEWLINE);
+            szBuffer.append(gDLL->getText("TXT_KEY_TRIBUTE_PROTECTED_BY", GET_TEAM(protector).getName().GetCString()));
+        }
+
 		if (!(GET_PLAYER((PlayerTypes)widgetDataStruct.m_iData1).isHuman()))
 		{
 			if (!(GET_PLAYER((PlayerTypes)widgetDataStruct.m_iData1).AI_isWillingToTalk(GC.getGameINLINE().getActivePlayer())))
@@ -3651,12 +3666,10 @@ void CvDLLWidgetData::parseTradeItem(CvWidgetDataStruct &widgetDataStruct, CvWSt
 		case TRADE_MAPS:
 			szBuffer.append(gDLL->getText("TXT_KEY_TRADE_MAPS"));
 			break;
-		case TRADE_SURRENDER:
-			szBuffer.append(gDLL->getText("TXT_KEY_TRADE_CAPITULATE"));
-			break;
-		case TRADE_VASSAL:
-			szBuffer.append(gDLL->getText("TXT_KEY_TRADE_VASSAL"));
-			break;
+        case TRADE_SURRENDER:
+        case TRADE_VASSAL:
+            szBuffer.append(gDLL->getText("TXT_KEY_TRIBUTE_TRADE_HELP"));
+            break;
         case TRADE_INTELLIGENCE_COOPERATION:
             szBuffer.append(gDLL->getText("TXT_KEY_INTEL_AGREEMENT_HELP"));
             break;

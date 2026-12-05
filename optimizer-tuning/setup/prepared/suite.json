@@ -1,0 +1,127 @@
+{
+  "version": 1,
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "budgets": [
+    48
+  ],
+  "optimizer": {
+    "metric": "TotalEHP",
+    "preset": "deep",
+    "workers": "auto"
+  },
+  "builds": [
+    {
+      "id": "infernal",
+      "file": "builds/infernal.txt",
+      "retain": {},
+      "constraints": {
+        "require_mana_for_skill": true,
+        "strict_minimum_metrics": {
+          "FullDPS": 5000000,
+          "PhysicalMaximumHitTaken": 15000,
+          "TotalEHP": 70000
+        },
+        "minimum_metrics": {
+          "AreaOfEffectIncreased": 80
+        }
+      }
+    },
+    {
+      "id": "agony-luminary",
+      "file": "builds/agony-luminary.txt",
+      "scenario": {
+        "inputs": {
+          "enemyIsBoss": "Pinnacle"
+        }
+      },
+      "retain": {
+        "dps": 0.9,
+        "max_hit": 0.95,
+        "mana_if_affordable": true
+      }
+    },
+    {
+      "id": "charged-dash-juggernaut",
+      "file": "builds/charged-dash-juggernaut.txt",
+      "scenario": {
+        "inputs": {
+          "enemyIsBoss": "Pinnacle"
+        }
+      },
+      "retain": {
+        "dps": 0.9,
+        "max_hit": 0.95,
+        "mana_if_affordable": true
+      }
+    },
+    {
+      "id": "corrupting-fever-elementalist",
+      "file": "builds/corrupting-fever-elementalist.txt",
+      "scenario": {
+        "inputs": {
+          "enemyIsBoss": "Pinnacle"
+        }
+      },
+      "retain": {
+        "dps": 0.9,
+        "max_hit": 0.95,
+        "mana_if_affordable": true
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "id": "unique-parents",
+      "parameters": {
+        "tuning.unique_parents": true
+      }
+    },
+    {
+      "id": "refunds",
+      "grid": {
+        "tuning.refund_heuristic_weight": [
+          0.1,
+          1.0
+        ],
+        "tuning.refund_noise": [
+          0.5,
+          5.0
+        ],
+        "tuning.unique_parents": [
+          false,
+          true
+        ]
+      }
+    },
+    {
+      "id": "exploration",
+      "grid": {
+        "tuning.local_probability": [
+          0.5,
+          0.9
+        ],
+        "tuning.extra_refunds": [
+          0,
+          2
+        ]
+      }
+    },
+    {
+      "id": "beam",
+      "grid": {
+        "search.rounds": [
+          4,
+          6
+        ],
+        "search.beam_width": [
+          3,
+          6
+        ]
+      }
+    }
+  ]
+}

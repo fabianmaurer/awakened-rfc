@@ -2,6 +2,7 @@
 
 #include "CvGameCoreDLL.h"
 #include "CvUnitMastery.h"
+#include "CvLandBattle.h"
 #include "ObserverPerformance.h"
 #include "FastLateGame.h"
 #include "CvUnit.h"
@@ -32,6 +33,60 @@
 #include "CvArtFileMgr.h"
 
 #include "CvRhyes.h" //Rhye
+
+namespace
+{
+	// The executable may ask the unit for its plot while setting up or animating
+	// the entity. Answer with the render plot only during that graphics call.
+	class ScopedBattleEntityPlot
+	{
+	public:
+		ScopedBattleEntityPlot(const CvUnit& kUnit, CvPlot* pPlot)
+			: m_kUnit(kUnit), m_pPlot(pPlot), m_pPrevious(s_pCurrent)
+#if ARFC_ENABLE_REPORTING
+			, m_iReads(0)
+#endif
+		{
+			s_pCurrent = this;
+		}
+
+		~ScopedBattleEntityPlot()
+		{
+			s_pCurrent = m_pPrevious;
+#if ARFC_ENABLE_REPORTING
+			if (m_pPlot != NULL && m_iReads > 0 && !GC.getGameINLINE().isGameMultiPlayer() &&
+				m_kUnit.getTeam() == GC.getGameINLINE().getActiveTeam())
+			{
+				CvString szLine;
+				szLine.Format("turn=%d ms=%u engine_location_reads unit=%d:%d logical=(%d,%d) render=(%d,%d) reads=%u",
+					GC.getGameINLINE().getGameTurn(), timeGetTime(), m_kUnit.getOwnerINLINE(), m_kUnit.getID(),
+					m_kUnit.getX_INLINE(), m_kUnit.getY_INLINE(), m_pPlot->getX_INLINE(), m_pPlot->getY_INLINE(), m_iReads);
+				gDLL->logMsg("LandBattlePresentation.log", szLine, false, false);
+			}
+#endif
+		}
+
+		static CvPlot* getPlot(const CvUnit& kUnit)
+		{
+			if (s_pCurrent == NULL || &s_pCurrent->m_kUnit != &kUnit) return NULL;
+#if ARFC_ENABLE_REPORTING
+			++s_pCurrent->m_iReads;
+#endif
+			return s_pCurrent->m_pPlot;
+		}
+
+	private:
+		const CvUnit& m_kUnit;
+		CvPlot* const m_pPlot;
+		ScopedBattleEntityPlot* const m_pPrevious;
+#if ARFC_ENABLE_REPORTING
+		unsigned int m_iReads;
+#endif
+		static ScopedBattleEntityPlot* s_pCurrent;
+	};
+
+	ScopedBattleEntityPlot* ScopedBattleEntityPlot::s_pCurrent = NULL;
+}
 
 // Public Functions...
 
@@ -81,7 +136,7 @@ CvUnit::~CvUnit()
 	SAFE_DELETE_ARRAY(m_aiExtraDomainModifier);
 }
 
-void CvUnit::reloadEntity()
+void CvUnit::reloadEntity(CvPlot* pBattleRenderPlot)
 {
 	//destroy old entity
 	if (!gDLL->GetDone() && GC.IsGraphicsInitialized())						// don't need to remove entity when the app is shutting down, or crash can occur
@@ -93,6 +148,7 @@ void CvUnit::reloadEntity()
 	CvDLLEntity::destroyEntity();			// delete CvUnitEntity and detach from us
 
 	//creat new one
+	ScopedBattleEntityPlot kRenderPlot(*this, pBattleRenderPlot);
 	CvDLLEntity::createUnitEntity(this);		// create and attach entity to unit
 	setupGraphical();
 }
@@ -620,6 +676,8 @@ void CvUnit::kill(bool bDelay, PlayerTypes ePlayer)
 		return;
 	}
 
+	GC.getGameINLINE().removeLandBattleUnit(*this);
+
 	if (isMadeAttack() && nukeRange() != -1)
 	{
 		CvPlot* pTarget = getAttackPlot();
@@ -776,7 +834,56 @@ void CvUnit::kill(bool bDelay, PlayerTypes ePlayer)
 
 void CvUnit::NotifyEntity(MissionTypes eMission)
 {
+	// Stock idle and selection events can rebuild a deployed entity's formation
+	// after it has been placed by the battle renderer.
+	if (eMission == NO_MISSION || eMission == MISSION_IDLE ||
+		eMission == MISSION_MULTI_SELECT || eMission == MISSION_MULTI_DESELECT)
+	{
+		CvGame& kGame = GC.getGameINLINE();
+		const LandBattleModel* pModel = kGame.getLandBattleModel(*this);
+		if (pModel != NULL && pModel->atBattlePlot && pModel->arrivalStart == 0 && !isFighting())
+		{
+			CvPlot* pBattle = GC.getMapINLINE().plotByIndexINLINE(pModel->drawPlot);
+			const CvPlot* pOrigin = plot();
+			const TeamTypes eViewer = kGame.getActiveTeam();
+			if (pBattle != NULL && pOrigin != NULL && (pBattle != pOrigin || eMission == MISSION_IDLE) && eViewer != NO_TEAM &&
+				pBattle->isVisible(eViewer, false) && pOrigin->isVisible(eViewer, false) && !isInvisible(eViewer, false))
+			{
+#if ARFC_ENABLE_REPORTING
+				if (!kGame.isGameMultiPlayer() && eViewer == getTeam())
+				{
+					CvString szLine;
+					szLine.Format("turn=%d ms=%u stock_reflow unit=%d:%d mission=%d battle=%d formation=%d",
+						kGame.getGameTurn(), timeGetTime(), getOwnerINLINE(), getID(), eMission, pModel->drawPlot, pModel->formation);
+					gDLL->logMsg("LandBattlePresentation.log", szLine, false, false);
+				}
+#endif
+				if (eMission == MISSION_IDLE) fortifyLandBattleEntity(*pBattle);
+				else notifyLandBattleEntity(*pBattle, eMission);
+				return;
+			}
+		}
+	}
 	gDLL->getEntityIFace()->NotifyEntity(getUnitEntity(), eMission);
+}
+
+void CvUnit::placeLandBattleEntity(CvPlot& kPlot, bool bShow)
+{
+	ScopedBattleEntityPlot kRenderPlot(*this, &kPlot);
+	if (bShow) setVisible(true);
+	SetPosition(&kPlot);
+}
+
+void CvUnit::notifyLandBattleEntity(CvPlot& kPlot, MissionTypes eMission, bool bRestart)
+{
+	ScopedBattleEntityPlot kRenderPlot(*this, &kPlot);
+	if (bRestart) gDLL->getEntityIFace()->StopAnimation(getEntity());
+	gDLL->getEntityIFace()->NotifyEntity(getUnitEntity(), eMission);
+}
+
+void CvUnit::fortifyLandBattleEntity(CvPlot& kPlot)
+{
+	notifyLandBattleEntity(kPlot, isRanged() ? MISSION_LAND_BATTLE_FORTIFIED_RANGED : MISSION_LAND_BATTLE_FORTIFIED_MELEE);
 }
 
 
@@ -822,24 +929,12 @@ void CvUnit::doTurn()
 		}
 	}
 
-	if (hasMoved())
+	if (!GC.getGameINLINE().isInLandBattle(*this))
 	{
-		if (isAlwaysHeal())
-		{
+		if (hasMoved() ? isAlwaysHeal() : isHurt())
 			doHeal();
-		}
-	}
-	else
-	{
-		if (isHurt())
-		{
-			doHeal();
-		}
-
-		if (!isCargo())
-		{
+		if (!hasMoved() && !isCargo())
 			changeFortifyTurns(1);
-		}
 	}
 
 	if (!isAnimal() && getCivilizationType() != GC.getInfoTypeForString("CIVILIZATION_ESKIMO") &&
@@ -1172,6 +1267,18 @@ void CvUnit::updateAirCombat(bool bQuick)
 	}
 }
 
+void CvUnit::captureCombatSlave(const CvUnit& kDefender) const
+{
+	const UnitTypes eSlave = (UnitTypes)GC.getInfoTypeForString("UNIT_SLAVE");
+	if (eSlave == NO_UNIT) return;
+	CvUnit* pSlave = GET_PLAYER(getOwnerINLINE()).initUnit(eSlave, getX_INLINE(), getY_INLINE(), UNITAI_ATTACK);
+	const CvString szCivType = GC.getCivilizationInfo(GET_PLAYER(kDefender.getOwnerINLINE()).getCivilizationType()).getType();
+	CvString szPromotion = "PROMOTION_SLAVE_";
+	if (szCivType.length() > 13) szPromotion += szCivType.substr(13);
+	const PromotionTypes eOrigin = (PromotionTypes)GC.getInfoTypeForString(szPromotion, true);
+	if (pSlave != NULL && eOrigin != NO_PROMOTION) pSlave->setHasPromotion(eOrigin, true);
+}
+
 void CvUnit::resolveCombat(CvUnit* pDefender, CvPlot* pPlot, CvBattleDefinition& kBattle)
 {
 	m_bArcticDefensiveWithdrawal = false;
@@ -1311,18 +1418,7 @@ void CvUnit::resolveCombat(CvUnit* pDefender, CvPlot* pPlot, CvBattleDefinition&
 				flankingStrikeCombat(pPlot, iAttackerStrength, iAttackerFirepower, iAttackerKillOdds, iDefenderDamage, pDefender);
 
 				if (bSlaveCapture && GC.getGameINLINE().getSorenRandNum(100, "Slavery combat capture") < 50)
-				{
-					UnitTypes eSlave = (UnitTypes)GC.getInfoTypeForString("UNIT_SLAVE");
-					if (eSlave != NO_UNIT)
-					{
-						CvUnit* pSlave = GET_PLAYER(getOwnerINLINE()).initUnit(eSlave, getX_INLINE(), getY_INLINE(), UNITAI_ATTACK);
-						CvString szCivType = GC.getCivilizationInfo(GET_PLAYER(pDefender->getOwnerINLINE()).getCivilizationType()).getType();
-						CvString szPromotion = "PROMOTION_SLAVE_";
-						if (szCivType.length() > 13) szPromotion += szCivType.substr(13);
-						PromotionTypes eOrigin = (PromotionTypes)GC.getInfoTypeForString(szPromotion, true);
-						if (pSlave != NULL && eOrigin != NO_PROMOTION) pSlave->setHasPromotion(eOrigin, true);
-					}
-				}
+					captureCombatSlave(*pDefender);
 
 				int iExperience = pDefender->attackXPValue();
 				iExperience = ((iExperience * iDefenderStrength) / iAttackerStrength);
@@ -1503,9 +1599,6 @@ void CvUnit::updateCombat(bool bQuick)
 			kBattle.setDamage(BATTLE_UNIT_DEFENDER, BATTLE_TIME_BEGIN, pDefender->getDamage());
 
 			resolveCombat(pDefender, pPlot, kBattle);
-
-			UnitMastery::recordCombat(*this);
-			UnitMastery::recordCombat(*pDefender);
 
 			if (!bVisible)
 			{
@@ -2091,6 +2184,9 @@ bool CvUnit::canDoCommand(CommandTypes eCommand, int iData1, int iData2, bool bT
 {
 	CvUnit* pUnit;
 
+	if (GC.getGameINLINE().isInLandBattle(*this))
+		return false;
+
 	if (bTestBusy && getGroup()->isBusy())
 	{
 		return false;
@@ -2331,6 +2427,7 @@ bool CvUnit::generatePath(const CvPlot* pToPlot, int iFlags, bool bReuse, int* p
 bool CvUnit::canEnterTerritory(TeamTypes eTeam, bool bIgnoreRightOfPassage) const
 {
 	if (!bIgnoreRightOfPassage && GC.getGameINLINE().hasCrusadeAccess(getTeam(), eTeam) && (canFight() || getDomainType() == DOMAIN_SEA)) return true;
+    if (!bIgnoreRightOfPassage && canFight() && GET_TEAM(getTeam()).hasTributaryAccess(eTeam)) return true;
 	if (GET_TEAM(getTeam()).isFriendlyTerritory(eTeam))
 	{
 		return true;
@@ -2462,6 +2559,9 @@ bool CvUnit::canMoveInto(const CvPlot* pPlot, bool bAttack, bool bDeclareWar, bo
 	{
 		return false;
 	}
+
+	if (!GC.getGameINLINE().canEnterLandBattle(*pPlot, getTeam(), bAttack))
+		return false;
 
 	if (pPlot->isImpassable())
 	{
@@ -2973,6 +3073,7 @@ void CvUnit::move(CvPlot* pPlot, bool bShow)
 	changeMoves(pPlot->movementCost(this, plot()));
 
 	setXY(pPlot->getX_INLINE(), pPlot->getY_INLINE(), true, true, bShow && pPlot->isVisibleToWatchingHuman(), bShow);
+	GC.getGameINLINE().joinLandBattleDefense(*this);
 
 	//change feature
 	FeatureTypes featureType = pPlot->getFeatureType();
@@ -3846,7 +3947,8 @@ int CvUnit::healTurns(const CvPlot* pPlot) const
 
 void CvUnit::doHeal()
 {
-	changeDamage(-(healRate(plot())));
+	if (!GC.getGameINLINE().isInLandBattle(*this))
+		changeDamage(-(healRate(plot())));
 }
 
 
@@ -4803,7 +4905,9 @@ bool CvUnit::pillage()
 
 		if (pPlot->getTeam() != getTeam())
 		{
-			// Use python to determine pillage amounts...
+			if (getLevel() <= 1) return 2;
+
+	// Keep the existing thresholds and player modifiers for later training.
 			lPillageGold = 0;
 			
 			CyPlot* pyPlot = new CyPlot(pPlot);
@@ -6162,7 +6266,7 @@ bool CvUnit::canHurry(const CvPlot* pPlot, bool bTestVisible) const
 
 	pCity = pPlot->getPlotCity();
 
-	if (pCity == NULL)
+	if (pCity == NULL || pCity->isUnderBattle())
 	{
 		return false;
 	}
@@ -6702,10 +6806,7 @@ bool CvUnit::goldenAge()
 bool CvUnit::canBuild(const CvPlot* pPlot, BuildTypes eBuild, bool bTestVisible) const
 {
     FAssertMsg(eBuild < GC.getNumBuildInfos(), "Index out of bounds");
-	if (!(m_pUnitInfo->getBuilds(eBuild)) &&
-		!(GET_PLAYER(getOwnerINLINE()).isRomanLegions() &&
-		  getUnitCombatType() == GC.getInfoTypeForString("UNITCOMBAT_MELEE") &&
-		  eBuild == GC.getInfoTypeForString("BUILD_ROAD")))
+	if (!(m_pUnitInfo->getBuilds(eBuild)))
 	{
 		return false;
 	}
@@ -6734,6 +6835,14 @@ bool CvUnit::build(BuildTypes eBuild)
 	{
 		return false;
 	}
+
+    // Retain the queued build and existing work without charging for paused work.
+    if (plot()->isFloodPlains() && plot()->getRiverDrought() == 4 &&
+        GC.getBuildInfo(eBuild).getImprovement() != NO_IMPROVEMENT)
+    {
+        finishMoves();
+        return false;
+    }
 
 	// Note: notify entity must come before changeBuildProgress - because once the unit is done building,
 	// that function will notify the entity to stop building.
@@ -6805,7 +6914,7 @@ bool CvUnit::canPromote(PromotionTypes ePromotion, int iLeaderUnitId) const
 	}
 	else
 	{
-		if (!isPromotionReady())
+		if (!isPromotionReady() || !canTrainPromotion(ePromotion, getUnitType()))
 		{
 			return false;
 		}
@@ -7611,7 +7720,7 @@ bool CvUnit::canMove() const
 		return false;
 	}
 
-	return true;
+	return !GC.getGameINLINE().isInLandBattle(*this);
 }
 
 
@@ -7642,10 +7751,7 @@ bool CvUnit::canBuildRoute() const
 	{
 		if (GC.getBuildInfo((BuildTypes)iI).getRoute() != NO_ROUTE)
 		{
-			if (m_pUnitInfo->getBuilds(iI) ||
-				(GET_PLAYER(getOwnerINLINE()).isRomanLegions() &&
-				 getUnitCombatType() == GC.getInfoTypeForString("UNITCOMBAT_MELEE") &&
-				 iI == GC.getInfoTypeForString("BUILD_ROAD")))
+			if (m_pUnitInfo->getBuilds(iI))
 			{
 				if (GET_TEAM(getTeam()).isHasTech((TechTypes)(GC.getBuildInfo((BuildTypes)iI).getTechPrereq())))
 				{
@@ -7739,9 +7845,6 @@ int CvUnit::workRate(bool bMax) const
 	}
 
 	iRate = m_pUnitInfo->getWorkRate();
-	if (GET_PLAYER(getOwnerINLINE()).isRomanLegions() &&
-		getUnitCombatType() == GC.getInfoTypeForString("UNITCOMBAT_MELEE"))
-		iRate = std::max(iRate, 100);
 
 	iRate *= std::max(0, (GET_PLAYER(getOwnerINLINE()).getWorkerSpeedModifier() + 100));
 	iRate /= 100;
@@ -8035,7 +8138,15 @@ int CvUnit::baseCombatStr() const
 //		pPlot valid, pAttacker == this (new case), when the defender is unknown, but we want to calc approx str
 //			note, in this last case, it is expected pCombatDetails == NULL, it does not have to be, but some 
 //			values may be unexpectedly reversed in this case (iModifierTotal will be the negative sum)
-int CvUnit::maxCombatStr(const CvPlot* pPlot, const CvUnit* pAttacker, CombatDetails* pCombatDetails) const
+PromotionTypes CvUnit::landBattleWidthPromotion(bool bWooded, int iRank)
+{
+	static const PromotionTypes eWoodsman1 = (PromotionTypes)GC.getInfoTypeForString("PROMOTION_WOODSMAN1");
+	static const PromotionTypes eWoodsman2 = (PromotionTypes)GC.getInfoTypeForString("PROMOTION_WOODSMAN2");
+	static const PromotionTypes eGuerilla1 = (PromotionTypes)GC.getInfoTypeForString("PROMOTION_GUERILLA1");
+	return bWooded ? (iRank == 0 ? eWoodsman1 : eWoodsman2) : eGuerilla1;
+}
+
+int CvUnit::maxCombatStr(const CvPlot* pPlot, const CvUnit* pAttacker, CombatDetails* pCombatDetails, bool bLandBattle, int iBattleFortify) const
 {
 	int iCombat;
     int iIntelligenceModifier = 0; // Basis points, separate from whole-percent legacy modifiers.
@@ -8121,7 +8232,7 @@ int CvUnit::maxCombatStr(const CvPlot* pPlot, const CvUnit* pAttacker, CombatDet
 
 
 	if (GET_PLAYER(getOwnerINLINE()).isCivic((CivicTypes)GC.getInfoTypeForString("CIVIC_WARRIOR_SOCIETY")) &&
-		!GET_PLAYER(getOwnerINLINE()).isRomanLegions() && !GET_PLAYER(getOwnerINLINE()).isHorde() && getUnitCombatType() == GC.getInfoTypeForString("UNITCOMBAT_SIEGE"))
+		!GET_PLAYER(getOwnerINLINE()).isHorde() && getUnitCombatType() == GC.getInfoTypeForString("UNITCOMBAT_SIEGE"))
 	{
 		iExtraModifier -= 20;
 	}
@@ -8240,6 +8351,9 @@ int CvUnit::maxCombatStr(const CvPlot* pPlot, const CvUnit* pAttacker, CombatDet
 		if (!noDefensiveBonus())
 		{
 			iExtraModifier = pPlot->defenseModifier(getTeam(), (pAttacker != NULL) ? pAttacker->ignoreBuildingDefense() : true);
+			if (bLandBattle)
+				iExtraModifier -= pPlot->getFeatureType() == NO_FEATURE ? GC.getTerrainInfo(pPlot->getTerrainType()).getDefenseModifier() :
+					GC.getFeatureInfo(pPlot->getFeatureType()).getDefenseModifier();
 			iModifier += iExtraModifier;
 			if (pCombatDetails != NULL)
 			{
@@ -8247,7 +8361,7 @@ int CvUnit::maxCombatStr(const CvPlot* pPlot, const CvUnit* pAttacker, CombatDet
 			}
 		}
 
-		iExtraModifier = fortifyModifier();
+		iExtraModifier = bLandBattle ? iBattleFortify : fortifyModifier();
 		iModifier += iExtraModifier;
 		if (pCombatDetails != NULL)
 		{
@@ -8267,6 +8381,12 @@ int CvUnit::maxCombatStr(const CvPlot* pPlot, const CvUnit* pAttacker, CombatDet
 		if (pPlot->isHills())
 		{
 			iExtraModifier = hillsDefenseModifier();
+			if (bLandBattle)
+			{
+				const PromotionTypes eTraining = landBattleWidthPromotion(false, 0);
+				if (eTraining != NO_PROMOTION && isHasPromotion(eTraining))
+					iExtraModifier -= GC.getPromotionInfo(eTraining).getHillsDefensePercent();
+			}
 			iModifier += iExtraModifier;
 			if (pCombatDetails != NULL)
 			{
@@ -8277,6 +8397,15 @@ int CvUnit::maxCombatStr(const CvPlot* pPlot, const CvUnit* pAttacker, CombatDet
 		if (pPlot->getFeatureType() != NO_FEATURE)
 		{
 			iExtraModifier = featureDefenseModifier(pPlot->getFeatureType());
+			if (bLandBattle)
+			{
+				for (int iRank = 0; iRank < 2; ++iRank)
+				{
+					const PromotionTypes eTraining = landBattleWidthPromotion(true, iRank);
+					if (eTraining != NO_PROMOTION && isHasPromotion(eTraining))
+						iExtraModifier -= GC.getPromotionInfo(eTraining).getFeatureDefensePercent(pPlot->getFeatureType());
+				}
+			}
 			iModifier += iExtraModifier;
 			if (pCombatDetails != NULL)
 			{
@@ -8507,7 +8636,6 @@ int CvUnit::currCombatStr(const CvPlot* pPlot, const CvUnit* pAttacker, CombatDe
 {
 	return ((maxCombatStr(pPlot, pAttacker, pCombatDetails) * currHitPoints()) / maxHitPoints());
 }
-
 
 int CvUnit::currFirepower(const CvPlot* pPlot, const CvUnit* pAttacker) const
 {
@@ -8914,7 +9042,9 @@ bool CvUnit::isWaiting() const
 
 bool CvUnit::isFortifyable() const
 {
-	if (!canFight() || noDefensiveBonus() || ((getDomainType() != DOMAIN_LAND) && (getDomainType() != DOMAIN_IMMOBILE)))
+	static const int iSiege = GC.getInfoTypeForString("UNITCOMBAT_SIEGE");
+	if (!canFight() || (noDefensiveBonus() && getUnitCombatType() != iSiege) ||
+		((getDomainType() != DOMAIN_LAND) && (getDomainType() != DOMAIN_IMMOBILE)))
 	{
 		return false;
 	}
@@ -8925,7 +9055,7 @@ bool CvUnit::isFortifyable() const
 
 int CvUnit::fortifyModifier() const
 {
-	if (!isFortifyable())
+	if (noDefensiveBonus() || !isFortifyable())
 	{
 		return 0;
 	}
@@ -9315,9 +9445,7 @@ DomainTypes CvUnit::domainCargo() const
 int CvUnit::cargoSpace() const
 {
 	int iCapacity = m_iCargoCapacity + UnitMastery::modifier(getUnitType(), getTeam(), UnitMastery::MASTERY_CARGO);
-	if (GET_PLAYER(getOwnerINLINE()).isRomanLogisticsUnit(getUnitType()))
-		iCapacity += GET_PLAYER(getOwnerINLINE()).getRomanCargoBonus(getUnitType());
-	// Losing a civic or team mastery bonus never strands existing passengers.
+	// Losing a team mastery bonus never strands existing passengers.
 	// No new cargo can load until enough passengers have disembarked.
 	return std::max(getCargo(), iCapacity);
 }
@@ -9707,12 +9835,16 @@ void CvUnit::setHotKeyNumber(int iNewValue)
 
 int CvUnit::getX() const
 {
+	const CvPlot* pRenderPlot = ScopedBattleEntityPlot::getPlot(*this);
+	if (pRenderPlot != NULL) return pRenderPlot->getX_INLINE();
 	return m_iX;
 }
 
 
 int CvUnit::getY() const
 {
+	const CvPlot* pRenderPlot = ScopedBattleEntityPlot::getPlot(*this);
+	if (pRenderPlot != NULL) return pRenderPlot->getY_INLINE();
 	return m_iY;
 }
 
@@ -9747,6 +9879,8 @@ void CvUnit::setXY(int iX, int iY, bool bGroup, bool bUpdate, bool bShow, bool b
 	FAssert(!isFighting());
 	FAssert((iX == INVALID_PLOT_COORD) || (GC.getMapINLINE().plotINLINE(iX, iY)->getX_INLINE() == iX));
 	FAssert((iY == INVALID_PLOT_COORD) || (GC.getMapINLINE().plotINLINE(iX, iY)->getY_INLINE() == iY));
+
+	GC.getGameINLINE().removeLandBattleUnit(*this);
 
 	if (getGroup() != NULL)
 	{
@@ -10205,6 +10339,8 @@ bool CvUnit::atPlot(const CvPlot* pPlot) const
 
 CvPlot* CvUnit::plot() const
 {
+	CvPlot* pRenderPlot = ScopedBattleEntityPlot::getPlot(*this);
+	if (pRenderPlot != NULL) return pRenderPlot;
 	return GC.getMapINLINE().plotSorenINLINE(getX_INLINE(), getY_INLINE());
 }
 
@@ -11102,6 +11238,14 @@ DirectionTypes CvUnit::getFacingDirection(bool checkLineOfSightProperty) const
 	}
 	else
 	{
+		const LandBattleModel* pModel = GC.getGameINLINE().getLandBattleModel(*this);
+		if (pModel != NULL && pModel->facing != NO_DIRECTION)
+		{
+#if ARFC_ENABLE_REPORTING
+			++pModel->facingReads;
+#endif
+			return pModel->facing;
+		}
 		return m_eFacingDirection;
 	}
 }
@@ -11911,7 +12055,7 @@ bool CvUnit::canAcquirePromotionAny() const
 
 	for (iI = 0; iI < GC.getNumPromotionInfos(); iI++)
 	{
-		if (canAcquirePromotion((PromotionTypes)iI))
+		if (canTrainPromotion((PromotionTypes)iI, getUnitType()) && canAcquirePromotion((PromotionTypes)iI))
 		{
 			return true;
 		}
@@ -12015,7 +12159,7 @@ void CvUnit::setHasPromotion(PromotionTypes eIndex, bool bNewValue)
 
 int CvUnit::getSubUnitCount() const
 {
-	return m_pUnitInfo->getGroupSize();
+	return getGroupSize();
 }
 
 
@@ -12033,7 +12177,8 @@ int CvUnit::getSubUnitsAlive(int iDamage) const
 	}
 	else
 	{
-		return std::max(1, (((m_pUnitInfo->getGroupSize() * (maxHitPoints() - iDamage)) + (maxHitPoints() / ((m_pUnitInfo->getGroupSize() * 2) + 1))) / maxHitPoints()));
+		const int iGroupSize = getGroupSize();
+		return std::max(1, (iGroupSize * (maxHitPoints() - iDamage) + maxHitPoints() / (iGroupSize * 2 + 1)) / maxHitPoints());
 	}
 }
 // returns true if unit can initiate a war action with plot (possibly by declaring war)
@@ -12325,6 +12470,9 @@ void CvUnit::collateralCombat(const CvPlot* pPlot, CvUnit* pSkipUnit)
 	int iBestValue;
 	std::map<CvUnit*, int> mapUnitDamage;
 	std::map<CvUnit*, int>::iterator it;
+
+	const LandCombatProfile* pProfile = getLandCombatProfile(getUnitType());
+	if (pProfile != NULL && pProfile->weapon == SIEGE_WEAPON) return;
 
 	int iCollateralStrength = (getDomainType() == DOMAIN_AIR ? airBaseCombatStr() : baseCombatStr()) * collateralDamage() / 100;
 	if (iCollateralStrength == 0)
@@ -13278,7 +13426,22 @@ void CvUnit::applyEvent(EventTypes eEvent)
 
 const CvArtInfoUnit* CvUnit::getArtInfo(int i, EraTypes eEra) const
 {
-	return m_pUnitInfo->getArtInfo(i, eEra, (UnitArtStyleTypes) GC.getCivilizationInfo(getCivilizationType()).getUnitArtStyleType());
+	const CvArtInfoUnit* pArt = m_pUnitInfo->getArtInfo(i, eEra, (UnitArtStyleTypes)GC.getCivilizationInfo(getCivilizationType()).getUnitArtStyleType());
+	const LandBattleModel* pModel = GC.getGameINLINE().getLandBattleModel(*this);
+	if (pArt == NULL || pModel == NULL || pModel->scalePercent == 100)
+		return pArt;
+
+	// Art info is shared by all units with this style. Give the battle renderer a scaled copy.
+	typedef std::pair<const CvArtInfoUnit*, int> ScaledArtKey;
+	static std::map<ScaledArtKey, CvArtInfoUnit> aScaledArt;
+	const ScaledArtKey kKey(pArt, pModel->scalePercent);
+	std::map<ScaledArtKey, CvArtInfoUnit>::iterator it = aScaledArt.find(kKey);
+	if (it == aScaledArt.end())
+	{
+		it = aScaledArt.insert(std::make_pair(kKey, *pArt)).first;
+		it->second.setScale(pArt->getScale() * pModel->scalePercent / 100.0f);
+	}
+	return &it->second;
 }
 
 const TCHAR* CvUnit::getButton() const
@@ -13295,22 +13458,33 @@ const TCHAR* CvUnit::getButton() const
 
 int CvUnit::getGroupSize() const
 {
+	const LandBattleModel* pModel = GC.getGameINLINE().getLandBattleModel(*this);
+	if (pModel != NULL && pModel->formation >= 0) return 1;
 	return m_pUnitInfo->getGroupSize();
 }
 
 int CvUnit::getGroupDefinitions() const
 {
+	const LandBattleModel* pModel = GC.getGameINLINE().getLandBattleModel(*this);
+	if (pModel != NULL && pModel->formation >= 0) return 1;
 	return m_pUnitInfo->getGroupDefinitions();
 }
 
 int CvUnit::getUnitGroupRequired(int i) const
 {
+	const LandBattleModel* pModel = GC.getGameINLINE().getLandBattleModel(*this);
+	if (pModel != NULL && pModel->formation >= 0) return i == 0 ? 1 : 0;
 	return m_pUnitInfo->getUnitGroupRequired(i);
 }
 
 bool CvUnit::isRenderAlways() const
 {
-	return m_pUnitInfo->isRenderAlways();
+	const CvGame& kGame = GC.getGameINLINE();
+	const LandBattleModel* pModel = kGame.getLandBattleModel(*this);
+	if (pModel == NULL) return m_pUnitInfo->isRenderAlways();
+	const TeamTypes eViewer = kGame.getActiveTeam();
+	return pModel->formation >= 0 && pModel->arrivalStart == 0 && eViewer != NO_TEAM && plot() != NULL &&
+		plot()->isVisible(eViewer, false) && !isInvisible(eViewer, false);
 }
 
 float CvUnit::getAnimationMaxSpeed() const
@@ -13325,6 +13499,14 @@ float CvUnit::getAnimationPadTime() const
 
 const char* CvUnit::getFormationType() const
 {
+	const LandBattleModel* pModel = GC.getGameINLINE().getLandBattleModel(*this);
+	if (pModel != NULL && pModel->formation >= 0)
+	{
+#if ARFC_ENABLE_REPORTING
+		++pModel->formationReads;
+#endif
+		return GC.getUnitFormationInfo(pModel->formation).getFormationType();
+	}
 	return m_pUnitInfo->getFormationType();
 }
 
@@ -13469,6 +13651,9 @@ void CvUnit::cheat(bool bCtrl, bool bAlt, bool bShift)
 
 float CvUnit::getHealthBarModifier() const
 {
+	// Land battle formations use the shared strength bar for both armies.
+	if (GC.getGameINLINE().getLandBattleModel(*this) != NULL)
+		return 0.0f;
 	return (GC.getDefineFLOAT("HEALTH_BAR_WIDTH") / (GC.getGameINLINE().getBestLandUnitCombat() * 2));
 }
 

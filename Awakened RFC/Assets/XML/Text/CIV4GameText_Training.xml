@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Civ4GameText xmlns="http://www.firaxis.com">
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_TRAINING_BASIC</Tag>
+    <English>Basic Training</English>
+    <French>Formation de base</French>
+    <German>Grundausbildung</German>
+    <Italian>Addestramento di base</Italian>
+    <Spanish>Entrenamiento b&#225;sico</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_TRAINING_CHARGE</Tag>
+    <English>Assault Drill</English>
+    <French>Assault Drill</French>
+    <German>Assault Drill</German>
+    <Italian>Assault Drill</Italian>
+    <Spanish>Assault Drill</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_TRAINING_CHARGE_HELP</Tag>
+    <English>+1 melee attack</English>
+    <French>+1 melee attack</French>
+    <German>+1 melee attack</German>
+    <Italian>+1 melee attack</Italian>
+    <Spanish>+1 melee attack</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_TRAINING_SHIELDS</Tag>
+    <English>Defensive Drill</English>
+    <French>Defensive Drill</French>
+    <German>Defensive Drill</German>
+    <Italian>Defensive Drill</Italian>
+    <Spanish>Defensive Drill</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_TRAINING_SHIELDS_HELP</Tag>
+    <English>+1 armour</English>
+    <French>+1 armour</French>
+    <German>+1 armour</German>
+    <Italian>+1 armour</Italian>
+    <Spanish>+1 armour</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_TRAINING_FLANK</Tag>
+    <English>Flanking Drill</English>
+    <French>Flanking Drill</French>
+    <German>Flanking Drill</German>
+    <Italian>Flanking Drill</Italian>
+    <Spanish>Flanking Drill</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_TRAINING_FLANK_HELP</Tag>
+    <English>+1 melee flanking reach</English>
+    <French>+1 melee flanking reach</French>
+    <German>+1 melee flanking reach</German>
+    <Italian>+1 melee flanking reach</Italian>
+    <Spanish>+1 melee flanking reach</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_TRAINING_RANGE</Tag>
+    <English>Range Drill</English>
+    <French>Range Drill</French>
+    <German>Range Drill</German>
+    <Italian>Range Drill</Italian>
+    <Spanish>Range Drill</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_TRAINING_RANGE_HELP</Tag>
+    <English>+1 firing reach</English>
+    <French>+1 firing reach</French>
+    <German>+1 firing reach</German>
+    <Italian>+1 firing reach</Italian>
+    <Spanish>+1 firing reach</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_TRAINING_MARKSMAN</Tag>
+    <English>Marksman</English>
+    <French>Tireur d&#8217;&#233;lite</French>
+    <German>Scharfsch&#252;tze</German>
+    <Italian>Tiratore scelto</Italian>
+    <Spanish>Tirador experto</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_TRAINING_MARKSMAN_HELP</Tag>
+    <English>+1 firing accuracy</English>
+    <French>+1 firing accuracy</French>
+    <German>+1 firing accuracy</German>
+    <Italian>+1 firing accuracy</Italian>
+    <Spanish>+1 firing accuracy</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_TRAINING_ENTRENCH</Tag>
+    <English>Entrenchment</English>
+    <French>Entrenchment</French>
+    <German>Entrenchment</German>
+    <Italian>Entrenchment</Italian>
+    <Spanish>Entrenchment</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_TRAINING_ENTRENCH_HELP</Tag>
+    <English>+1 cover while defending a fortified position</English>
+    <French>+1 cover while defending a fortified position</French>
+    <German>+1 cover while defending a fortified position</German>
+    <Italian>+1 cover while defending a fortified position</Italian>
+    <Spanish>+1 cover while defending a fortified position</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_TRAINING_KESHIK</Tag>
+    <English>Steppe Horsemanship</English>
+    <French>Steppe Horsemanship</French>
+    <German>Steppe Horsemanship</German>
+    <Italian>Steppe Horsemanship</Italian>
+    <Spanish>Steppe Horsemanship</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_TRAINING_KESHIK_HELP</Tag>
+    <English>+1 firing accuracy on open ground</English>
+    <French>+1 firing accuracy on open ground</French>
+    <German>+1 firing accuracy on open ground</German>
+    <Italian>+1 firing accuracy on open ground</Italian>
+    <Spanish>+1 firing accuracy on open ground</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_TRAINING_BOMBARD</Tag>
+    <English>Siege Crew</English>
+    <French>Siege Crew</French>
+    <German>Siege Crew</German>
+    <Italian>Siege Crew</Italian>
+    <Spanish>Siege Crew</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_TRAINING_RECOVERY</Tag>
+    <English>Field Care</English>
+    <French>Field Care</French>
+    <German>Field Care</German>
+    <Italian>Field Care</Italian>
+    <Spanish>Field Care</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_TRAINING_GUNNERY</Tag>
+    <English>Gunnery Drill</English>
+    <French>Gunnery Drill</French>
+    <German>Gunnery Drill</German>
+    <Italian>Gunnery Drill</Italian>
+    <Spanish>Gunnery Drill</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_TRAINING_NAVIGATION</Tag>
+    <English>Navigation</English>
+    <French>Navigation</French>
+    <German>Navigation</German>
+    <Italian>Navigation</Italian>
+    <Spanish>Navigation</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_TRAINING_LOOKOUT</Tag>
+    <English>Lookout Drill</English>
+    <French>Lookout Drill</French>
+    <German>Lookout Drill</German>
+    <Italian>Lookout Drill</Italian>
+    <Spanish>Lookout Drill</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_TRAINING_FLIGHT_RANGE</Tag>
+    <English>Long-Range Training</English>
+    <French>Long-Range Training</French>
+    <German>Long-Range Training</German>
+    <Italian>Long-Range Training</Italian>
+    <Spanish>Long-Range Training</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_TRAINING_EVASION</Tag>
+    <English>Evasive Flying</English>
+    <French>Evasive Flying</French>
+    <German>Evasive Flying</German>
+    <Italian>Evasive Flying</Italian>
+    <Spanish>Evasive Flying</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_TRAINING_BASIC_LAND_HELP</Tag>
+    <English>+10% combat strength</English>
+    <French>+10 % de puissance de combat</French>
+    <German>+10 % Kampfst&#228;rke</German>
+    <Italian>+10% forza di combattimento</Italian>
+    <Spanish>+10% de fuerza de combate</Spanish>
+  </TEXT>
+</Civ4GameText>

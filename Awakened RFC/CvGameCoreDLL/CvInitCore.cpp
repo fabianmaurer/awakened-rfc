@@ -1,6 +1,7 @@
 // game.cpp
 
 #include "CvGameCoreDLL.h"
+#include "CvHistoricalCalendar.h"
 #include "CvInitCore.h"
 #include "CvDLLPythonIFaceBase.h"
 #include "CyArgsList.h"
@@ -1746,6 +1747,9 @@ void CvInitCore::setReady(PlayerTypes eID, bool bReady)
 bool CvInitCore::getPlayableCiv(PlayerTypes eID) const
 {
 	FASSERT_BOUNDS(0, MAX_PLAYERS, eID, "CvInitCore::getPlayableCiv");
+
+	if (isRegionalSuccessor(eID))
+		return m_abPlayableCiv[eID] && GET_PLAYER(eID).isAlive();
 	if ( checkBounds(eID, 0, MAX_PLAYERS) )
 	{
 		//Rhye - start RFCMP
@@ -1770,6 +1774,10 @@ bool CvInitCore::getPlayableCiv(PlayerTypes eID) const
 
 		if (getPitboss() && getNumHumans()>=30) //maybe that isn't the case with Pitboss??
 			return false;
+
+		if (eID == EASTERN_ROME)
+			return m_abPlayableCiv[eID] &&
+				(!gDLL->isGameActive() || GET_PLAYER(eID).isAlive());
 
 		// This authored world has a fixed starting roster. In particular, an
 		// explicit false must not fall through to RFC's later-join birth gate.
@@ -1840,8 +1848,8 @@ bool CvInitCore::getPlayableCiv(PlayerTypes eID) const
 		}
 		//if (eID < NUM_MAJOR_PLAYERS && startingTurn[eID] >= minTurn && (GC.getGameINLINE().getGameTurn() >= startingTurn[eID] + 1 || startingTurn[eID] == minTurn)) 
 		if (eID < NUM_MAJOR_PLAYERS && 
-			(startingTurn[eID] >= minTurn || (startingTurn[eID] < minTurn && (GC.getGameINLINE().getGameTurn() / historicalTurns(1)) >= 133 && (getLeader((PlayerTypes)INDEPENDENT) == (LeaderHeadTypes)5)) || (startingTurn[eID] < minTurn && (GC.getGameINLINE().getGameTurn() / historicalTurns(1)) >= 231 && getCiv((PlayerTypes)CELTIA) == (CivilizationTypes)4)) &&
-			((GC.getGameINLINE().getGameTurn() / historicalTurns(1)) >= startingTurn[eID] + 1 || startingTurn[eID] == minTurn)) //unlocking early (locked in 800BC, dead in 600AD starts) civs after 250AD (turn 133) and 1400AD (turn 231)
+			(startingTurn[eID] >= minTurn || (startingTurn[eID] < minTurn && (historicalReferenceTurn(GC.getGameINLINE().getGameTurn())) >= 133 && (getLeader((PlayerTypes)INDEPENDENT) == (LeaderHeadTypes)5)) || (startingTurn[eID] < minTurn && (historicalReferenceTurn(GC.getGameINLINE().getGameTurn())) >= 231 && getCiv((PlayerTypes)CELTIA) == (CivilizationTypes)4)) &&
+			((historicalReferenceTurn(GC.getGameINLINE().getGameTurn())) >= startingTurn[eID] + 1 || startingTurn[eID] == minTurn)) //unlocking early (locked in 800BC, dead in 600AD starts) civs after 250AD (turn 133) and 1400AD (turn 231)
 			return true;
 		else
 			//return false;

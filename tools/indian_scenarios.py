@@ -30,8 +30,8 @@ def apply_indian_civs(text, xl=False):
             else: blocks = [empty_player(i) for i in range(33, 38)]
             at = matches[33].start()
             text = text[:at] + '\n'.join(blocks) + '\n' + text[at:]
-    elif len(players) != 44:
-        raise ValueError('Expected 39 or 44 player slots')
+    elif len(players) != 44 and not (xl and len(players) == 45):
+        raise ValueError('Unexpected scenario player slot layout')
     if not xl: return text
     turn = int(re.search(r'\bGameTurn=(\d+)', text)[1])
     late = turn > 0
@@ -75,15 +75,59 @@ def apply_indian_civs(text, xl=False):
             str(33 if int(n) == 1 else int(n)) for n in m[1].split(',') if n.strip()) + ',', text)
         text = re.sub(r'BeginCity\b.*?EndCity', gangetic_palace, text, flags=re.S)
     else:
-        text = replace_block(text, 'Team', 1, 'BeginTeam\n\tTech=TECH_AGRICULTURE\nEndTeam')
+        text = replace_block(text, 'Team', 1, 'BeginTeam\n\tTech=TECH_AGRICULTURE\n\tTech=TECH_MASONRY\nEndTeam')
         text = add_harappa_cities(text)
         text = add_ganges_units(text)
-    return text
+    return seed_urban_infrastructure(text, late)
 
 
 def empty_player(slot):
     return ('BeginPlayer\n\tTeam=%d\n\tCivType=NONE\n\tLeaderType=NONE\n'
         '\tPlayableCiv=0\n\tMinorNationStatus=0\n\tHandicap=HANDICAP_PRINCE\nEndPlayer') % slot
+
+
+def reserve_eastern_rome(text):
+    """Insert the dormant Eastern Roman major slot ahead of the XL minors."""
+    slot = 38
+    players = re.findall(r'BeginPlayer\b.*?EndPlayer', text, re.S)
+    if len(players) in (45, 52) and 'CivType=NONE' in players[slot]:
+        return text
+    if len(players) != 44:
+        raise ValueError('Expected 44 player slots before Eastern Rome reservation')
+
+    def shifted(number):
+        index = int(number)
+        return str(index + (index >= slot))
+
+    scalar = (r'\b(Team|UnitOwner|CityOwner|OriginalOwner|PreviousOwner|Owner|'
+              r'ContactWithTeam|AtWar|OpenBordersWithTeam|DefensivePactWithTeam|'
+              r'VassalOfTeam|PermanentWarPeace)=(\d+)')
+    text = re.sub(scalar, lambda m: m[1] + '=' + shifted(m[2]), text)
+    text = re.sub(r'\bPlayer(\d+)Culture',
+                  lambda m: 'Player' + shifted(m[1]) + 'Culture', text)
+    text = re.sub(r'\bTeamReveal=([^\r\n]*)', lambda m: 'TeamReveal=' + ','.join(
+        shifted(n) for n in m[1].split(',') if n.strip()) + ',', text)
+    for kind, block in (('Team', 'BeginTeam\nEndTeam'), ('Player', empty_player(slot))):
+        match = list(re.finditer('Begin' + kind + r'\b.*?End' + kind, text, re.S))[slot]
+        text = text[:match.start()] + block + '\n' + text[match.start():]
+    return text
+
+
+def reserve_xl_successors(text):
+    """Reserve the late-antique and medieval player slots in XL maps."""
+    text = reserve_eastern_rome(text)
+    players = list(re.finditer(r'^BeginPlayer\b.*?^EndPlayer', text, re.S | re.M))
+    if len(players) == 52:
+        return text
+    if len(players) != 45:
+        raise ValueError('Expected 45 player slots before regional successor reservation')
+    # The barbarian slot moves at the end of the player table.
+    text = re.sub(r'\b(UnitOwner|CityOwner|OriginalOwner|PreviousOwner|Owner)=45\b', r'\g<1>=52', text)
+    text = re.sub(r'\bPlayer45Culture\b', 'Player52Culture', text)
+    teams = 'BeginTeam\nEndTeam\n' * 7
+    slots = '\n'.join(empty_player(slot) for slot in range(45, 52)) + '\n\n'
+    text = re.sub(r'^BeginPlayer', lambda m: teams + m[0], text, count=1, flags=re.M)
+    return re.sub(r'^BeginMap', lambda m: slots + m[0], text, count=1, flags=re.M)
 
 
 def replace_block(text, kind, index, block):
@@ -98,6 +142,24 @@ def gangetic_palace(match):
     if 'Patliputra' in block or 'Pataliputra' in block:
         block = block.replace('EndCity', '\t\tBuildingType=BUILDING_PALACE, BuildDate=-800\n\tEndCity')
     return block
+
+
+def seed_urban_infrastructure(text, late):
+    """Cover existing XL city populations and grant Harappa its unlocked tiers."""
+    def seed(match):
+        block = match[0]
+        population = int(re.search(r'\bCityPopulation=(\d+)', block)[1])
+        owner = int(re.search(r'\bCityOwner=(\d+)', block)[1])
+        tier = (population - 1) // 3
+        if not late and owner == 1:
+            tier = 2 if 'CityName=Harappa' in block else 1
+        for level in range(1, tier + 1):
+            building = 'BuildingType=BUILDING_URBAN_INFRASTRUCTURE_%d' % level
+            if building not in block:
+                end = block.rfind('\n') + 1
+                block = block[:end] + '\t\t' + building + '\n' + block[end:]
+        return block
+    return re.sub(r'BeginCity\b.*?EndCity', seed, text, flags=re.S)
 
 
 def add_harappa_cities(text):
@@ -139,5 +201,8 @@ def add_ganges_units(text):
 if __name__ == '__main__':
     for path in sorted((MOD / 'PublicMaps').glob('*.CivBeyondSwordWBSave')):
         text = path.read_text(encoding='utf-8-sig')
-        updated = apply_indian_civs(text, ' XL ' in path.name)
+        xl = ' XL ' in path.name
+        updated = apply_indian_civs(text, xl)
+        if xl:
+            updated = reserve_xl_successors(updated)
         if updated != text: path.write_text(updated, encoding='utf-8', newline='\n')

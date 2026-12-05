@@ -2,7 +2,7 @@
 import copy
 import os
 import sys
-from CvPythonExtensions import CyMap
+from CvPythonExtensions import CyGame, CyMap
 
 
 # Selection is explicit: a map of the same size need not have the same geography.
@@ -22,6 +22,7 @@ _profiles = {}
 _values = {}
 _bindings = []
 _timeBindings = []
+_dateBindings = []
 # Missing scripted-event locations abort only the current dispatched callback.
 # Naming grids, birth/stability tables and DLL geography remain mandatory.
 _eventModules = ('Resources', 'Barbs', 'Religions', 'RiseAndFall', 'Arctic',
@@ -69,6 +70,13 @@ def turns(number):
     return number
 
 
+def dateTurn(reference):
+    """Engine turn for an authored date on the reference calendar."""
+    if base_profile_name() == 'Earth200x110':
+        return CyGame().getHistoricalDateTurn(reference)
+    return reference
+
+
 def historyTurn(number):
     """Reference tick for recurring RFC checks, on historyBoundary only."""
     return number // turns(1)
@@ -95,12 +103,17 @@ def bindTime(namespace, name, reference):
     _setBinding(namespace, name, _scaledTime(reference))
 
 
-def _scaledTime(entry):
+def bindDate(namespace, name, reference):
+    _dateBindings.append((namespace, name, reference))
+    _setBinding(namespace, name, _scaledTime(reference, dateTurn))
+
+
+def _scaledTime(entry, convert=turns):
     if isinstance(entry, (list, tuple)):
-        return type(entry)([_scaledTime(item) for item in entry])
+        return type(entry)([_scaledTime(item, convert) for item in entry])
     if entry < 0:
         return entry # Disabled dates and other sentinels.
-    return turns(entry)
+    return convert(entry)
 
 
 def original(key):
@@ -114,7 +127,7 @@ def value(key):
     if key not in _values:
         entry = copy.deepcopy(original(key))
         if key.startswith('Barbs.l') and isinstance(entry, list) and len(entry) == 4:
-            entry[2] = turns(entry[2]) # Founding date, never x/y or retry state.
+            entry[2] = dateTurn(entry[2]) # Founding date, never x/y or retry state.
         if key.startswith('Consts.') and key.split('.')[1] in _mutable:
             entry = list(entry)
         _values[key] = entry
@@ -181,7 +194,7 @@ def _validate(profile):
             raise ValueError('Missing or malformed native geography value: ' + key)
     for grids in (profile.SETTLERS, profile.VALUES['CityNameManager.tCityMap'],
                   profile.VALUES['AIWars.tWarsMap']):
-        if len(grids) != 38:
+        if len(grids) != 39:
             raise ValueError('Scenario geography needs one map per major civilization')
         for plane in grids:
             if len(plane) != h:
@@ -205,6 +218,8 @@ def _activate(name):
         _setBinding(namespace, variable, _boundValue(key))
     for namespace, variable, reference in _timeBindings:
         _setBinding(namespace, variable, _scaledTime(reference))
+    for namespace, variable, reference in _dateBindings:
+        _setBinding(namespace, variable, _scaledTime(reference, dateTurn))
     return profile
 
 

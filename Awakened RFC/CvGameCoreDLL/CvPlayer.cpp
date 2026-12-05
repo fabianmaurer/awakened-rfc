@@ -575,6 +575,7 @@ void CvPlayer::reset(PlayerTypes eID, bool bConstructorCall)
     m_iIntelligencePressure = 0;
     m_iIntelligenceUnrestCooldown = 0;
     m_iIntelligenceStability = 0;
+    m_bRomanGoldenAge = false;
     m_iCooperationStability = 0;
     for (int iGoldBucket = 0; iGoldBucket < 2; ++iGoldBucket)
     {
@@ -1833,8 +1834,6 @@ void CvPlayer::acquireCity(CvCity* pOldCity, bool bConquest, bool bTrade, bool b
 			//Rhye - end UP 
 		}
 
-		if (isRomanRepublic())
-			pNewCity->setOccupationTimer((pNewCity->getOccupationTimer() + 1) / 2);
 		GC.getMapINLINE().verifyUnitValidPlot();
 	}
 
@@ -4226,6 +4225,20 @@ bool CvPlayer::canReceiveTradeCity() const
 	return true;
 }
 
+bool CvPlayer::canProtectTributary(const CvPlayer& tributary) const
+{
+    const CvCity* capital = tributary.getCapitalCity();
+    if (!capital) return false;
+
+    const int subjectPower = std::max(1, GET_TEAM(tributary.getTeam()).getPower(false));
+    const __int64 powerMargin = (__int64)100 * GET_TEAM(getTeam()).getPower(false) - (__int64)150 * subjectPower;
+    if (powerMargin < 0) return false;
+
+    // Six reference turns at 150% power, with another five percentage points per turn.
+    const int maxTravel100 = (int)std::min<__int64>(MAX_INT / 12 - 1, 600 + 20 * powerMargin / subjectPower);
+    return Administration::canReachForProtection(*this, *capital->plot(), maxTravel100);
+}
+
 bool CvPlayer::canTradeItem(PlayerTypes eWhoTo, TradeData item, bool bTestDenial) const
 {
 	const TeamTypes eOtherTeam = GET_PLAYER(eWhoTo).getTeam();
@@ -4349,30 +4362,27 @@ bool CvPlayer::canTradeItem(PlayerTypes eWhoTo, TradeData item, bool bTestDenial
 		}
 		break;
 
-	case TRADE_VASSAL:
-	case TRADE_SURRENDER:
-		if (GET_TEAM(getTeam()).isArabianJihadWar(GET_PLAYER(eWhoTo).getTeam())) return false;
-		if (!isHuman() || GET_PLAYER(eWhoTo).isHuman()) //  human can't be vassal of AI
-		{
-			CvTeam& kVassalTeam = GET_TEAM(getTeam());
-			CvTeam& kMasterTeam = GET_TEAM(GET_PLAYER(eWhoTo).getTeam());
-			if (kMasterTeam.isVassalStateTrading()) // the master must possess the tech
-			{
-				if (!kVassalTeam.isAVassal() && !kMasterTeam.isAVassal() && getTeam() != GET_PLAYER(eWhoTo).getTeam())
-				{
-					if ((kMasterTeam.isAtWar(getTeam()) || item.m_iData == 1) && item.m_eItemType == TRADE_SURRENDER)
-					{
-						return true;
-					}
+    case TRADE_VASSAL: // Renegotiate an existing tributary treaty.
+        return GET_TEAM(getTeam()).getTributeHegemon() == eOtherTeam &&
+            item.m_iData != GET_TEAM(getTeam()).getTributeType() &&
+            GET_TEAM(getTeam()).canPayTributeType(eOtherTeam, item.m_iData);
 
-					if (!kMasterTeam.isAtWar(getTeam()) && item.m_eItemType == TRADE_VASSAL)
-					{
-						return true;
-					}
-				}
-			}
-		}
-		break;
+    case TRADE_SURRENDER:
+    {
+        const CvTeam& payer = GET_TEAM(getTeam());
+        const CvTeam& hegemon = GET_TEAM(eOtherTeam);
+        if (!payer.isAlive() || !hegemon.isAlive() || payer.isMinorCiv() || hegemon.isMinorCiv() ||
+            payer.isBarbarian() || hegemon.isBarbarian() || payer.isArabianJihadWar(eOtherTeam) ||
+            GC.getGameINLINE().isOption(GAMEOPTION_NO_VASSAL_STATES) ||
+            !payer.canPayTributeType(eOtherTeam, item.m_iData) ||
+            payer.getTributeHegemon() != NO_TEAM || hegemon.getTributeHegemon() != NO_TEAM ||
+            (payer.isAtWar(eOtherTeam) && !payer.canChangeWarPeace(eOtherTeam)))
+            return false;
+        for (int i = 0; i < MAX_CIV_TEAMS; ++i)
+            if (GET_TEAM((TeamTypes)i).isAlive() && GET_TEAM((TeamTypes)i).getTributeHegemon() == getTeam())
+                return false;
+        return true;
+    }
 
 	case TRADE_PEACE:
 		if (GET_TEAM(getTeam()).isArabianJihadWar((TeamTypes)item.m_iData)) return false;
@@ -4558,13 +4568,25 @@ DenialTypes CvPlayer::getTradeDenial(PlayerTypes eWhoTo, TradeData item) const
 		return GET_TEAM(getTeam()).AI_mapTrade(GET_PLAYER(eWhoTo).getTeam());
 		break;
 
-	case TRADE_SURRENDER:
-		return GET_TEAM(getTeam()).AI_surrenderTrade(GET_PLAYER(eWhoTo).getTeam(), 140);
-		break;
+    case TRADE_SURRENDER:
+    {
+        if (isHuman() || eWhoTo == getID()) return NO_DENIAL;
+        const CvTeamAI& payer = GET_TEAM(getTeam());
+        const CvTeamAI& hegemon = GET_TEAM(GET_PLAYER(eWhoTo).getTeam());
+        const int ours = std::max(1, payer.getPower(false));
+        const int theirs = hegemon.getPower(false);
+        if (payer.isAtWar(hegemon.getID()))
+        {
+            const int losses = hegemon.AI_getWarSuccess(getTeam()) - payer.AI_getWarSuccess(hegemon.getID());
+            return theirs * 4 >= ours * 5 && (losses >= GC.getDefineINT("WAR_SUCCESS_CITY_CAPTURING") ||
+                theirs >= 2 * ours) ? NO_DENIAL : DENIAL_POWER_US;
+        }
+        if (AI_getAttitude(eWhoTo) < ATTITUDE_CAUTIOUS) return DENIAL_ATTITUDE;
+        return GET_PLAYER(eWhoTo).canProtectTributary(*this) ? NO_DENIAL : DENIAL_POWER_US;
+    }
 
-	case TRADE_VASSAL:
-		return GET_TEAM(getTeam()).AI_vassalTrade(GET_PLAYER(eWhoTo).getTeam());
-		break;
+    case TRADE_VASSAL:
+        return NO_DENIAL;
 
 	case TRADE_PEACE:
 		return GET_TEAM(getTeam()).AI_makePeaceTrade(((TeamTypes)(item.m_iData)), GET_PLAYER(eWhoTo).getTeam());
@@ -5936,9 +5958,6 @@ bool CvPlayer::canTrain(UnitTypes eUnit, bool bContinue, bool bTestVisible, bool
 bool CvPlayer::canConstruct(BuildingTypes eBuilding, bool bContinue, bool bTestVisible, bool bIgnoreCost) const
 {
 	if (eBuilding == GC.getInfoTypeForString("BUILDING_APOSTOLIC_PALACE")) return false;
-	if (eBuilding == GC.getInfoTypeForString("BUILDING_ROMAN_ADMINISTRATION") && !isRomanRepublic())
-		return false;
-
 	BuildingClassTypes eBuildingClass;
 	int iI;
 	CvTeamAI& currentTeam = GET_TEAM(getTeam());
@@ -7005,8 +7024,14 @@ int CvPlayer::getProductionNeeded(ProjectTypes eProject) const
 int CvPlayer::getProductionModifier(UnitTypes eUnit) const
 {
 	int iMultiplier = 0;
+	const CvUnitInfo& kUnit = GC.getUnitInfo(eUnit);
+	if (isRomanGoldenAge() && kUnit.getDomainType() == DOMAIN_LAND &&
+		(kUnit.isMilitaryProduction() || kUnit.isFound() || kUnit.getWorkRate() > 0))
+	{
+		iMultiplier += 100;
+	}
 
-	if (GC.getUnitInfo(eUnit).isMilitaryProduction())
+	if (kUnit.isMilitaryProduction())
 	{
 		iMultiplier += getMilitaryProductionModifier();
 	}
@@ -7630,8 +7655,6 @@ int CvPlayer::calculateUnitSupply(int& iPaidUnits, int& iBaseSupplyCost) const
 	iBaseSupplyCost = iPaidUnits * GC.getDefineINT("INITIAL_OUTSIDE_UNIT_GOLD_PERCENT");
 	iBaseSupplyCost /= 100;
 
-	if (isRomanLegions())
-		iBaseSupplyCost /= 2;
 	iSupply = iBaseSupplyCost;
 
 	if (!isHuman() && !isBarbarian())
@@ -8162,57 +8185,10 @@ bool CvPlayer::isCivic(CivicTypes eCivic) const
 }
 
 
-bool CvPlayer::isRomanRepublic() const
-{
-	return getCivilizationType() == GC.getInfoTypeForString("CIVILIZATION_ROME") &&
-		isCivic((CivicTypes)GC.getInfoTypeForString("CIVIC_REPUBLIC"));
-}
-
-bool CvPlayer::isRomanLegions() const
-{
-	return getCivilizationType() == GC.getInfoTypeForString("CIVILIZATION_ROME") &&
-		isCivic((CivicTypes)GC.getInfoTypeForString("CIVIC_WARRIOR_SOCIETY"));
-}
-
 bool CvPlayer::isHorde() const
 {
 	const CivicTypes eCivic = (CivicTypes)GC.getInfoTypeForString("CIVIC_WARRIOR_SOCIETY");
 	return GC.getCivicInfo(eCivic).isHordeVariant(getCivilizationType()) && isCivic(eCivic);
-}
-
-bool CvPlayer::isRomanLogisticsUnit(UnitTypes eUnit) const
-{
-	if (eUnit == NO_UNIT || getCivilizationType() != GC.getInfoTypeForString("CIVILIZATION_ROME")) return false;
-	const int iClass = GC.getUnitInfo(eUnit).getUnitClassType();
-	return iClass == GC.getInfoTypeForString("UNITCLASS_GALLEY") ||
-		iClass == GC.getInfoTypeForString("UNITCLASS_TRIREME");
-}
-
-int CvPlayer::getRomanCargoBonus(UnitTypes eUnit) const
-{
-	return isRomanLegions() && isRomanLogisticsUnit(eUnit) &&
-		GC.getUnitInfo(eUnit).getCargoSpace() > 0 ? 1 : 0;
-}
-
-int CvPlayer::getRomanProvinceStage(int iX, int iY) const
-{
-	// Explicit historical province envelope on RFC's fixed Earth map.
-	// Earlier stages guide campaigns; all stages have identical administration.
-	if (iX >= scenarioGeographyValue("CvPlayer.bound_1") && iX <= scenarioGeographyValue("CvPlayer.bound_2") && iY >= scenarioGeographyValue("CvPlayer.bound_3") && iY <= scenarioGeographyValue("CvPlayer.bound_4")) return 1; // Italy, Sardinia, Sicily
-	if (iX >= scenarioGeographyValue("CvPlayer.bound_5") && iX <= scenarioGeographyValue("CvPlayer.bound_6") && iY >= scenarioGeographyValue("CvPlayer.bound_7") && iY <= scenarioGeographyValue("CvPlayer.bound_8")) return 2; // western North Africa
-	if (iX >= scenarioGeographyValue("CvPlayer.bound_9") && iX <= scenarioGeographyValue("CvPlayer.bound_10") && iY >= scenarioGeographyValue("CvPlayer.bound_11") && iY <= scenarioGeographyValue("CvPlayer.bound_12")) return 2; // Iberia
-	if (iX >= scenarioGeographyValue("CvPlayer.bound_13") && iX <= scenarioGeographyValue("CvPlayer.bound_14") && iY >= scenarioGeographyValue("CvPlayer.bound_15") && iY <= scenarioGeographyValue("CvPlayer.bound_16")) return 3; // Greece, Balkans, Anatolia
-	if (iX >= scenarioGeographyValue("CvPlayer.bound_17") && iX <= scenarioGeographyValue("CvPlayer.bound_18") && iY >= scenarioGeographyValue("CvPlayer.bound_19") && iY <= scenarioGeographyValue("CvPlayer.bound_20")) return 4; // Gaul, Rhine frontier
-	if (iX >= scenarioGeographyValue("CvPlayer.bound_21") && iX <= scenarioGeographyValue("CvPlayer.bound_22") && iY >= scenarioGeographyValue("CvPlayer.bound_23") && iY <= scenarioGeographyValue("CvPlayer.bound_24")) return 4; // southern Britain
-	if (iX >= scenarioGeographyValue("CvPlayer.bound_25") && iX <= scenarioGeographyValue("CvPlayer.bound_26") && iY >= scenarioGeographyValue("CvPlayer.bound_27") && iY <= scenarioGeographyValue("CvPlayer.bound_28")) return 4; // Egypt, Cyrenaica
-	if (iX >= scenarioGeographyValue("CvPlayer.bound_29") && iX <= scenarioGeographyValue("CvPlayer.bound_30") && iY >= scenarioGeographyValue("CvPlayer.bound_31") && iY <= scenarioGeographyValue("CvPlayer.bound_32")) return 4; // Levant
-	return 0;
-}
-
-bool CvPlayer::isRomanProvince(int iX, int iY) const
-{
-	return getCivilizationType() == GC.getInfoTypeForString("CIVILIZATION_ROME") &&
-		getRomanProvinceStage(iX, iY) > 0;
 }
 
 bool CvPlayer::isArabianJihadActive() const
@@ -8707,9 +8683,6 @@ bool CvPlayer::canDoCivics(CivicTypes eCivic) const
 		if (eCivic == (CivicTypes)GC.getInfoTypeForString("CIVIC_SLAVERY"))
 			return true;
 	//Rhye - end UP
-	// The Roman Republic is available at Rome's birth without founding a religion.
-	if (GC.getCivicInfo(eCivic).isRomanRepublicVariant(getCivilizationType()))
-		return true;
 
 	if (!isHasCivicOption((CivicOptionTypes)(GC.getCivicInfo(eCivic).getCivicOptionType())) && !(GET_TEAM(getTeam()).isHasTech((TechTypes)(GC.getCivicInfo(eCivic).getTechPrereq()))))
 	{
@@ -9686,6 +9659,27 @@ bool CvPlayer::isGoldenAge() const
 	return (getGoldenAgeTurns() > 0);
 }
 
+
+bool CvPlayer::isRomanGoldenAge() const
+{
+	return m_bRomanGoldenAge;
+}
+
+void CvPlayer::setRomanGoldenAge(bool bActive)
+{
+	if (getID() != ROME || m_bRomanGoldenAge == bActive ||
+		(bActive && getCurrentEra() >= GC.getInfoTypeForString("ERA_MEDIEVAL")))
+	{
+		return;
+	}
+	m_bRomanGoldenAge = bActive;
+	updateMaintenance();
+	if (getID() == GC.getGameINLINE().getActivePlayer())
+	{
+		gDLL->getInterfaceIFace()->setDirty(GameData_DIRTY_BIT, true);
+		gDLL->getInterfaceIFace()->setDirty(InfoPane_DIRTY_BIT, true);
+	}
+}
 
 void CvPlayer::changeGoldenAgeTurns(int iChange)
 {
@@ -11557,6 +11551,7 @@ void CvPlayer::setAlive(bool bNewValue)
 		}
 		else
 		{
+			setRomanGoldenAge(false);
 			clearResearchQueue();
 			killUnits();
 			killCities();
@@ -12047,6 +12042,10 @@ void CvPlayer::setCurrentEra(EraTypes eNewValue)
 	{
 		EraTypes eOldEra = m_eCurrentEra;
 		m_eCurrentEra = eNewValue;
+		if (isRomanGoldenAge() && eNewValue >= GC.getInfoTypeForString("ERA_MEDIEVAL"))
+		{
+			setRomanGoldenAge(false);
+		}
 
 		if (GC.getGameINLINE().getActiveTeam() != NO_TEAM)
 		{
@@ -18130,6 +18129,7 @@ void CvPlayer::read(FDataStreamBase* pStream)
     pStream->Read(&m_iIntelligencePressure);
     pStream->Read(&m_iIntelligenceUnrestCooldown);
     pStream->Read(&m_iIntelligenceStability);
+    pStream->Read(&m_bRomanGoldenAge);
     pStream->Read(&m_iDynasticWarTurns);
     pStream->Read(&m_iDynasticCityTurn);
 
@@ -18660,6 +18660,7 @@ void CvPlayer::write(FDataStreamBase* pStream)
     pStream->Write(m_iIntelligencePressure);
     pStream->Write(m_iIntelligenceUnrestCooldown);
     pStream->Write(m_iIntelligenceStability);
+    pStream->Write(m_bRomanGoldenAge);
     pStream->Write(m_iDynasticWarTurns);
     pStream->Write(m_iDynasticCityTurn);
 
@@ -21646,17 +21647,7 @@ PlayerTypes CvPlayer::getSplitEmpirePlayer(int iAreaId) const
 	*/
 	//Rhye - end comment
 	//Rhye - start
-	int ind1Cities = GET_PLAYER((PlayerTypes)INDEPENDENT).getNumCities();
-	int ind2Cities = GET_PLAYER((PlayerTypes)INDEPENDENT2).getNumCities();
-
-	if (ind1Cities >= ind2Cities) {
-		return (PlayerTypes)INDEPENDENT;
-	}
-	else {
-		return (PlayerTypes)INDEPENDENT2;
-	}
-	return NO_PLAYER;
-	//return ind1Cities >= ind2Cities ? (PlayerTypes)INDEPENDENT : (PlayerTypes)INDEPENDENT2;
+	return (PlayerTypes)INDEPENDENT;
 	//Rhye - end 
 }
 
@@ -23117,12 +23108,13 @@ void CvPlayer::buildTradeTable(PlayerTypes eOtherPlayer, CLinkList<TradeData>& o
 		ourList.insertAtEnd(item);
 	}
 
-	//	Vassal
-	setTradeItem(&item, TRADE_VASSAL, 0);
-	if (canTradeItem(eOtherPlayer, item))
-	{
-		ourList.insertAtEnd(item);
-	}
+    for (int i = 0; i < CvTeam::NUM_TRIBUTE_TYPES; ++i)
+    {
+        setTradeItem(&item, TRADE_SURRENDER, i);
+        if (canTradeItem(eOtherPlayer, item)) ourList.insertAtEnd(item);
+        setTradeItem(&item, TRADE_VASSAL, i);
+        if (canTradeItem(eOtherPlayer, item)) ourList.insertAtEnd(item);
+    }
 
     setTradeItem(&item, TRADE_INTELLIGENCE_COOPERATION);
     if (canTradeItem(eOtherPlayer, item)) ourList.insertAtEnd(item);
@@ -23154,12 +23146,6 @@ void CvPlayer::buildTradeTable(PlayerTypes eOtherPlayer, CLinkList<TradeData>& o
 		setTradeItem(&item, TRADE_PEACE_TREATY);
 		ourList.insertAtEnd(item);
 
-		//	Capitulation
-		setTradeItem(&item, TRADE_SURRENDER, 0);
-		if (canTradeItem(eOtherPlayer, item))
-		{
-			ourList.insertAtEnd(item);
-		}
 	}
 
 	//	Initial build of the inventory lists and buttons.
@@ -23373,12 +23359,12 @@ bool CvPlayer::getItemTradeString(PlayerTypes eOtherPlayer, bool bOffer, bool bS
 	case TRADE_MAPS:
 		szString = gDLL->getText("TXT_KEY_TRADE_WORLD_MAP_STRING");
 		break;
-	case TRADE_VASSAL:
-		szString = gDLL->getText("TXT_KEY_TRADE_VASSAL_STRING");
-		break;
-	case TRADE_SURRENDER:
-		szString = gDLL->getText("TXT_KEY_TRADE_CAPITULATE_STRING");
-		break;
+    case TRADE_VASSAL:
+    case TRADE_SURRENDER:
+        szString = gDLL->getText(zTradeData.m_eItemType == TRADE_SURRENDER ?
+            "TXT_KEY_TRIBUTE_OFFER" : "TXT_KEY_TRIBUTE_CHANGE",
+            gDLL->getText(CvTeam::tributeTypeText(zTradeData.m_iData)).c_str());
+        break;
     case TRADE_INTELLIGENCE_COOPERATION:
         szString = gDLL->getText("TXT_KEY_INTEL_AGREEMENT");
         break;
@@ -23514,7 +23500,7 @@ void CvPlayer::updateTradeList(PlayerTypes eOtherPlayer, CLinkList<TradeData>& o
 		// Don't show peace treaties when not at war
 		if (!::atWar(getTeam(), GET_PLAYER(eOtherPlayer).getTeam()))
 		{
-			if (pNode->m_data.m_eItemType == TRADE_PEACE_TREATY || pNode->m_data.m_eItemType == TRADE_SURRENDER)
+			if (pNode->m_data.m_eItemType == TRADE_PEACE_TREATY)
 			{
 				pNode->m_data.m_bHidden = true;
 			}
@@ -23559,7 +23545,8 @@ void CvPlayer::updateTradeList(PlayerTypes eOtherPlayer, CLinkList<TradeData>& o
 				for (CLLNode<TradeData>* pOfferNode = ourOffer.head(); pOfferNode != NULL; pOfferNode = ourOffer.next(pOfferNode))
 				{
 					// Don't show peace deals if the other player is offering to be a vassal
-					if (CvDeal::isEndWar(pOfferNode->m_data.m_eItemType))
+					if (CvDeal::isEndWar(pOfferNode->m_data.m_eItemType) ||
+                        pOfferNode->m_data.m_eItemType == TRADE_VASSAL)
 					{
 						pNode->m_data.m_bHidden = true;
 						break;
@@ -24354,8 +24341,8 @@ CvWString getIndependentCountryNameKey(int iPlayer, const std::vector<int>& civi
 	const bool bOrdinaryMonarchy = bMonarchy && !bTheocracy && !bIslam && !bRuleOfLaw;
 	const bool bChristianMonarchy = bMonarchy && !bIslam && !bRuleOfLaw &&
 		(!bTheocracy || iReligion == (ReligionTypes)GC.getInfoTypeForString("RELIGION_CHRISTIANITY"));
-	if (iPlayer == GERMANY && bChristianMonarchy && iYear < 962)
-		szForm = L"EAST_FRANCIA";
+	if (iPlayer == GERMANY && bChristianMonarchy && iYear < 1806)
+		szForm = iYear < 962 ? L"EAST_FRANCIA" : L"HOLY_ROMAN";
 	else if (iPlayer == FRANCE && bChristianMonarchy && iYear < 987)
 		szForm = iYear < 800 ? L"FRANKISH_REALM" :
 			(iYear < 843 ? L"CAROLINGIAN" : L"WEST_FRANCIA");

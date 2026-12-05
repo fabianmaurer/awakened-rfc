@@ -10,7 +10,9 @@ import Congresses
 import Slavery
 import Islam
 import Caliphate
-from CvPythonExtensions import CyGlobalContext
+import Tributaries
+import RegionalSuccessions
+from CvPythonExtensions import CyGlobalContext, CyMap
 import NativeAmerica
 import ScenarioGeography
 
@@ -70,7 +72,10 @@ class CvRFCEventManager(CvEventManager.CvEventManager, object):
             7624 : ('SlaveRevoltPopupEvent', self.slaveEventApply7624, self.slaveEventBegin7624),
             7625 : ('CaptureAftermathPopupEvent', self.slaveEventApply7625, self.slaveEventBegin7625),
             7626 : ('IslamFoundingPopupEvent', Islam.applyChoice, Islam.beginChoice),
-            7627 : ('CaliphatePartitionPopupEvent', Caliphate.applyChoice, Caliphate.beginChoice)
+            7627 : ('CaliphatePartitionPopupEvent', Caliphate.applyChoice, Caliphate.beginChoice),
+            RegionalSuccessions.POPUP: ('RegionalSuccession', RegionalSuccessions.applyChoice, RegionalSuccessions.beginChoice),
+            Tributaries.NOTICE_POPUP: ('TributeNotice', Tributaries.acceptChoice, Tributaries.beginChoice),
+            Tributaries.SUMMARY_POPUP: ('TributeSummary', Tributaries.acceptChoice, Tributaries.beginChoice)
         }
 
         # --> INSERT EVENT HANDLER INITIALIZATION HERE <--
@@ -83,6 +88,8 @@ class CvRFCEventManager(CvEventManager.CvEventManager, object):
         self.rnf = RiseAndFall.RiseAndFall()
         self.cong = Congresses.Congresses()
         self.slave = Slavery.slavery
+        self.addEventHandler("BeginGameTurn", Tributaries.onTurn)
+        self.addEventHandler("changeWar", Tributaries.onWar)
         self.addEventHandler("BeginPlayerTurn", Islam.onBeginPlayerTurn)
         self.addEventHandler("OnLoad", Islam.onLoadGame)
         self.addEventHandler("GameStart", Islam.onLoadGame)
@@ -95,6 +102,9 @@ class CvRFCEventManager(CvEventManager.CvEventManager, object):
         self.addEventHandler("OnLoad", BirthSuccession.loaded)
         self.addEventHandler("GameStart", BirthSuccession.loaded)
         self.addEventHandler("BeginPlayerTurn", BirthSuccession.showPending)
+        self.addEventHandler("OnLoad", RegionalSuccessions.loaded)
+        self.addEventHandler("GameStart", RegionalSuccessions.loaded)
+        self.addEventHandler("BeginPlayerTurn", RegionalSuccessions.showPending)
         self.addEventHandler("GameStart", Korea.configureRegions)
         if REPORTING_ENABLED:
             self.observer.install_after(self)
@@ -137,6 +147,12 @@ class CvRFCEventManager(CvEventManager.CvEventManager, object):
         flagsIndex = len(argsList) - 6
         self.bDbg, self.bMultiPlayer, self.bAlt, self.bCtrl, self.bShift, self.bAllowCheats = argsList[flagsIndex:]
         eventType = argsList[0]
+        if eventType in ("BeginGameTurn", "BeginPlayerTurn", "cityBuilt", "cityAcquired"):
+            # A resumed game can reach gameplay without the Python OnLoad event.
+            # The DLL already has the saved geography in that case.
+            profile = CyMap().getScenarioGeographyName()
+            if profile and profile != ScenarioGeography.profile_name():
+                self._handleOnLoadEvent("OnLoad", argsList[flagsIndex:])
         return {
             "kbdEvent": self._handleConsumableEvent,
             "mouseEvent": self._handleConsumableEvent,

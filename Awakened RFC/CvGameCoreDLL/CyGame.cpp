@@ -3,9 +3,14 @@
 // 
 
 #include "CvGameCoreDLL.h"
+#include "CvHistoricalCalendar.h"
 #include "CyGame.h"
+#include "CvLandBattle.h"
+#include "CvUnitMastery.h"
 #include "CvDLLEngineIFaceBase.h"
+#include "CvDLLInterfaceIFaceBase.h"
 #include "CvGameAI.h"
+#include "CvRhyes.h"
 #include "CyGlobalContext.h"
 #include "CyPlayer.h"
 //#include "CvEnums.h"
@@ -28,6 +33,281 @@ CyGame::CyGame(CvGame* pGame) : m_pGame(pGame)
 CyGame::CyGame(CvGameAI* pGame) : m_pGame(pGame)
 {
 
+}
+
+int CyGame::getUnitMasteryMaxLevel(int iTech) const
+{
+    return iTech >= 0 && iTech < GC.getNumTechInfos() ? UnitMastery::maxLevel((TechTypes)iTech) : 0;
+}
+
+std::wstring CyGame::getUnitMasteryName(int iTech, int iTeam) const
+{
+    return iTech >= 0 && iTech < GC.getNumTechInfos() ?
+        UnitMastery::researchName((TechTypes)iTech, (TeamTypes)iTeam) : CvWString();
+}
+
+bool CyGame::isLandBattleWidthTech(int iTech) const
+{
+	return ::isLandBattleWidthTech((TechTypes)iTech);
+}
+
+boost::python::tuple CyGame::getLandCombatProfile(int iUnit) const
+{
+	const LandCombatProfile* pProfile = ::getLandCombatProfile((UnitTypes)iUnit);
+	if (pProfile == NULL) return boost::python::tuple();
+	return boost::python::make_tuple(pProfile->attack, pProfile->armor, pProfile->penetration,
+		pProfile->accuracy, pProfile->cover, pProfile->reach, pProfile->weapon != MELEE_WEAPON);
+}
+
+boost::python::tuple CyGame::takeLandBattlePhase(int iSkipPlot)
+{
+	LandBattlePhase kPhase;
+	if (m_pGame == NULL || !m_pGame->takeLandBattlePhase(kPhase, iSkipPlot))
+		return boost::python::tuple();
+	const int iTotal = kPhase.strength[0] + kPhase.strength[1];
+	const int iShare = iTotal == 0 ? 50 : (int)((__int64)100 * kPhase.strength[0] / iTotal);
+	const int iBeforeTotal = kPhase.before[0] + kPhase.before[1];
+	const int iBeforeShare = iBeforeTotal == 0 ? 50 : (int)((__int64)100 * kPhase.before[0] / iBeforeTotal);
+	boost::python::list aActors;
+	for (size_t i = 0; i < kPhase.attacks.size(); ++i)
+		aActors.append(boost::python::make_tuple((int)kPhase.attacks[i].eOwner, kPhase.attacks[i].iID));
+	boost::python::list aDamage;
+	for (size_t i = 0; i < kPhase.damage.size(); ++i)
+		aDamage.append(boost::python::make_tuple((int)kPhase.damage[i].unit.eOwner, kPhase.damage[i].unit.iID,
+			kPhase.damage[i].damage, kPhase.damage[i].impactDelay));
+	return boost::python::make_tuple(kPhase.plot, kPhase.phase, kPhase.round, kPhase.player[0], kPhase.player[1],
+		iBeforeShare, iShare, kPhase.losses[0], kPhase.losses[1], aActors, aDamage, kPhase.endSlice);
+}
+
+boost::python::tuple CyGame::getLandBattlePreview() const
+{
+	if (m_pGame == NULL || m_pGame->getActivePlayer() == NO_PLAYER) return boost::python::tuple();
+	CvDLLInterfaceIFaceBase& kInterface = *gDLL->getInterfaceIFace();
+	const CvPlot* pMouse = kInterface.getMouseOverPlot();
+	const CvUnit* pSelected = kInterface.getHeadSelectedUnit();
+	const CvPlot* pSelectedBattle = pSelected == NULL ? NULL : m_pGame->getLandBattlePlot(*pSelected);
+	const CvPlot* pCamera = kInterface.getLookAtPlot();
+	const CvPlot* apCandidates[] = { pMouse, pSelectedBattle, pCamera };
+	LandBattlePhase kStatus;
+	for (int i = 0; i < 3; ++i)
+	{
+		const CvPlot* pPlot = apCandidates[i];
+		if (pPlot == NULL || (i > 0 && pPlot == pMouse) || (i == 2 && pPlot == pSelectedBattle)) continue;
+		if (m_pGame->getLandBattleStatus(*pPlot, kStatus))
+		{
+			const int iTotal = kStatus.strength[0] + kStatus.strength[1];
+			const int iShare = iTotal == 0 ? 50 : (int)((__int64)100 * kStatus.strength[0] / iTotal);
+			return boost::python::make_tuple(kStatus.player[0], kStatus.player[1], iShare, kStatus.round, kStatus.plot);
+		}
+	}
+
+	const CvSelectionGroup* pGroup = kInterface.getSelectionList();
+	if (pMouse == NULL || pGroup == NULL || pSelected == NULL || pSelected->getOwnerINLINE() != m_pGame->getActivePlayer())
+		return boost::python::tuple();
+	const int iRatio = m_pGame->landBattleEstimate(*pGroup, *pMouse, false, true);
+	if (iRatio < 0) return boost::python::tuple();
+	const TeamTypes eTeam = pSelected->getTeam();
+	for (CLLNode<IDInfo>* pNode = pMouse->headUnitNode(); pNode != NULL; pNode = pMouse->nextUnitNode(pNode))
+	{
+		const CvUnit* pUnit = ::getUnit(pNode->m_data);
+		if (pUnit != NULL && pUnit->canDefend() && pUnit->isEnemy(eTeam, pMouse) && !pUnit->isInvisible(eTeam, false))
+			return boost::python::make_tuple(pSelected->getOwnerINLINE(), pUnit->getOwnerINLINE(),
+				(int)((__int64)100 * iRatio / (100 + (__int64)iRatio)), 0, -1);
+	}
+	return boost::python::tuple();
+}
+
+namespace
+{
+	NiPoint3 crossed(const NiPoint3& a, const NiPoint3& b)
+	{
+		return NiPoint3(a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x);
+	}
+
+	class LandBattleMapProjection
+	{
+	public:
+		LandBattleMapProjection(const NiPoint3& kEye, int iWidth, int iHeight)
+			: eye(kEye), width(iWidth), height(iHeight), wrapX(0), wrapY(0)
+		{
+			float fWidth, fHeight;
+			gDLL->getEngineIFace()->GetLandscapeGameDimensions(fWidth, fHeight);
+			if (GC.getMapINLINE().isWrapXINLINE()) wrapX = fWidth;
+			if (GC.getMapINLINE().isWrapYINLINE()) wrapY = fHeight;
+		}
+
+		bool readViewport()
+		{
+			// Sample away from the horizon and retry closer to the centre or lower on the map.
+			static const int aSamples[][4] = { { 37, 49, 63, 71 }, { 43, 54, 57, 68 }, { 39, 65, 61, 79 } };
+			for (size_t i = 0; i < sizeof(aSamples) / sizeof(aSamples[0]); ++i)
+				if (calibrate(width * aSamples[i][0] / 100, height * aSamples[i][1] / 100,
+					width * aSamples[i][2] / 100, height * aSamples[i][3] / 100)) return true;
+			return false;
+		}
+
+		bool project(const NiPoint3& kPoint, float& x, float& y) const
+		{
+			const NiPoint3 kRay = rayTo(kPoint);
+			const float a = kRay * u;
+			const float b = kRay * v;
+			const float c = kRay * w;
+			const float fDepth = a + b + c;
+			if (fDepth <= 0.00001f) return false;
+			x = left + spanX * b / fDepth;
+			y = top + spanY * c / fDepth;
+			return true;
+		}
+
+	private:
+		bool calibrate(int x0, int y0, int x1, int y1)
+		{
+			CvDLLEngineIFaceBase& kEngine = *gDLL->getEngineIFace();
+			NiPoint3 aPoints[4], kCentre;
+			const int xMid = (x0 + x1) / 2, yMid = (y0 + y1) / 2;
+			if (kEngine.pickPlot(x0, y0, aPoints[0]) == NULL || kEngine.pickPlot(x1, y0, aPoints[1]) == NULL ||
+				kEngine.pickPlot(x0, y1, aPoints[2]) == NULL || kEngine.pickPlot(x1, y1, aPoints[3]) == NULL ||
+				kEngine.pickPlot(xMid, yMid, kCentre) == NULL) return false;
+
+			NiPoint3 aRays[4];
+			for (int i = 0; i < 4; ++i)
+			{
+				aRays[i] = rayTo(aPoints[i]);
+				if (aRays[i].Unitize() <= 0.00001f) return false;
+			}
+
+			// Express rays in the first three corner rays' basis. At the fourth corner,
+			// homogeneous screen coordinates have corner weights (-1, 1, 1).
+			const NiPoint3 kFirst = crossed(aRays[1], aRays[2]);
+			const NiPoint3 kSecond = crossed(aRays[2], aRays[0]);
+			const NiPoint3 kThird = crossed(aRays[0], aRays[1]);
+			const float a = -(kFirst * aRays[3]), b = kSecond * aRays[3], c = kThird * aRays[3];
+			if (fabs(a) < 0.00001f || fabs(b) < 0.00001f || fabs(c) < 0.00001f) return false;
+			u = kFirst / a;
+			v = kSecond / b;
+			w = kThird / c;
+			left = (float)x0;
+			top = (float)y0;
+			spanX = (float)(x1 - x0);
+			spanY = (float)(y1 - y0);
+
+			// Verify the fit with a fifth terrain pick before drawing any screen overlays.
+			float x, y;
+			return project(kCentre, x, y) && fabs(x - xMid) <= 12.0f && fabs(y - yMid) <= 12.0f;
+		}
+
+		NiPoint3 rayTo(const NiPoint3& kPoint) const
+		{
+			NiPoint3 kRay = kPoint - eye;
+			if (wrapX > 0) kRay.x -= wrapX * (float)floor(kRay.x / wrapX + 0.5f);
+			if (wrapY > 0) kRay.y -= wrapY * (float)floor(kRay.y / wrapY + 0.5f);
+			return kRay;
+		}
+
+		const NiPoint3 eye;
+		const int width, height;
+		float wrapX, wrapY;
+		float left, top, spanX, spanY;
+		NiPoint3 u, v, w;
+	};
+
+#if ARFC_ENABLE_REPORTING
+	void traceLandBattleProjection(int iWorldBars, int iScreenBars)
+	{
+		static int iLastWorldBars = -2, iLastScreenBars = -2;
+		if (GC.getGameINLINE().isGameMultiPlayer() ||
+			(iLastWorldBars == iWorldBars && iLastScreenBars == iScreenBars)) return;
+		iLastWorldBars = iWorldBars;
+		iLastScreenBars = iScreenBars;
+		CvString szLine;
+		szLine.Format("ms=%u unit_overlay camera_fit=%d world_slots=%d screen_slots=%d",
+			timeGetTime(), iScreenBars >= 0, iWorldBars, iScreenBars);
+		gDLL->logMsg("LandBattlePresentation.log", szLine, false, false);
+	}
+#endif
+}
+
+boost::python::tuple CyGame::getLandBattleMapBars(int iWidth, int iHeight, const NiPoint3& kEye) const
+{
+	boost::python::list aBattleBars, aUnitBars;
+	if (m_pGame == NULL || !GC.IsGraphicsInitialized() || iWidth < 240 || iHeight < 160)
+		return boost::python::make_tuple(aBattleBars, aUnitBars);
+	std::vector<const CvPlot*> aPlots;
+	m_pGame->getVisibleLandBattlePlots(aPlots);
+	if (aPlots.empty()) return boost::python::make_tuple(aBattleBars, aUnitBars);
+	LandBattleMapProjection kProjection(kEye, iWidth, iHeight);
+	if (!kProjection.readViewport())
+	{
+#if ARFC_ENABLE_REPORTING
+		traceLandBattleProjection(-1, -1);
+#endif
+		return boost::python::make_tuple(aBattleBars, aUnitBars);
+	}
+
+	std::vector<LandBattleUnitBar> aWorldBars;
+	for (size_t i = 0; i < aPlots.size(); ++i)
+	{
+		const CvPlot& kPlot = *aPlots[i];
+		const int iPlot = GC.getMapINLINE().plotNumINLINE(kPlot.getX_INLINE(), kPlot.getY_INLINE());
+		m_pGame->getLandBattleUnitBars(iPlot, aWorldBars);
+		NiPoint3 kAnchor = kPlot.getPoint();
+		kAnchor.z += 0.44f * GC.getPLOT_SIZE();
+		float x, y;
+		if (!kProjection.project(kAnchor, x, y) || !(x >= 55 && x <= iWidth - 55 && y >= 32 && y <= iHeight - 30))
+			continue;
+		LandBattlePhase kStatus;
+		if (!m_pGame->getLandBattleStatus(kPlot, kStatus)) continue;
+		const int iTotal = kStatus.strength[0] + kStatus.strength[1];
+		const int iShare = iTotal == 0 ? 50 : (int)((__int64)100 * kStatus.strength[0] / iTotal);
+		aBattleBars.append(boost::python::make_tuple(kStatus.plot, (int)(x + 0.5f), (int)(y + 0.5f),
+			kStatus.player[0], kStatus.player[1], iShare));
+	}
+
+	int iScreenBars = 0;
+	for (size_t i = 0; i < aWorldBars.size(); ++i)
+	{
+		const LandBattleUnitBar& kBar = aWorldBars[i];
+		NiPoint3 kHead = kBar.ground;
+		kHead.z += kBar.height;
+		float x, y, xGround, yGround;
+		if (!kProjection.project(kHead, x, y) || !kProjection.project(kBar.ground, xGround, yGround) ||
+			x < 12 || x >= iWidth - 12 || y < 7 || y >= iHeight)
+			continue;
+		const int iBarWidth = range((int)(fabs(yGround - y) * 0.70f), 12, 22);
+		aUnitBars.append(boost::python::make_tuple((int)kBar.unit.eOwner, kBar.unit.iID,
+			(int)(x + 0.5f), (int)(y + 0.5f), iBarWidth, kBar.healthPercent));
+		++iScreenBars;
+	}
+#if ARFC_ENABLE_REPORTING
+	traceLandBattleProjection((int)aWorldBars.size(), iScreenBars);
+#endif
+	return boost::python::make_tuple(aBattleBars, aUnitBars);
+}
+
+int CyGame::getLandBattleCameraPlot() const
+{
+	const CvPlot* pPlot = gDLL->getInterfaceIFace()->getLookAtPlot();
+	return pPlot == NULL ? -1 : GC.getMapINLINE().plotNumINLINE(pPlot->getX_INLINE(), pPlot->getY_INLINE());
+}
+
+void CyGame::lookAtLandBattle(int iPlot, bool bZoom, int iPhase)
+{
+	if (m_pGame != NULL) m_pGame->lookAtLandBattle(iPlot, bZoom, iPhase);
+}
+
+float CyGame::playLandBattleStrikes(int iPlot, int iPhase, const boost::python::list& kAttacks)
+{
+	std::vector<IDInfo> aUnits;
+	const int iCount = PyList_GET_SIZE(kAttacks.ptr());
+	for (int i = 0; i < iCount; ++i)
+	{
+		const boost::python::tuple kActor = boost::python::extract<boost::python::tuple>(kAttacks[i]);
+		const int iOwner = boost::python::extract<int>(kActor[0]);
+		if (iOwner < 0 || iOwner >= MAX_PLAYERS) continue;
+		const int iUnit = boost::python::extract<int>(kActor[1]);
+		aUnits.push_back(IDInfo((PlayerTypes)iOwner, iUnit));
+	}
+	return m_pGame == NULL ? 0.5f : m_pGame->playLandBattleStrikes(iPlot, iPhase, aUnits);
 }
 
 void CyGame::updateScore(bool bForce)
@@ -289,6 +569,11 @@ void CyGame::setGameTurn(int iNewValue)
 {
 	if (m_pGame)
 		m_pGame->setGameTurn(iNewValue);
+}
+
+int CyGame::getHistoricalDateTurn(int iReferenceTurn)
+{
+	return historicalDateTurn(iReferenceTurn);
 }
 
 int CyGame::getTurnYear(int iGameTurn)
@@ -557,6 +842,16 @@ void CyGame::setObserverRevealMap(bool enabled)
 }
 
 #endif
+int CyGame::getTurnSkipMode() const
+{
+	return m_pGame ? m_pGame->getTurnSkipMode() : 0;
+}
+
+void CyGame::setTurnSkipMode(int iMode)
+{
+	if (m_pGame) m_pGame->setTurnSkipMode(iMode);
+}
+
 bool CyGame::isObserverAutoPlay() const
 {
 	return m_pGame && m_pGame->isObserverAutoPlay();
@@ -1000,6 +1295,17 @@ void CyGame::setScriptData(std::string szNewValue)
 		m_pGame->setScriptData(szNewValue);
 }
 
+std::string CyGame::getDroughtData() const
+{
+	return m_pGame ? m_pGame->getDroughtData() : "";
+}
+
+void CyGame::setDroughtData(std::string szNewValue)
+{
+	if (m_pGame)
+		m_pGame->setDroughtData(szNewValue);
+}
+
 void CyGame::setName(TCHAR* szNewValue)
 {
 	if (m_pGame)
@@ -1181,6 +1487,11 @@ void CyGame::saveReplay(int iPlayer)
 	{
 		m_pGame->saveReplay((PlayerTypes)iPlayer);
 	}
+}
+
+bool CyGame::partitionRome(bool bAnnounce)
+{
+	return m_pGame != NULL && m_pGame->partitionRome(bAnnounce);
 }
 
 void CyGame::addPlayer(int eNewPlayer, int eLeader, int eCiv)

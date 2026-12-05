@@ -153,6 +153,9 @@ class CvDomesticAdvisor:
                 if variant >= 0:
                     building = variant
                 modifiers.append(self.capacityModifier(gc.getBuildingInfo(building).getDescription(), bonus, True))
+        bonus = admin.value(self.player, admin.ROMAN_CAPACITY)
+        if bonus:
+            modifiers.append(self.capacityModifier(text.getText('TXT_KEY_UP_ROM', ()), bonus, True))
         return (tuple(rows), tuple(modifiers))
 
     def capacityModifier(self, name, value, percent=False):

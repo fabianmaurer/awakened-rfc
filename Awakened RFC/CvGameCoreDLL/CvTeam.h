@@ -49,7 +49,7 @@ public:
 
 	int getAssets() const;																															// Exposed to Python
 	int getPower(bool bIncludeVassals) const;																																// Exposed to Python
-	int getDefensivePower() const;																											// Exposed to Python
+	int getDefensivePower(TeamTypes eAttacker = NO_TEAM) const; // Exposed to Python with no attacker.
 	int getEnemyPower() const;
 	int getNumNukeUnits() const;																												// Exposed to Python
 	int getVotes(VoteTypes eVote, VoteSourceTypes eVoteSource) const;
@@ -234,6 +234,15 @@ public:
 	bool isForcePeace(TeamTypes eIndex) const;																// Exposed to Python
 	void setForcePeace(TeamTypes eIndex, bool bNewValue);
 
+    enum TributeType { TRIBUTE_GOLD, TRIBUTE_MILITARY, TRIBUTE_FOOD, TRIBUTE_SLAVES, NUM_TRIBUTE_TYPES };
+    static const char* tributeTypeText(int iType);
+    TeamTypes getTributeHegemon() const { return m_eTributeHegemon; }
+    int getTributeType() const { return m_iTributeType; }
+    int getTributeStartTurn() const { return m_iTributeStartTurn; }
+    bool hasTributaryAccess(TeamTypes eTeam) const;
+    bool canPayTributeType(TeamTypes eHegemon, int iType) const;
+    void setTributeTreaty(TeamTypes eHegemon, int iType);
+
 	bool isVassal(TeamTypes eIndex) const;																// Exposed to Python
 	void setVassal(TeamTypes eIndex, bool bNewValue, bool bCapitulated);
 
@@ -400,6 +409,9 @@ protected:
 
 	bool m_bMapCentering;
 	bool m_bCapitulated;
+    TeamTypes m_eTributeHegemon;
+    int m_iTributeType;
+    int m_iTributeStartTurn;
 
 	TeamTypes m_eID;
 

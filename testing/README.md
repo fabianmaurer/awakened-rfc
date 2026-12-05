@@ -1,5 +1,119 @@
 # AI-only observer recordings
 
+## Standalone land-battle simulator
+
+Run the simulator with Python 3.10 or later. It reads the checkout's unit and
+promotion XML, the combat profiles from `CvLandBattle.cpp`, and the generated
+Unit Mastery rewards. A single trial shows formations, damage and morale by
+phase. Batches report wins, mutual disengagements and survivors after rout
+losses.
+
+```powershell
+python -B testing/simulate_land_battle.py --list
+python -B testing/simulate_land_battle.py forest-specialists --seed 12
+python -B testing/simulate_land_battle.py legions-vs-axemen --trials 100 --seed 1
+python -B testing/simulate_land_battle.py my-battle.json
+python -B testing/assess_unit_catalogue.py --trials 24
+python -B testing/assess_unit_catalogue.py --probes-only --trials 160 --seed 101
+python -B testing/assess_unit_catalogue.py --new-units --trials 160 --seed 101
+```
+
+The catalogue screen compares groups of the same size in a shared lineup on
+open ground, in forest and at a city with 40% defense. It reports the XML
+production cost of each replacement group. Unique units face their class
+defaults. Standard units face a reference for their combat role and technology
+window. A score counts half a point for mutual disengagement. Each pairing
+uses the same seeds in both attack directions. The focused comparisons also
+try specific counters, mixed forces and comparable production budgets.
+
+Use `UNIT_LIGHT_SPEARMAN`, `UNIT_LIGHT_CAVALRY` and
+`UNIT_HEAVY_SWORDSMAN` in custom battles to compare the new units.
+Light Cavalry fills the generic mounted slot. The Mongols and Xiongnu
+train `UNIT_HORSE_ARCHER` in that slot. Scenario authors choose which unit
+appears in each army.
+
+A custom scenario supplies two lists of unit groups. Use `width_techs` for
+actual technology-based frontage, `width` for a shared field width, or an
+optional `era` shorthand for earlier scenarios. Field width defaults to three.
+Reinforcements are keyed by the contact round before which they arrive.
+
+```json
+{
+  "width_techs": {
+    "attackers": ["TECH_IRON_WORKING"],
+    "defenders": []
+  },
+  "terrain": "forest",
+  "attackers": [
+    {"unit": "UNIT_AXEMAN", "count": 2},
+    {"unit": "UNIT_SPEARMAN", "promotions": ["PROMOTION_WOODSMAN1"]}
+  ],
+  "defenders": [
+    {"unit": "UNIT_ROME_PRAETORIAN", "count": 2, "hp": 85}
+  ],
+  "reinforcements": {
+    "2": {"defenders": [{"unit": "UNIT_ARCHER", "count": 2}]}
+  }
+}
+```
+
+Terrain options are `open`, `hills`, `forest`, `jungle`, `forested-hills`,
+`jungle-hills` and `swamp`. A scenario can also set `city`, effective
+`city_defense` or `immediate_contact`. Unit groups can specify
+`fortify_turns`, a `mastery` rank, and extra `promotions`. Unit XML free
+promotions are automatic. Use `civilization: "CIVILIZATION_DELHI"` on a unit
+group to model Delhi's mounted city attack bonus.
+
+The simulator follows shared-grid deployment, approach fire, simultaneous fire
+and shock, pinning, morale, and withdrawal. It uses Python's seeded RNG and
+assumes retreat tiles are available. Stack composition, effective city
+defense, and reinforcements are scenario inputs. City bombardment between
+rounds, map movement and game callbacks require Civ IV. The older comparison
+scripts (`assess_land_battle.py`, `assess_army_retreats.py` and
+`simulate_historical_battles.py`) reproduce prototype experiments.
+
+## Native camera timings
+
+Close Civ4 and run `testing/Capture Native Camera Profile.cmd`. It launches the
+installed mod using the path in ignored `Makefile.settings` (or pass
+`-GameExecutable` to the PowerShell script). Load the affected XL map, return to
+the console, enter the map/mode and follow the prompt. Switch back within eight
+seconds and pan/zoom for 10 seconds without ending the turn. The user runs this
+launcher; agents must not execute it or monitor the session.
+
+A reporting-enabled DLL records native lookup keys, caller addresses, enclosing
+display callbacks and 20 ms timing buckets under `testing/runs/camera-native-*`.
+It samples lookups/dirty flags at 1/64 and plot callbacks at 1/16; map callbacks
+and script-data getters are timed on every call. CSV `calls` rows are exact
+instrumented-entry counts; `total_sample_ms` is measured sampled time, not an
+exact total. Multiplying by `sample_stride` is an estimate. Nested scopes overlap
+and their times must not be added together. Timing changes absolute performance;
+compare the recurring shape and attribution rather than claiming clean gains.
+
+The private per-process control mapping arms collection only during the requested
+interval. Output is written afterward, with a save acknowledgement. Ordinary
+launches do not open a mapping or record timings. Production builds compile the
+hooks out. No observer control or synchronized gameplay state is changed. Matching
+PDB/map files are retained beside the CSV when available. Ask for analysis after
+the launcher reports that saving completed.
+
+## Manual camera-stutter capture
+
+Load the affected map, then run `testing/Capture Camera Stutter.cmd` and accept
+the Windows administrator prompt. Enter the map/mode, press Enter when ready,
+and switch back to Civ4 within eight seconds. Pan and zoom for 30 seconds without
+ending the turn. The script stops and saves automatically under
+`testing/runs/camera-stutter-*/camera-stutter.etl`, with PID/build metadata and a
+WPR log beside it. It never launches Civ4 or enables observer/autoplay controls.
+Ask for analysis afterward; do not run the launcher through an agent session.
+
+This uses WPR's built-in GeneralProfile and GPU profiles in memory mode to
+capture CPU stacks, scheduling, storage activity and graphics events. It requires
+Windows Performance Recorder; Windows Performance Analyzer opens the ETL.
+The trace covers system activity as well as Civ4. Exact mod function names depend
+on matching linker symbols; GPU events may identify stalls without exposing an
+engine-internal function. The script does not cancel other WPR recordings.
+
 Overseas settlement uses normally produced settlers and ships rather than free
 expedition packages. First contact no longer creates conqueror armies. In
 performance reports, `count.colony.*` tracks known overseas sites, port
@@ -114,7 +228,7 @@ From the repository root in PowerShell:
 
 ```powershell
 .\testing\run-test --mode diagnostics --start 0 --runs 5 --turns 150
-.\testing\run-test --mode performance --start 2 --runs 1 --turns 150 --seed 1
+.\testing\run-test --mode performance --start 1 --runs 1 --turns 150 --seed 1
 .\testing\run-test --help
 ```
 
@@ -122,18 +236,15 @@ Modes are `balance`, `diagnostics`, and `performance`. Starts are zero-based:
 
 | `--start` | Scenario | Observer |
 | --- | --- | --- |
-| 0 | 3000 BC | America |
-| 1 | 800 BC | America |
-| 2 | 600 AD | China |
+| 0 | XL 3000 BC | America |
+| 1 | XL 800 BC | America |
 
-Add `--xl` with either `--start` or `--scenario` to prefer the installed XL map
-for that date. XL starts currently exist for 3000 BC and 800 BC. If the date has
-no XL version, or its XL file is missing, the launcher prints a notice and uses
-the standard scenario. It prints the selected filename and records the actual
-variant; XL batches include `-xl` in their folder names.
-XL uses its slower game speed automatically. `--turns` counts actual turns:
-150 XL turns cover the calendar progression of 75 standard turns. The 800 BC
-XL scenario starts at engine turn 174; its observer still uses America.
+Both supported starts always use XL. `--xl` remains accepted for existing
+commands, but there is no smaller-map fallback. Historical 600 AD commands and
+results later in this document are archived and no longer supported.
+XL uses its own calendar automatically. `--turns` counts simulated turns. The
+years covered depend on the calendar segment. The 800 BC XL scenario starts
+at engine turn 174 and its observer uses America.
 
 ```powershell
 .\testing\run-test --mode diagnostics --start 1 --xl --runs 1 --turns 150
@@ -146,6 +257,36 @@ checkpoint intervals. Without `--turns`, the local configuration applies,
 falling back to 500. Add the `testing` directory to your shell PATH yourself if
 you want to invoke bare `run-test` from any directory. The wrapper does not pause
 on completion and preserves the launcher's exit code.
+
+### Ancient balance milestones
+
+Use the 3000 BC XL start as the primary sample and the 800 BC XL start as a separate check on the Classical-era setup. Score each checkpoint at the last end-of-turn snapshot on or before its deadline. These are observer measurements. They confer no in-game rewards or penalties.
+
+| AI civilization | Deadline | Milestone | Target |
+| --- | --- | --- | --- |
+| Egypt | 1500 BC | Hold at least one city along the Upper Nile (XL x108–114, y50–55) and one in Lower Egypt (x109–116, y56–60). | Over 50% |
+| Greece | 400 BC | Hold Athens (109, 67) and at least two other cities in the Aegean (x105–114, y63–72). | Over 50% |
+| Persia | 400 BC | Hold at least one Persian heartland city (x128–136, y60–68) and Babylon (123, 65). | Over 50% |
+| Carthage | 250 BC | Hold Carthage (94, 63) and at least one western Mediterranean foothold in southern Iberia (x81–88, y65–68), Sardinia (x93–95, y67–69) or western Sicily (x96–98, y65–66). | Over 50% |
+| Rome | 250 BC | Hold Rome (97, 71) and at least two other cities on the Italian mainland (x94–101, y69–76). | Over 50% |
+| Rome | End of 1 BC | Hold Rome, Carthage, Athens and a Lower Egypt city. At least one of those overseas cities must have been acquired through conquest. | 25–50% |
+
+Run with `--record-interval 1` and use `python -B testing/score_ancient_balance.py <batch folder>` to score the recordings. The current calendar needs at least 317 simulated turns from 3000 BC or 143 from 800 BC to cover the final checkpoint. The report includes each Roman overseas objective and whether Rome holds Athens or Carthage at their own earlier checkpoints. Results are grouped by start and runtime fingerprint. A missed milestone counts as a failure even if the civilization never establishes. A run that falls short of a checkpoint is excluded from that checkpoint, and a checkpoint with an earlier observer error is reported separately.
+
+To diagnose a campaign, replay the same observer checkpoint with each build. Pass the checkpoint from the original run's `saves` directory, set `--start` to the original XL start and keep the turn limit fixed.
+
+```powershell
+python -B testing/run_observer.py --mode balance --start 0 --resume <checkpoint-path> --naval-trace --turns 52 --checkpoint-interval 0
+```
+
+The replay retains the saved RNG state and records the checkpoint hash. The optional naval trace records ship positions, unit roles, cargo, queued missions and known western settlement sites. Use fresh starts to measure milestone rates.
+
+Repeat `--resume` and set `--jobs` to replay several checkpoints together.
+The same trace records Roman production queues, trained settlers, administration
+techs and combat. Compare results at the same calendar dates with
+`python -B testing/analyze_roman_expansion.py <batch folder>`. Its western and
+northern frontier counts use coarse XL regions covering Iberia, Gaul, Britain
+and the land north of Italy.
 
 ### Parallel mechanics and balance runs
 
@@ -214,12 +355,11 @@ confirm scenario setup for each game in the batch. An authenticated WorldBuilder
 hook restricts the human selector to the scenario observer, sets Prince/Normal, and signals the
 launcher when the correct scenario has loaded. Other civilizations still spawn
 and play normally. The launcher brings only its own game window forward and
-sends Enter's physical scan code to advance setup, with at most twelve attempts.
-Setup polling runs every 50 ms. Confirmation retries wait 1, 2, 4, 8 and then
-15 seconds after the preceding key release, following a 500 ms initial readiness
-delay. This spreads retries across slow parallel startup instead of exhausting
-them before the setup UI accepts input. Keyboard focus settles for 300 ms for
-each new game window, and Enter is held for 200 ms for DirectInput polling.
+sends Enter's physical scan code to advance setup. Setup polling runs every
+50 ms, with a 500 ms initial readiness delay. The launcher retries 500 ms
+after each key release, for up to two minutes after the first confirmation.
+Keyboard focus settles for 300 ms for each new game window, and Enter is held
+for 200 ms for DirectInput polling.
 After bringing the game forward it waits for keyboard focus to settle before
 pressing the key. `setup-input.log` records focus waits and each confirmation;
 the launcher prefers an already focused game window, restores minimized game
@@ -545,6 +685,15 @@ The very frequent `unitAI.plotDanger` timer is removed; its cost stays inside
 parent unit-AI/path timers. Detailed per-node/path-destination logging remains
 disabled. Additional profiling changes benchmark overhead, so compare future
 implementations using this same instrumentation configuration.
+
+### Drought state storage
+
+Drought state, including the river reach catalogue, is saved in its own DLL
+payload using Python 2.4's binary pickle protocol 2. Shared RFC script-data
+lookups no longer deserialize or rewrite that catalogue. The drought update
+reads and writes its payload once per turn; event rules and RNG order are
+unchanged. This save-layout change targets new games. Turn-time gains and
+save/load and multiplayer behavior still need user-operated validation.
 
 ### Plot-culture follow-up
 

@@ -45,12 +45,6 @@ def recordCityAbandonment(argsList):
     Famine.recordCityAbandonment(iPlayer, iCity)
 
 
-def canRomanCampaign(argsList):
-    iPlayer = argsList[0]
-    import RomanEmpire
-    return RomanEmpire.canCampaign(iPlayer)
-
-
 def recordLaborEvaluation(argsList):
     if REPORTING_ENABLED:
         player, current, best, flat_scores = argsList
@@ -86,3 +80,26 @@ def recordReligionPurge(argsList):
     if REPORTING_ENABLED:
         import GameObserver
         GameObserver.record_religion_purge(*argsList)
+
+
+def recordBattleCommit(argsList):
+    if REPORTING_ENABLED:
+        import GameObserver
+        player, x, y, rounds, defense, opening, attacker, defender, attackers, defenders, composition = argsList
+        gc = CyGlobalContext()
+        teams = (gc.getTeam(attacker), gc.getTeam(defender))
+        major = [not (team.isBarbarian() or team.isMinorCiv()) for team in teams]
+        GameObserver.record_mechanic('battle_commit', player, {
+            'plot': (x, y), 'rounds': rounds, 'defense': defense, 'opening': opening,
+            'attacker': attacker, 'defender': defender, 'attackers': attackers, 'defenders': defenders,
+            'major_war': major[0] and major[1], 'city': CyMap().plot(x, y).isCity(),
+            'units': zip(composition[::2], composition[1::2]),
+        })
+
+
+def recordTributeTreaty(argsList):
+    if REPORTING_ENABLED:
+        import GameObserver
+        payer, hegemon, kind, wasAtWar = argsList
+        GameObserver.record_mechanic('tribute_signed', payer,
+            {'hegemon': hegemon, 'tribute_type': kind, 'was_at_war': wasAtWar})

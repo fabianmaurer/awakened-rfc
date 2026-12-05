@@ -17,7 +17,7 @@ HARAPPAN_FLOODPLAINS = (
 )
 # Only authored extra farmland retreats; the original Indus floodplains stay.
 HARAPPAN_DRYING = (
-    (-1900, ((141, 63), (141, 66), (142, 66), (140, 62), (141, 62))),
+    (-1950, ((141, 63), (141, 66), (142, 66), (140, 62), (141, 62))),
 )
 
 FIRST_SLOT = 33
@@ -79,6 +79,31 @@ def extend(profile, name):
             for x,y,city in NAMES[offset]: namePlane[h - 1 - y][x] = city
             namePlane = tuple([tuple(row) for row in namePlane])
         settlers.append(plane); names.append(namePlane); wars.append(warPlane)
+    capital = coreTL = coreBR = normalTL = normalBR = (0, 0)
+    if xl:
+        capital = (110, 73)
+        coreTL, coreBR = (105, 66), (117, 77)
+        normalTL, normalBR = (105, 50), (123, 79)
+    for key, value in zip(keys, (capital, (), coreTL, coreBR, normalTL, normalBR,
+            (), normalTL, normalBR, ())):
+        profile.VALUES['Consts.' + key].append(value)
+    if xl:
+        east = []
+        for y in range(h - 1, -1, -1):
+            row = [0] * w
+            if normalTL[1] <= y <= normalBR[1]:
+                row[normalTL[0]:normalBR[0] + 1] = [200] * (normalBR[0] - normalTL[0] + 1)
+            if coreTL[1] <= y <= coreBR[1]:
+                row[coreTL[0]:coreBR[0] + 1] = [400] * (coreBR[0] - coreTL[0] + 1)
+            east.append(tuple(row))
+        east = tuple(east)
+        settlers.append(east)
+        wars.append(east)
+        names.append(names[4])
+    else:
+        settlers.append(blank)
+        wars.append(blank)
+        names.append(noNames)
     profile.SETTLERS = tuple(settlers)
     profile.VALUES['CityNameManager.tCityMap'] = tuple(names)
     profile.VALUES['AIWars.tWarsMap'] = tuple(wars)

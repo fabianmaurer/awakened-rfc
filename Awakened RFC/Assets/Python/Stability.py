@@ -51,29 +51,17 @@ class Stability:
 		           
 
 
-        def getBaseStabilityLastTurn( self, iCiv ):
-                scriptDict = pickle.loads( gc.getGame().getScriptData() )
-                return scriptDict['lBaseStabilityLastTurn'][iCiv] + gc.getPlayer(iCiv).getAdministrationValue(3, -1)
+        def getBaseStabilityLastTurn(self, iCiv):
+                return utils.getBaseStabilityLastTurn(iCiv)
 
-        def setBaseStabilityLastTurn( self, iCiv, iNewValue ):
-                scriptDict = pickle.loads( gc.getGame().getScriptData() )
-                scriptDict['lBaseStabilityLastTurn'][iCiv] = iNewValue - gc.getPlayer(iCiv).getAdministrationValue(3, -1)
-                gc.getGame().setScriptData( pickle.dumps(scriptDict) )
-            
-        def getStability( self, iCiv ):
-                scriptDict = pickle.loads( gc.getGame().getScriptData() )
-                value = scriptDict['lStability'][iCiv] + gc.getPlayer(iCiv).getAdministrationValue(3, -1)
-                if gc.getPlayer(iCiv).getIntelligenceData(-1, 42):
-                        return max(0, value)
-                return value
+        def setBaseStabilityLastTurn(self, iCiv, iNewValue):
+                utils.setBaseStabilityLastTurn(iCiv, iNewValue)
 
-        def setStability( self, iCiv, iNewValue ):
-                scriptDict = pickle.loads( gc.getGame().getScriptData() )
-                if gc.getPlayer(iCiv).getIntelligenceData(-1, 42):
-                        iNewValue = max(0, iNewValue)
-                scriptDict['lStability'][iCiv] = iNewValue - gc.getPlayer(iCiv).getAdministrationValue(3, -1)
-                gc.getPlayer(iCiv).setIntelligenceStability(iNewValue)
-                gc.getGame().setScriptData( pickle.dumps(scriptDict) )
+        def getStability(self, iCiv):
+                return utils.getStability(iCiv)
+
+        def setStability(self, iCiv, iNewValue):
+                utils.setStability(iCiv, iNewValue)
 
         def getStatePropertyCountdown( self, iCiv ):
                 scriptDict = pickle.loads( gc.getGame().getScriptData() )
@@ -217,9 +205,6 @@ class Stability:
                         # This read-only scan needs one history snapshot, not a full
                         # script-data unpickle for every city/civilization pair.
                         lLatestRebellionTurn = pickle.loads(gc.getGame().getScriptData())['lLatestRebellionTurn']
-                        iRomanConnectedPlots = 0
-                        pRome = gc.getPlayer(con.iRome)
-                        bRomanRepublic = pRome.isCivic(gc.getInfoTypeForString("CIVIC_REPUBLIC"))
                         lOwnedPlots = []
                         lOwnedCities = []
                         for i in range(len(con.l0Array)):
@@ -232,8 +217,6 @@ class Stability:
                                         if (iOwner >= 0 and iOwner < iNumPlayers and (pCurrent.isHills() or pCurrent.isFlatlands())):
                                                 if (gc.getPlayer(iOwner).getSettlersMaps( (geo.height() - 1) - y, x ) < 90):
                                                         lOwnedPlots[iOwner] += 1
-                                                        if (iOwner == con.iRome and bRomanRepublic and pRome.isRomanProvince(x, y) and pCurrent.isConnectedToCapital(iOwner)):
-                                                                iRomanConnectedPlots += 1
                                                 if (pCurrent.isCity()):
                                                         cityOwner = pCurrent.getPlotCity().getOwner()
                                                         for iLoop in range(con.iNumPlayers):
@@ -246,9 +229,6 @@ class Stability:
                                                                 if (iLoop == con.iAmerica):
                                                                         if (lOwnedCities[iLoop] >= 2):
                                                                                 lOwnedCities[iLoop] -= 2 #their normal area is too large
-                        scriptDict = pickle.loads(gc.getGame().getScriptData())
-                        scriptDict["iRomanConnectedProvincePlots"] = iRomanConnectedPlots
-                        gc.getGame().setScriptData(pickle.dumps(scriptDict))
                         for iLoopCiv in range(iNumPlayers):
                                 self.setOwnedPlotsLastTurn(iLoopCiv, lOwnedPlots[iLoopCiv])
                                 self.setOwnedCitiesLastTurn(iLoopCiv, lOwnedCities[iLoopCiv])
@@ -292,7 +272,7 @@ class Stability:
                                 self.setParameter(iPlayer, iParDiplomacyE, True, self.getStability(iPlayer) - iTempNormalizationThreshold)
 
 
-                if (((iGameTurn > con.i600BC and gc.getGame().getStartTurn() == 0) or (iGameTurn > geo.turns(181+20) and gc.getGame().getStartTurn() != 0)) and geo.historyTurn(iGameTurn) % 20 == 15): #late start condition
+                if (((iGameTurn > con.i600BC and gc.getGame().getStartTurn() == 0) or (iGameTurn > geo.dateTurn(181+20) and gc.getGame().getStartTurn() != 0)) and geo.historyTurn(iGameTurn) % 20 == 15): #late start condition
                 #if (iGameTurn > 0): #debug
                         self.continentsNormalization(iGameTurn)
                         self.normalization(iGameTurn)
@@ -834,13 +814,14 @@ class Stability:
                 ##print ("iNewBaseStability", iNewBaseStability)
 
                                 
-                iNewBaseStability += pPlayer.getAdministrationValue(3, -1)
-                self.setStability(iPlayer, self.getStability(iPlayer) - self.getBaseStabilityLastTurn(iPlayer) + iNewBaseStability)
+                iNewBaseStability += utils.getStabilityModifier(iPlayer)
+                iNewStability = self.getStability(iPlayer) - self.getBaseStabilityLastTurn(iPlayer) + iNewBaseStability
+                if pPlayer.getIntelligenceData(-1, 42):
+                        iNewStability = max(0, iNewStability)
                 # Cap ordinary stability without limiting stacked population-loss penalties.
-                ordinary = self.getStability(iPlayer) - iPopulationLoss
-                self.setStability(iPlayer, max(-80, min(80, ordinary)) + iPopulationLoss)
-                        
+                ordinary = iNewStability - iPopulationLoss
                 self.setBaseStabilityLastTurn(iPlayer, iNewBaseStability)
+                self.setStability(iPlayer, max(-80, min(80, ordinary)) + iPopulationLoss)
                 StabilityHelp.store(iPlayer, dailyEffects, True)
                                  
 
@@ -878,6 +859,10 @@ class Stability:
 
                 # A provincial famine secession has no separate national shock.
                 if Famine.seceding:
+                        return
+
+                import RomanEmpire
+                if bTrade and not bConquest and RomanEmpire.partitioning:
                         return
 
                 # Canonical partition is neither a defeat nor a conquest gain.
@@ -1142,12 +1127,14 @@ class Stability:
                         return
                 histories = data['lCivilWarHistory']
                 candidates = []
+                import RomanEmpire
                 for iPlayer in range(iNumPlayers):
                         player = gc.getPlayer(iPlayer)
                         # Birth and Golden Age protection cannot bank crisis turns.
                         if (utils.isIndependentMinor(iPlayer) or not player.isAlive() or
                             player.getNumCities() == 0 or player.isGoldenAge() or
-                            iGameTurn < con.tBirth[iPlayer] + geo.turns(25)):
+                            RomanEmpire.hasPartitionGrace(iPlayer, iGameTurn, data) or
+                            RomanEmpire.hasBirthCollapseProtection(iPlayer, iGameTurn)):
                                 histories[iPlayer] = []
                                 continue
                         history = histories[iPlayer]
@@ -1167,27 +1154,27 @@ class Stability:
                         if not gc.getPlayer(iPlayer).isAlive() or gc.getPlayer(iPlayer).getNumCities() == 0:
                                 continue
                         print ("COLLAPSE: CIVIL WAR", gc.getPlayer(iPlayer).getCivilizationAdjective(0))
-                        if (iPlayer != utils.getHumanID()): #not me
-                                #RFCMP
-                                if (not gc.getPlayer(iPlayer).isHuman()):
-                                        if (gc.getPlayer(utils.getHumanID()).canContact(iPlayer)):
-                                                CyInterface().addMessage(utils.getHumanID(), False, con.iDuration, gc.getPlayer(iPlayer).getCivilizationDescription(0) + " " + \
-                                                                                    CyTranslator().getText("TXT_KEY_STABILITY_CIVILWAR", ()), "", 0, "", ColorTypes(con.iRed), -1, -1, True, True)
-                                        if (iGameTurn < con.i1400AD):
-                                                utils.pickFragmentation(iPlayer, iIndependent, iIndependent2, iBarbarian, False, reason='stability_civil_war')
-                                        else:
-                                                utils.pickFragmentation(iPlayer, iIndependent, iIndependent2, -1, False, reason='stability_civil_war')
-                                else: #another human
-                                        CyInterface().addMessage(utils.getHumanID(), False, con.iDuration, gc.getPlayer(iPlayer).getCivilizationDescription(0) + " " + \
-                                                                CyTranslator().getText("TXT_KEY_STABILITY_CIVILWAR", ()), "", 0, "", ColorTypes(con.iRed), -1, -1, True, True)
-                                        utils.killAndFragmentCiv(iPlayer, iIndependent, iIndependent2, -1, True)
-                                        self.setStability(iPlayer, -15)
-                        else:
-                                if (gc.getPlayer(iPlayer).getNumCities() > 1):
-                                        CyInterface().addMessage(iPlayer, True, con.iDuration, CyTranslator().getText("TXT_KEY_STABILITY_CIVILWAR_HUMAN", ()), "", 0, "", ColorTypes(con.iRed), -1, -1, True, True)
+                        # Human collapse rules must be identical on every peer.
+                        # Only notification routing depends on the local player.
+                        iActivePlayer = game.getActivePlayer()
+                        if gc.getPlayer(iPlayer).isHuman():
+                                if gc.getPlayer(iPlayer).getNumCities() > 1:
+                                        if iActivePlayer == iPlayer:
+                                                CyInterface().addMessage(iPlayer, True, con.iDuration, CyTranslator().getText("TXT_KEY_STABILITY_CIVILWAR_HUMAN", ()), "", 0, "", ColorTypes(con.iRed), -1, -1, True, True)
+                                        elif iActivePlayer >= 0:
+                                                CyInterface().addMessage(iActivePlayer, False, con.iDuration, gc.getPlayer(iPlayer).getCivilizationDescription(0) + " " + \
+                                                                        CyTranslator().getText("TXT_KEY_STABILITY_CIVILWAR", ()), "", 0, "", ColorTypes(con.iRed), -1, -1, True, True)
                                         utils.pickFragmentation(iPlayer, iIndependent, iIndependent2, -1, True, reason='stability_civil_war')
                                         utils.setStartingStabilityParameters(iPlayer)
                                         self.setGNPold(iPlayer, 0)
                                         self.setGNPnew(iPlayer, 0)
+                        else:
+                                if iActivePlayer >= 0 and gc.getPlayer(iActivePlayer).canContact(iPlayer):
+                                        CyInterface().addMessage(iActivePlayer, False, con.iDuration, gc.getPlayer(iPlayer).getCivilizationDescription(0) + " " + \
+                                                                CyTranslator().getText("TXT_KEY_STABILITY_CIVILWAR", ()), "", 0, "", ColorTypes(con.iRed), -1, -1, True, True)
+                                if iGameTurn < con.i1400AD:
+                                        utils.pickFragmentation(iPlayer, iIndependent, iIndependent2, iBarbarian, False, reason='stability_civil_war')
+                                else:
+                                        utils.pickFragmentation(iPlayer, iIndependent, iIndependent2, -1, False, reason='stability_civil_war')
 
 

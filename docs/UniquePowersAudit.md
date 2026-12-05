@@ -54,7 +54,7 @@ Other unique-power hooks remain present and reachable:
 | India | No revolution anarchy in `updateMaxAnarchyTurns`. |
 | Babylon, Greece | No conquest resistance in `CvPlayer::acquireCity`; early +150% great person rate in `CvCity::getGreatPeopleRate`. The generic great person threshold tuning is separate. |
 | Carthage, Mali | Extra commerce on sea/land plots respectively in `CvPlot::calculateYield`. Removed maintenance/research penalties were balance offsets to these powers. |
-| Rome, Inca | Roman road movement in `CvPlot::movementCost`; mountain yields in `calculateNatureYield`. |
+| Rome, Inca | Rome now starts with [Imperium Romanum](RomanEmpire.md). Inca mountain yields use `calculateNatureYield`. |
 | Japan, Spain, England, Portugal | Unit bonuses in `CvUnit::init`: city defense, naval movement, naval first-strike chances and naval visibility. |
 | Ethiopia, Khmer, Netherlands | Ethiopian cultural defection protection in `CvPlot::doCulture`; jungle access and naval territorial access in `CvUnit`. |
 | France, Germany, Vikings | Diplomatic friendliness in `CvPlayerAI`/Congresses; Industrialism upgrade discount in `CvUnit::upgradePrice`; pillage gold in `CvUnit`. |

@@ -19,6 +19,8 @@ class CyPlayer
 {
 public:
     int getAdministrationValue(int kind, int cityID);
+    bool isRomanGoldenAge();
+    void setRomanGoldenAge(bool bActive);
     int getAdministrationReleaseTarget(int cityID);
     bool releaseAdministrationCity(int cityID, bool independent);
     bool removeAdministrationResidence(int cityID);
@@ -172,11 +174,6 @@ public:
 	int getResearchTurnsLeft(int /*TechTypes*/ eTech, bool bOverflow);
 
 	bool isCivic(int /*CivicTypes*/ eCivic);
-	bool isRomanProvince(int iX, int iY);
-	bool isRomanCampaignExclusive();
-#if ARFC_ENABLE_REPORTING
-	python::tuple getRomanCampaignReadiness();
-#endif
 	bool canDoCivics(int /*CivicTypes*/ eCivic);
 	bool canRevolution(int /*CivicTypes**/ paeNewCivics);
 	void revolution(int /*CivicTypes**/ paeNewCivics, bool bForce);
@@ -355,6 +352,7 @@ public:
 	int getTotalTimePlayed();
 	bool isMinorCiv();
 	bool isAlive();
+	void verifyAlive();
 	bool isEverAlive();
 	bool isExtendedGame();
 	bool isFoundedFirstCity();

@@ -29,6 +29,8 @@ class CvPlayer
 {
 public:
     int getAdministrationValue(int kind, int cityID = -1) const;
+    bool isRomanGoldenAge() const;
+    void setRomanGoldenAge(bool bActive);
     int getAdministrationReleaseTarget(int cityID) const;
     bool releaseAdministrationCity(int cityID, bool independent);
     bool removeAdministrationResidence(int cityID);
@@ -67,13 +69,7 @@ public:
     void resolveIslamFounding(int iDecision, bool bJoin);
     void convertIslamicCity(CvCity* pCity, bool bRecruit, int iRecruitPopulation = -1);
     void adoptIslamicCause();
-	bool isRomanRepublic() const;
-	bool isRomanLegions() const;
 	bool isHorde() const;
-	bool isRomanLogisticsUnit(UnitTypes eUnit) const;
-	int getRomanCargoBonus(UnitTypes eUnit) const;
-	int getRomanProvinceStage(int iX, int iY) const;
-	bool isRomanProvince(int iX, int iY) const;
 
 	void initFreeState();
 	void initFreeUnits();
@@ -187,6 +183,7 @@ public:
 	bool canTradeWith(PlayerTypes eWhoTo) const;																													// Exposed to Python
 	bool canReceiveTradeCity() const;
 	DllExport bool canTradeItem(PlayerTypes eWhoTo, TradeData item, bool bTestDenial = false) const;			// Exposed to Python
+	bool canProtectTributary(const CvPlayer& tributary) const;
 	DllExport DenialTypes getTradeDenial(PlayerTypes eWhoTo, TradeData item) const;												// Exposed to Python
 	bool canTradeNetworkWith(PlayerTypes ePlayer) const;																									// Exposed to Python
 	int getNumAvailableBonuses(BonusTypes eBonus) const;																									// Exposed to Python
@@ -1362,6 +1359,7 @@ protected:
     int m_aiDynasticLastRoll[MAX_TEAMS];
     bool m_abDynasticUnion[MAX_TEAMS]; // Only release vassalage actually established by this network.
     int m_iIntelligenceStability;
+    bool m_bRomanGoldenAge;
     int m_iDynasticWarTurns;
     int m_iDynasticCityTurn;
     int m_aiIntelligenceExposure[MAX_TEAMS];

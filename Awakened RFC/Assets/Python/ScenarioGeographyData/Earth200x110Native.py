@@ -324,4 +324,6 @@ VALUES = {'Caliphate.capitalX': [126, 112, 83],
  'Jihad.egyptStage': [113, 57],
  'Jihad.persiaStage': [133, 63],
  'World.mecca': [121, 54],
- 'Arabia.egypt': [105, 49, 117, 60]}
+ 'Arabia.egypt': [105, 49, 117, 60],
+ 'World.carthage': [94, 63],
+ 'World.byzantion': [110, 73]}

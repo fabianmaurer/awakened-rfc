@@ -107,6 +107,164 @@ void transferUnit(CvUnit* unit, PlayerTypes owner, CvPlot* destination)
     if (!unit->isCargo()) unit->setXY(destination->getX_INLINE(), destination->getY_INLINE(), false, true, false);
     unit->finishMoves();
 }
+
+bool isEasternRomanProvince(int x, int y)
+{
+    if (y >= 63)
+        return x >= 105; // Eastern Balkans, Anatolia and all holdings farther north and east.
+    if (y >= 50)
+        return x >= 103; // Cyrenaica, Egypt, the Levant and holdings beyond.
+    return x >= 110;     // Nile hinterland and farther eastern possessions.
+}
+
+void setSuccessorCapital(CvPlayer& player, CvCity* capital)
+{
+    BuildingTypes palace = (BuildingTypes)GC.getInfoTypeForString("BUILDING_PALACE");
+    int loop;
+    for (CvCity* city = player.firstCity(&loop); city != NULL; city = player.nextCity(&loop))
+        city->setNumRealBuilding(palace, city == capital ? 1 : 0);
+    player.setCapitalCity(capital);
+}
+}
+
+bool CvGame::partitionRome(bool bAnnounce)
+{
+    const int year = getGameTurnYear();
+    CvMap& map = GC.getMapINLINE();
+    if (map.getGridWidthINLINE() != 200 || map.getGridHeightINLINE() != 110 ||
+        (bAnnounce ? year < 385 || year >= 395 : year < 395 || year > 425))
+        return false;
+
+    const PlayerTypes west = (PlayerTypes)ROME, east = (PlayerTypes)EASTERN_ROME;
+    CvPlayer& rome = GET_PLAYER(west);
+    CvPlayer& successor = GET_PLAYER(east);
+    if (!rome.isAlive() || rome.getCivilizationType() != GC.getInfoTypeForString("CIVILIZATION_ROME") ||
+        successor.isEverAlive() || successor.getCivilizationType() != NO_CIVILIZATION)
+        return false;
+
+    CvPlot* constantinople = map.plotINLINE(110, 73);
+    if (!constantinople->isCity() || constantinople->getPlotCity()->getOwnerINLINE() != west)
+        return false;
+
+    CvCity* westernCapital = NULL;
+    int easternPopulation = 0, loop;
+    std::vector<CvPlot*> easternCities;
+    for (CvCity* city = rome.firstCity(&loop); city != NULL; city = rome.nextCity(&loop))
+    {
+        const int x = city->getX_INLINE(), y = city->getY_INLINE();
+        if (isEasternRomanProvince(x, y))
+        {
+            easternCities.push_back(city->plot());
+            easternPopulation += city->getPopulation();
+        }
+        else if (x >= 92 && x <= 104 && y >= 65 && y <= 77)
+        {
+            if (westernCapital == NULL || (x == 97 && y == 71) ||
+                ((westernCapital->getX_INLINE() != 97 || westernCapital->getY_INLINE() != 71) &&
+                 city->getPopulation() > westernCapital->getPopulation()))
+                westernCapital = city;
+        }
+    }
+    if (westernCapital == NULL || easternCities.size() < 2 ||
+        rome.getNumCities() - (int)easternCities.size() < 2)
+        return false;
+
+    const ColorTypes color = (ColorTypes)GC.getInfoTypeForString("COLOR_HIGHLIGHT_TEXT");
+    if (bAnnounce)
+    {
+        CvWString cities;
+        for (uint i = 0; i < easternCities.size(); ++i)
+        {
+            if (i) cities += L", ";
+            cities += easternCities[i]->getPlotCity()->getName();
+        }
+        gDLL->getInterfaceIFace()->addMessage(west, false, GC.getEVENT_MESSAGE_TIME(),
+            gDLL->getText("TXT_KEY_ROMAN_PARTITION_WARNING", cities.c_str()), NULL,
+            MESSAGE_TYPE_MAJOR_EVENT, NULL, color);
+        return false;
+    }
+
+    addPlayer(east, (LeaderHeadTypes)GC.getInfoTypeForString("LEADER_JUSTINIAN"),
+        (CivilizationTypes)GC.getInfoTypeForString("CIVILIZATION_BYZANTIUM"));
+    successor.setAlive(true);
+    GC.getInitCore().setPlayableCiv(east, true);
+    CvTeam& westTeam = GET_TEAM(rome.getTeam());
+    CvTeam& eastTeam = GET_TEAM(successor.getTeam());
+    for (int tech = 0; tech < GC.getNumTechInfos(); ++tech)
+    {
+        TechTypes eTech = (TechTypes)tech;
+        if (!westTeam.isHasTech(eTech)) continue;
+        eastTeam.setHasTech(eTech, true, east, false, false);
+        eastTeam.setNoTradeTech(eTech, westTeam.isNoTradeTech(eTech));
+    }
+    for (int civic = 0; civic < GC.getNumCivicOptionInfos(); ++civic)
+        successor.setCivics((CivicOptionTypes)civic, rome.getCivics((CivicOptionTypes)civic));
+    successor.setLastStateReligion(rome.getStateReligion());
+    const int gold = (int)((__int64)std::max(0, rome.getGold()) * easternPopulation / rome.getTotalPopulation());
+    rome.changeGold(-gold);
+    successor.changeGold(gold);
+    eastTeam.meet(rome.getTeam(), false);
+    for (int team = 0; team < MAX_CIV_TEAMS; ++team)
+    {
+        TeamTypes eTeam = (TeamTypes)team;
+        if (eTeam == rome.getTeam() || eTeam == successor.getTeam() || !GET_TEAM(eTeam).isAlive()) continue;
+        if (westTeam.isHasMet(eTeam)) eastTeam.meet(eTeam, false);
+        if (westTeam.isAtWar(eTeam) && eastTeam.canDeclareWar(eTeam))
+            eastTeam.declareWar(eTeam, false, WARPLAN_TOTAL);
+    }
+
+    for (uint i = 0; i < easternCities.size(); ++i)
+    {
+        CvPlot* plot = easternCities[i];
+        std::vector<int> garrisons;
+        for (CLLNode<IDInfo>* node = plot->headUnitNode(); node != NULL; node = plot->nextUnitNode(node))
+        {
+            CvUnit* unit = ::getUnit(node->m_data);
+            if (unit != NULL && unit->getOwnerINLINE() == west && !unit->isCargo() && unit->canDefend())
+                garrisons.push_back(unit->getID());
+        }
+        for (uint j = 0; j < garrisons.size(); ++j)
+            transferUnit(rome.getUnit(garrisons[j]), east, plot);
+        const int culture = plot->getPlotCity()->getCultureTimes100(west);
+        successor.acquireCity(plot->getPlotCity(), false, true, false);
+        CvCity* city = plot->getPlotCity();
+        city->setCultureTimes100(east, culture, false, false);
+        city->setCultureTimes100(west, 0, false, false);
+    }
+    for (int i = 0; i < map.numPlotsINLINE(); ++i)
+    {
+        CvPlot* plot = map.plotByIndexINLINE(i);
+        if (plot->isRevealed(rome.getTeam(), false))
+            plot->setRevealed(successor.getTeam(), true, false, rome.getTeam(), false);
+        if (!isEasternRomanProvince(plot->getX_INLINE(), plot->getY_INLINE())) continue;
+        const int culture = plot->getCulture(west);
+        if (culture > 0)
+        {
+            plot->changeCulture(east, culture, false);
+            plot->setCulture(west, 0, false, false);
+            plot->updateCulture(false, false);
+        }
+    }
+    setSuccessorCapital(rome, westernCapital);
+    setSuccessorCapital(successor, constantinople->getPlotCity());
+    GC.getInitCore().setLeaderName(east, L"TXT_KEY_ROMAN_PARTITION_ARCADIUS");
+    rome.setCivDescription(L"TXT_KEY_ROMAN_PARTITION_WEST");
+    successor.setCivDescription(L"TXT_KEY_ROMAN_PARTITION_EAST");
+    rome.updatePlotGroups();
+    successor.updatePlotGroups();
+    rome.updateMaintenance();
+    successor.updateMaintenance();
+    map.updateVisibility();
+
+    CvWString message = gDLL->getText("TXT_KEY_ROMAN_PARTITION_ANNOUNCE");
+    for (int player = 0; player < MAX_CIV_PLAYERS; ++player)
+    {
+        CvPlayer& recipient = GET_PLAYER((PlayerTypes)player);
+        if (recipient.isAlive() && GET_TEAM(recipient.getTeam()).isHasMet(rome.getTeam()))
+            gDLL->getInterfaceIFace()->addMessage((PlayerTypes)player, false, GC.getEVENT_MESSAGE_TIME(),
+                message, NULL, MESSAGE_TYPE_MAJOR_EVENT, NULL, color);
+    }
+    return true;
 }
 
 int CvPlayer::getCaliphateRealmMask() const
@@ -349,8 +507,7 @@ void CvPlayer::resolveCaliphatePartition(int decision, int chosen)
     for (uint i = 0; i < independentCities.size(); ++i)
     {
         CvPlot* plot = GC.getMapINLINE().plotByIndexINLINE(independentCities[i].plot);
-        PlayerTypes owner = GET_PLAYER((PlayerTypes)INDEPENDENT).getNumCities() <=
-            GET_PLAYER((PlayerTypes)INDEPENDENT2).getNumCities() ? (PlayerTypes)INDEPENDENT : (PlayerTypes)INDEPENDENT2;
+        PlayerTypes owner = (PlayerTypes)INDEPENDENT;
         logPartitionStage("acquire_independent_city", owner, independentCities[i].plot);
         CvCity* city = plot->getPlotCity();
         const int culture = city->getCultureTimes100(getID());

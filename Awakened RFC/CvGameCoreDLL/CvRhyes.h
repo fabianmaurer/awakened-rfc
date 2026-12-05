@@ -46,15 +46,22 @@
 #define DELHI (35)
 #define BENGAL (36)
 #define VIJAYANAGARA (37)
-#define NUM_MAJOR_PLAYERS		(38)
-#define INDEPENDENT				(38)
-#define INDEPENDENT2			(39)
-#define NATIVE					(40)
-#define CELTIA					(41)
-#define CRUSADER_STATE (42)
-#define PAPAL_STATE (43)
+#define EASTERN_ROME (38)
+#define NUM_MAJOR_PLAYERS		(39)
+#define INDEPENDENT				(39)
+#define INDEPENDENT2			(40)
+#define NATIVE					(41)
+#define CELTIA					(42)
+#define CRUSADER_STATE (43)
+#define PAPAL_STATE (44)
 #define ARFC_NET_PAPAL_DECISION (4280400)
-#define BARBARIAN				(44)
+#define FIRST_REGIONAL_SUCCESSOR (45)
+#define BARBARIAN				(52)
+
+inline bool isRegionalSuccessor(int iPlayer)
+{
+	return iPlayer >= FIRST_REGIONAL_SUCCESSOR && iPlayer < BARBARIAN;
+}
 
 
 #define MEDITATION				(1)
@@ -201,12 +208,12 @@ extern char rating[51][6][15];
 
 extern int turnPlayed[MAX_PLAYERS];
 extern int civSpreadFactor[MAX_PLAYERS][7];
-extern int borders[38][38];
+extern int borders[NUM_MAJOR_PLAYERS][NUM_MAJOR_PLAYERS];
 CvWString getAuthoredCountryNameKey(int iCivilization, const std::vector<int>& civics, int iReligion, int iYear, int iCapitalX, int iCapitalY, int iNumCities);
 CvWString getIndependentCountryNameKey(int iPlayer, const std::vector<int>& civics, int iReligion, int iNumCities, int iYear, int iLandPlots, bool bUseLiveTechnology = true);
-extern wchar civDynamicNames[38][22][19]; //(dynamic civ names - not jdog's)
-extern int civDynamicNamesFlag[38];
-extern int civDynamicNamesEraThreshold[38];
+extern wchar civDynamicNames[NUM_MAJOR_PLAYERS][22][19]; //(dynamic civ names - not jdog's)
+extern int civDynamicNamesFlag[NUM_MAJOR_PLAYERS];
+extern int civDynamicNamesEraThreshold[NUM_MAJOR_PLAYERS];
 // Settlement rows are north-to-south, matching authored profile grids.
 int getSettlerMapValue(int iPlayer, int iY, int iX);
 void setSettlerMapValue(int iPlayer, int iY, int iX, int iValue);
