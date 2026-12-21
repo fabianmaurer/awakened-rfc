@@ -261,6 +261,8 @@ class CvTechChooser:
 		screen = CyGInterfaceScreen( "TechChooser", CvScreenEnums.TECH_CHOOSER )
 		player = gc.getPlayer(self.iCivSelected)
 		team = gc.getTeam(player.getTeam())
+		iCivilization = player.getCivilizationType()
+		aAllowedBuilds = [j for j in range(gc.getNumBuildInfos()) if gc.getBuildInfo(j).isAllowedForCivilization(iCivilization)]
 	
 		# Go through all the techs
 		for i in range(gc.getNumTechInfos()):
@@ -643,7 +645,7 @@ class CvTechChooser:
 			k = 0
 
 			# Improvements
-			for j in range(gc.getNumBuildInfos()):
+			for j in aAllowedBuilds:
 				bTechFound = 0;
 
 				if (gc.getBuildInfo(j).getTechPrereq() == -1):

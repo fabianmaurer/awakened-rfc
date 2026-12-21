@@ -120,12 +120,9 @@ class CvPediaPromotion:
 		screen.attachLabel(panelName, "", "  ")
 		
 		for j in range(gc.getNumPromotionInfos()):
-			iPrereq = gc.getPromotionInfo(j).getPrereqOrPromotion1()
-			if (iPrereq == self.iPromotion):
-				screen.attachImageButton( panelName, "", gc.getPromotionInfo(j).getButton(), GenericButtonSizes.BUTTON_SIZE_CUSTOM, WidgetTypes.WIDGET_PEDIA_JUMP_TO_PROMOTION, j, 1, False )
-			iPrereq = gc.getPromotionInfo(j).getPrereqOrPromotion2()
-			if (iPrereq == self.iPromotion):
-				screen.attachImageButton( panelName, "", gc.getPromotionInfo(j).getButton(), GenericButtonSizes.BUTTON_SIZE_CUSTOM, WidgetTypes.WIDGET_PEDIA_JUMP_TO_PROMOTION, j, 1, False )
+			promotion = gc.getPromotionInfo(j)
+			if self.iPromotion in (promotion.getPrereqPromotion(), promotion.getPrereqOrPromotion1(), promotion.getPrereqOrPromotion2()):
+				screen.attachImageButton( panelName, "", promotion.getButton(), GenericButtonSizes.BUTTON_SIZE_CUSTOM, WidgetTypes.WIDGET_PEDIA_JUMP_TO_PROMOTION, j, 1, False )
 				
 	# Place prereqs...
 	def placePrereqs(self):
@@ -138,14 +135,23 @@ class CvPediaPromotion:
 		
 		screen.attachLabel(panelName, "", "  ")
 
-		ePromo = gc.getPromotionInfo(self.iPromotion).getPrereqOrPromotion1()
-		if (ePromo > -1):
-			screen.attachImageButton( panelName, "", gc.getPromotionInfo(ePromo).getButton(), GenericButtonSizes.BUTTON_SIZE_CUSTOM, WidgetTypes.WIDGET_PEDIA_JUMP_TO_PROMOTION, ePromo, 1, False )
-
-			ePromo = gc.getPromotionInfo(self.iPromotion).getPrereqOrPromotion2()
-			if (ePromo > -1):
-	        		screen.attachTextGFC(panelName, "", localText.getText("TXT_KEY_OR", ()), FontTypes.GAME_FONT, WidgetTypes.WIDGET_GENERAL, -1, -1)
-				screen.attachImageButton( panelName, "", gc.getPromotionInfo(ePromo).getButton(), GenericButtonSizes.BUTTON_SIZE_CUSTOM, WidgetTypes.WIDGET_PEDIA_JUMP_TO_PROMOTION, ePromo, 1, False )
+		promotion = gc.getPromotionInfo(self.iPromotion)
+		iRequired = promotion.getPrereqPromotion()
+		iFirstOption = promotion.getPrereqOrPromotion1()
+		iSecondOption = promotion.getPrereqOrPromotion2()
+		if iRequired >= 0:
+			screen.attachImageButton(panelName, "", gc.getPromotionInfo(iRequired).getButton(), GenericButtonSizes.BUTTON_SIZE_CUSTOM, WidgetTypes.WIDGET_PEDIA_JUMP_TO_PROMOTION, iRequired, 1, False)
+		if iFirstOption >= 0:
+			if iRequired >= 0:
+				screen.attachLabel(panelName, "", localText.getText("TXT_KEY_AND", ()))
+				if iSecondOption >= 0:
+					screen.attachLabel(panelName, "", "(")
+			screen.attachImageButton(panelName, "", gc.getPromotionInfo(iFirstOption).getButton(), GenericButtonSizes.BUTTON_SIZE_CUSTOM, WidgetTypes.WIDGET_PEDIA_JUMP_TO_PROMOTION, iFirstOption, 1, False)
+			if iSecondOption >= 0:
+				screen.attachLabel(panelName, "", localText.getText("TXT_KEY_OR", ()))
+				screen.attachImageButton(panelName, "", gc.getPromotionInfo(iSecondOption).getButton(), GenericButtonSizes.BUTTON_SIZE_CUSTOM, WidgetTypes.WIDGET_PEDIA_JUMP_TO_PROMOTION, iSecondOption, 1, False)
+				if iRequired >= 0:
+					screen.attachLabel(panelName, "", ")")
 								
 		eTech = gc.getPromotionInfo(self.iPromotion).getTechPrereq()
 		if (eTech > -1):

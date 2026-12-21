@@ -80,6 +80,7 @@ public:
 
 	bool canTrain(UnitTypes eUnit, bool bContinue = false, bool bTestVisible = false, bool bIgnoreCost = false, bool bIgnoreUpgrades = false) const;					// Exposed to Python 
 	bool canTrain(UnitCombatTypes eUnitCombat) const;
+	void getBarbarianGarrison(int& iMelee, int& iRanged) const;
 	bool canConstruct(BuildingTypes eBuilding, bool bContinue = false, bool bTestVisible = false, bool bIgnoreCost = false) const;	// Exposed to Python  
 	bool canCreate(ProjectTypes eProject, bool bContinue = false, bool bTestVisible = false) const;		// Exposed to Python 
 	bool canMaintain(ProcessTypes eProcess, bool bContinue = false) const;														// Exposed to Python  
@@ -136,7 +137,7 @@ public:
 	int getProductionTurnsLeft(UnitTypes eUnit, int iNum) const;					// Exposed to Python
 	int getProductionTurnsLeft(BuildingTypes eBuilding, int iNum) const;	// Exposed to Python
 	int getProductionTurnsLeft(ProjectTypes eProject, int iNum) const;		// Exposed to Python
-	int getProductionTurnsLeft(int iProductionNeeded, int iProduction, int iFirstProductionDifference, int iProductionDifference) const;
+	int getProductionTurnsLeftFromRates(int iProductionNeeded, int iProduction, int iFirstRate100, int iRate100) const;
 	void setProduction(int iNewValue);																			// Exposed to Python
 	void changeProduction(int iChange);																			// Exposed to Python
 
@@ -632,6 +633,12 @@ public:
 	int getBaseYieldRate(YieldTypes eIndex) const;															// Exposed to Python
 	int getBaseYieldRateModifier(YieldTypes eIndex, int iExtra = 0) const;			// Exposed to Python
 	int getYieldRate(YieldTypes eIndex) const;												// Exposed to Python
+	int getPalaceLevyTimes100(CivicTypes eCivic = NO_CIVIC) const;
+	int getSliderCommerceTimes100() const;
+	int getProductionYieldTimes100() const;
+	int getProductionProcessCommerceTimes100(CommerceTypes eCommerce) const;
+	int getPalaceLevyRemainder() const { return m_iPalaceLevyRemainder; }
+	int getSettlementCouncilsCommerceModifier(CivicTypes eCivic) const;
 	void setBaseYieldRate(YieldTypes eIndex, int iNewValue);												// Exposed to Python
 	void changeBaseYieldRate(YieldTypes eIndex, int iChange);												// Exposed to Python
 
@@ -1018,6 +1025,8 @@ public:
 	int getBestYieldAvailable(YieldTypes eYield) const;
 
 protected:
+	int getProductionDifferenceTimes100(int iProductionModifier, bool bFoodProduction, bool bOverflow) const;
+	int getPalaceLevyProductionTimes100(int iModifier, int iAdministration) const;
 
 	int m_iID;
 	int m_iX;
@@ -1083,6 +1092,7 @@ protected:
 	int m_iBuildingOnlyHealthyCount;
 	int m_iFood;
     int m_iGrowthFoodRemainder; // 1/10000 food, saved and synchronized
+	int m_iPalaceLevyRemainder; // Hundredths banked toward the next whole hammer.
     int m_iFamineTurns; // Consecutive empty-store shortages, with gradual recovery.
 	std::vector<int> m_aiSlaveSpecialistExpiryTurns;
 	std::vector<int> m_aiSlaveRefugeeUnhappinessExpiryTurns;

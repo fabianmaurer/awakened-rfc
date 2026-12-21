@@ -556,13 +556,18 @@ void CvUnit::setupGraphical()
 }
 
 
-void CvUnit::convert(CvUnit* pUnit)
+void CvUnit::convert(CvUnit* pUnit, int iExperienceCap)
 {
 	CvPlot* pPlot = plot();
 
+	int iTrainingToReplace = 0;
 	for (int iI = 0; iI < GC.getNumPromotionInfos(); iI++)
 	{
-		setHasPromotion(((PromotionTypes)iI), (pUnit->isHasPromotion((PromotionTypes)iI) || m_pUnitInfo->getFreePromotions(iI)));
+		const PromotionTypes ePromotion = (PromotionTypes)iI;
+		const bool bPreviouslyOwned = pUnit->isHasPromotion(ePromotion);
+		if (bPreviouslyOwned && isUnitTrainingPromotion(ePromotion) && !canTrainPromotion(ePromotion, getUnitType()))
+			++iTrainingToReplace;
+		setHasPromotion(ePromotion, bPreviouslyOwned || m_pUnitInfo->getFreePromotions(iI));
 	}
 
 	setGameTurnCreated(pUnit->getGameTurnCreated());
@@ -572,11 +577,20 @@ void CvUnit::convert(CvUnit* pUnit)
 	m_bMadeAttack = pUnit->m_bMadeAttack;
 	m_iAttacksMade = pUnit->m_iAttacksMade;
 
-	setLevel(pUnit->getLevel());
+	setLevel(std::max(1, pUnit->getLevel() - iTrainingToReplace));
 	m_iExplorationExperienceRemainder = pUnit->m_iExplorationExperienceRemainder;
 	int iOldModifier = std::max(1, 100 + GET_PLAYER(pUnit->getOwnerINLINE()).getLevelExperienceModifier());
 	int iOurModifier = std::max(1, 100 + GET_PLAYER(getOwnerINLINE()).getLevelExperienceModifier());
-	setExperience(std::max(0, (pUnit->getExperience() * iOurModifier) / iOldModifier));
+	int iExperience = std::max(0, (pUnit->getExperience() * iOurModifier) / iOldModifier);
+	if (iExperienceCap >= 0)
+	{
+		// Preserve XP already spent on training that the new tree must replace.
+		if (iTrainingToReplace > 0 && pUnit->getLevel() > 1)
+			iExperienceCap = std::max(iExperienceCap, experienceNeeded(pUnit->getLevel() - 1));
+		iExperience = std::min(iExperience, iExperienceCap);
+	}
+	setExperience(iExperience);
+	testPromotionReady();
 
 	setName(pUnit->getNameNoDesc());
 	setLeaderUnitType(pUnit->getLeaderUnitType());
@@ -2551,7 +2565,7 @@ bool CvUnit::willRevealByMove(const CvPlot* pPlot) const
 	return false;
 }
 
-bool CvUnit::canMoveInto(const CvPlot* pPlot, bool bAttack, bool bDeclareWar, bool bIgnoreLoad) const
+bool CvUnit::canMoveInto(const CvPlot* pPlot, bool bAttack, bool bDeclareWar, bool bIgnoreLoad, bool bAfterCityBattle) const
 {
 	FAssertMsg(pPlot != NULL, "Plot is not assigned a valid value");
 
@@ -2771,6 +2785,24 @@ bool CvUnit::canMoveInto(const CvPlot* pPlot, bool bAttack, bool bDeclareWar, bo
 		}
 	}
 
+	if (bAfterCityBattle)
+	{
+		if (!pPlot->isEnemyCity(*this) || getDomainType() != DOMAIN_LAND || !canAttack() || isNoCapture())
+			return false;
+
+		// The garrison has retreated. Keep any remaining hostile land defenders
+		// in place, while normal city capture handles civilians, ships and aircraft.
+		for (CLLNode<IDInfo>* pNode = pPlot->headUnitNode(); pNode != NULL; pNode = pPlot->nextUnitNode(pNode))
+		{
+			const CvUnit* pDefender = ::getUnit(pNode->m_data);
+			if (pDefender != NULL && !pDefender->isDead() && !pDefender->isDelayedDeath() && !pDefender->isCargo() &&
+				pDefender->getDomainType() != DOMAIN_SEA && pDefender->getDomainType() != DOMAIN_AIR &&
+				pDefender->canDefend(pPlot) && !pDefender->canCoexistWithEnemyUnit(getTeam()) &&
+				(isEnemy(pDefender->getTeam(), pPlot) || pDefender->isEnemy(getTeam())))
+				return false;
+		}
+	}
+
 	if (getDomainType() == DOMAIN_AIR)
 	{
 		if (bAttack)
@@ -2785,7 +2817,7 @@ bool CvUnit::canMoveInto(const CvPlot* pPlot, bool bAttack, bool bDeclareWar, bo
 	{
 		if (canAttack())
 		{
-			if (bAttack || !canCoexistWithEnemyUnit(NO_TEAM))
+			if (!bAfterCityBattle && (bAttack || !canCoexistWithEnemyUnit(NO_TEAM)))
 			{
 				if (!isHuman() || (pPlot->isVisible(getTeam(), false)))
 				{
@@ -3050,10 +3082,10 @@ void CvUnit::attackForDamage(CvUnit *pDefender, int attackerDamageChange, int de
 }
 
 
-void CvUnit::move(CvPlot* pPlot, bool bShow)
+void CvUnit::move(CvPlot* pPlot, bool bShow, bool bAfterCityBattle)
 {
 	if (GC.getGameINLINE().isObserverAutoPlay()) bShow = false;
-	FAssert(canMoveOrAttackInto(pPlot) || isMadeAttack());
+	FAssert(bAfterCityBattle ? canMoveInto(pPlot, false, false, true, true) : (canMoveOrAttackInto(pPlot) || isMadeAttack()));
 
 	CvPlot* pOldPlot = plot();
 
@@ -7533,17 +7565,10 @@ void CvUnit::upgrade(UnitTypes eUnit)
 
 	pUpgradeUnit->joinGroup(getGroup());
 
-	pUpgradeUnit->convert(this);
+	const int iExperienceCap = getLeaderUnitType() == NO_UNIT ? GC.getDefineINT("MAX_EXPERIENCE_AFTER_UPGRADE") : -1;
+	pUpgradeUnit->convert(this, iExperienceCap);
 
 	pUpgradeUnit->finishMoves();
-
-	if (pUpgradeUnit->getLeaderUnitType() == NO_UNIT)
-	{
-		if (pUpgradeUnit->getExperience() > GC.getDefineINT("MAX_EXPERIENCE_AFTER_UPGRADE"))
-		{
-			pUpgradeUnit->setExperience(GC.getDefineINT("MAX_EXPERIENCE_AFTER_UPGRADE"));
-		}
-	}
 
 	//Rhye - start UP (used to be German and Ethiopian UP)
 	/*if (pUpgradeUnit->getOwnerINLINE() == GERMANY) {
@@ -7583,14 +7608,9 @@ void CvUnit::discountedUpgrade(UnitTypes eUnit, int percent)
 
 	pUpgradeUnit->joinGroup(getGroup());
 
-	pUpgradeUnit->convert(this);
+	pUpgradeUnit->convert(this, GC.getDefineINT("MAX_EXPERIENCE_AFTER_UPGRADE"));
 
 	pUpgradeUnit->finishMoves();
-
-	if (pUpgradeUnit->getExperience() > GC.getDefineINT("MAX_EXPERIENCE_AFTER_UPGRADE"))
-	{
-		pUpgradeUnit->setExperience(GC.getDefineINT("MAX_EXPERIENCE_AFTER_UPGRADE"));
-	}
 
 }
 //Rhye - end
@@ -9064,7 +9084,7 @@ int CvUnit::fortifyModifier() const
 }
 
 
-int CvUnit::experienceNeeded() const
+int CvUnit::experienceNeeded(int iLevel) const
 {
 	// Use python to determine pillage amounts...
 	int iExperienceNeeded;
@@ -9074,7 +9094,7 @@ int CvUnit::experienceNeeded() const
 	iExperienceNeeded = 0;
 
 	CyArgsList argsList;
-	argsList.add(getLevel());	// pass in the units level
+	argsList.add(iLevel < 0 ? getLevel() : iLevel);
 	argsList.add(getOwnerINLINE());	// pass in the units 
 
 	gDLL->getPythonIFace()->callFunction(PYGameModule, "getExperienceNeeded", argsList.makeFunctionArgs(),&lExperienceNeeded);
@@ -11973,7 +11993,7 @@ bool CvUnit::canAcquirePromotion(PromotionTypes ePromotion) const
 		return false;
 	}
 
-	if (isHasPromotion(ePromotion))
+	if (isHasPromotion(ePromotion) || !meetsTrainingRequirements(*this, ePromotion))
 	{
 		return false;
 	}
@@ -12023,6 +12043,12 @@ bool CvUnit::canAcquirePromotion(PromotionTypes ePromotion) const
 
 bool CvUnit::isPromotionValid(PromotionTypes ePromotion) const
 {
+	if (!GC.getPromotionInfo(ePromotion).isLeader() &&
+		(usesUnitTrainingTree(getUnitType()) || isUnitTrainingPromotion(ePromotion)) &&
+		!canTrainPromotion(ePromotion, getUnitType()))
+	{
+		return false;
+	}
 	if (!::isPromotionValid(ePromotion, getUnitType(), true))
 	{
 		return false;
@@ -12075,11 +12101,17 @@ bool CvUnit::isHasPromotion(PromotionTypes eIndex) const
 
 void CvUnit::setHasPromotion(PromotionTypes eIndex, bool bNewValue)
 {
+	const bool bUnitTraining = isUnitTrainingPromotion(eIndex);
+	if (bNewValue && bUnitTraining && !canTrainPromotion(eIndex, getUnitType()))
+	{
+		return;
+	}
 	int iChange;
 	int iI;
 
 	if (isHasPromotion(eIndex) != bNewValue)
 	{
+		const TrainingModelVariant* pOldModel = bUnitTraining ? trainingModelVariant(*this) : NULL;
 		m_pabHasPromotion[eIndex] = bNewValue;
 
 		iChange = ((isHasPromotion(eIndex)) ? 1 : -1);
@@ -12145,14 +12177,40 @@ void CvUnit::setHasPromotion(PromotionTypes eIndex, bool bNewValue)
 			changeExtraDomainModifier(((DomainTypes)iI), (GC.getPromotionInfo(eIndex).getDomainModifierPercent(iI) * iChange));
 		}
 
-		if (IsSelected())
-		{
-			gDLL->getInterfaceIFace()->setDirty(SelectionButtons_DIRTY_BIT, true);
-			gDLL->getInterfaceIFace()->setDirty(InfoPane_DIRTY_BIT, true);
-		}
+		CvDLLInterfaceIFaceBase* pInterface = gDLL->getInterfaceIFace();
+		const bool bWasHead = pInterface->getHeadSelectedUnit() == this;
+		const bool bWasSelected = bWasHead || IsSelected();
 
-		//update graphics
+		// Keep the entity in place during combat. Land battles restore its model when they end.
+		if (bUnitTraining && pOldModel != trainingModelVariant(*this) && GC.IsGraphicsInitialized() &&
+			!gDLL->GetDone() && getUnitEntity() != NULL && plot() != NULL && !isFighting() &&
+			!GC.getGameINLINE().isInLandBattle(*this))
+		{
+			reloadEntity();
+			if (bWasHead && pInterface->getHeadSelectedUnit() == NULL)
+			{
+				pInterface->insertIntoSelectionList(this, false, false);
+			}
+			// Reapply the tile's normal stack presentation to the replacement entity.
+			CvPlot* pPlot = plot();
+			pPlot->updateCenterUnit();
+			pPlot->setFlagDirty(true);
+			SetPosition(pPlot);
+			NotifyEntity(NO_MISSION);
+			gDLL->getEntityIFace()->showPromotionGlow(getUnitEntity(), isPromotionReady());
+			if (bWasSelected)
+			{
+				pInterface->makeSelectionListDirty();
+				pInterface->setDirty(PlotListButtons_DIRTY_BIT, true);
+			}
+		}
 		gDLL->getEntityIFace()->updatePromotionLayers(getUnitEntity());
+
+		if (bWasSelected)
+		{
+			pInterface->setDirty(SelectionButtons_DIRTY_BIT, true);
+			pInterface->setDirty(InfoPane_DIRTY_BIT, true);
+		}
 	}
 }
 
@@ -13427,19 +13485,37 @@ void CvUnit::applyEvent(EventTypes eEvent)
 const CvArtInfoUnit* CvUnit::getArtInfo(int i, EraTypes eEra) const
 {
 	const CvArtInfoUnit* pArt = m_pUnitInfo->getArtInfo(i, eEra, (UnitArtStyleTypes)GC.getCivilizationInfo(getCivilizationType()).getUnitArtStyleType());
+	if (pArt == NULL)
+		return NULL;
+
 	const LandBattleModel* pModel = GC.getGameINLINE().getLandBattleModel(*this);
-	if (pArt == NULL || pModel == NULL || pModel->scalePercent == 100)
+	const int iScale = pModel == NULL ? 100 : pModel->scalePercent;
+	const TrainingModelVariant* pVariant = trainingModelVariant(*this);
+	if (iScale == 100 && pVariant == NULL)
 		return pArt;
 
-	// Art info is shared by all units with this style. Give the battle renderer a scaled copy.
-	typedef std::pair<const CvArtInfoUnit*, int> ScaledArtKey;
-	static std::map<ScaledArtKey, CvArtInfoUnit> aScaledArt;
-	const ScaledArtKey kKey(pArt, pModel->scalePercent);
-	std::map<ScaledArtKey, CvArtInfoUnit>::iterator it = aScaledArt.find(kKey);
-	if (it == aScaledArt.end())
+	// Keep the shared art definition intact for other units with the same model.
+	typedef std::pair<UnitTypes, int> UnitVariantKey;
+	typedef std::pair<const CvArtInfoUnit*, std::pair<int, UnitVariantKey> > UnitArtKey;
+	static std::map<UnitArtKey, CvArtInfoUnit> aUnitArt;
+	const UnitVariantKey kVariant(pVariant == NULL ? NO_UNIT : getUnitType(), pVariant == NULL ? 0 : pVariant->index);
+	const UnitArtKey kKey(pArt, std::make_pair(iScale, kVariant));
+	std::map<UnitArtKey, CvArtInfoUnit>::iterator it = aUnitArt.find(kKey);
+	if (it == aUnitArt.end())
 	{
-		it = aScaledArt.insert(std::make_pair(kKey, *pArt)).first;
-		it->second.setScale(pArt->getScale() * pModel->scalePercent / 100.0f);
+		it = aUnitArt.insert(std::make_pair(kKey, *pArt)).first;
+		CvArtInfoUnit& kArt = it->second;
+		kArt.setScale(pArt->getScale() * iScale / 100.0f);
+		if (pVariant != NULL)
+		{
+			const CvString szSuffix = CvString::format("%s%d.nif", pVariant->suffix, pVariant->index);
+			CvString szModel = pArt->getNIF();
+			CvString szShader = pArt->getShaderNIF();
+			kArt.setNIF(szModel.replace(szModel.size() - 4, 4, szSuffix).c_str());
+			kArt.setShaderNIF(szShader.replace(szShader.size() - 4, 4, szSuffix).c_str());
+			if (pVariant->animation != NULL)
+				kArt.setKFM(pVariant->animation);
+		}
 	}
 	return &it->second;
 }

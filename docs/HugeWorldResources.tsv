@@ -336,7 +336,7 @@ CLAM	-3000	New England shellfish	52	80
 CLAM	-3000	New Guinea estuary shellfish	192	44
 CLAM	-3000	New Zealand shellfish	199	18
 CLAM	-3000	Nova Scotia shellfish	55	83
-CLAM	-3000	Persian Gulf shellfish	130	57
+CLAM	-3000	Persian Gulf shellfish	130	62
 CLAM	-3000	Peru coast	39	39
 CLAM	-3000	Philippines mangrove shellfish	176	52
 CLAM	-3000	Portugal shellfish	78	70
@@ -1009,3 +1009,4 @@ SILVER	-3000	Japan Ikuno	181	73
 WHEAT	-3000	Yarlung valley grain	154	69
 SHEEP	-3000	Lhasa upland flocks	156	70
 HORSE	-3000	Lhasa upland horses	156	71
+SHEEP	-3000	Fars foothill flocks	132	63

@@ -121,7 +121,7 @@ to get the multiplier in the table. A round represents many shots.
 
 | Unit | Base attack | Armor | Penetration | Accuracy |
 |---|---:|---:|---:|---:|
-| Warrior | 3 | 0 | 0 | — |
+| Warrior | 2 | 0 | 0 | — |
 | Light Spearman | 3 | 1 | 0 | — |
 | Spearman | 3 | 2 | 0 | — |
 | Pikeman | 4 | 2 | 0 | — |
@@ -132,7 +132,7 @@ to get the multiplier in the table. A round represents many shots.
 | Chariot | 5 | 0 | 0 | — |
 | Light Cavalry | 5 | 0 | 0 | — |
 | Knight | 7 | 1 | 0 | — |
-| Archer | 4 ranged | 0 | 0 | 0 |
+| Archer | 3 ranged | 0 | 0 | 0 |
 | Longbowman | 4 ranged | 0 | 1 | 0 |
 | Crossbowman | 4 ranged | 0 | 2 | 0 |
 | Musketman | 5 ranged | 0 | 6 | +1 |
@@ -336,7 +336,7 @@ Run the comparison with
 
 ### Game-turn cadence and playback
 
-At the game-turn boundary, resolve up to four combat rounds per battle.
+At the game-turn boundary, resolve up to three combat rounds per battle.
 The opening batch starts with the approach steps. End the batch as soon
 as a side withdraws, routs, or is destroyed. Both sides can reinforce
 between batches by moving onto the battle tile.
@@ -365,8 +365,7 @@ Calculate this from the troops and positions currently known at the tile.
 Start with a rating based on each unit's combat stats and the enemy it
 faces. Scale it by remaining HP and by morale relative to the morale the
 unit entered with, capped at full readiness. A wounded unit starts with
-less strength because of its HP. Since initial morale equals initial HP,
-using morale relative to that entry value counts the existing wound once.
+less strength because of its HP. Using morale relative to its entry value counts the existing wound once.
 Morale losses, rallying, and reserves recovering can then move the bar
 during the fight.
 
@@ -396,12 +395,13 @@ available.
 
 ### Unit morale
 
-Each unit starts with morale equal to its remaining HP when it joins the
-battle. A unit entering at 60 HP starts at 60 morale. Apply the same rule
-to reinforcements when they join.
+Units enter with morale equal to their remaining HP. Barbarians start at
+90% of that value, rounded down, with a minimum of 1. At 60 HP, a regular
+unit starts with 60 morale and a barbarian starts with 54. Reinforcements
+use the same rule when they join.
 
-Base morale loss on actual HP damage taken, with the loss reduced by damage
-the unit dealt back to that same opponent in the same phase. Compare damage
+Multiply actual HP damage by 1.70 after subtracting half the damage the
+unit dealt back to that same opponent in the same phase. Compare damage
 per opposing pair and apply the result to the unit that took the hit.
 Clamp morale loss to zero for each exchange. A flank that receives no
 counter causes more pressure than an equally damaging strike in a two-way
@@ -434,10 +434,16 @@ wins, they remain on the battle tile.
 
 - **Orderly withdrawal.** High casualties force the army to give up the
   fight when its recent exchanges give it little reason to stay. Survivors
-  withdraw together to one safe tile, with no extra retreat losses.
+  withdraw together to one safe tile.
 - **Rout.** Widespread morale collapse breaks the army's cohesion at any
   casualty level. Survivors scatter toward randomly chosen safe retreat
-  destinations. Each survivor can be lost in the rout.
+  destinations.
+
+When exactly one side routs or withdraws under pressure, its opponent can
+strike once before the retreat. Each unbroken, deployed melee cavalry unit
+or unpinned ranged unit other than siege can make one half-strength attack
+against a reachable retreating unit. Cavalry cannot pursue into a city.
+These hits cause HP damage and leave the retreat decision and morale intact.
 
 If both retreat conditions are met for one army, resolve a rout. Include
 unbroken reserves when counting surviving units. If both armies meet a
@@ -482,16 +488,13 @@ Reducing the rout threshold to 50% made an unfortified garrison rout without
 a death in 118 of 250 trials, compared with none at 60%. The same threshold
 change had little effect on evenly matched infantry.
 
-For a first rout-loss estimate, use a 5% chance for each cohesive survivor
-and 25% for each broken survivor. That projected roughly 21% losses among
+The early simulator applied a 5% rout-loss chance to each cohesive survivor
+and a 25% chance to each broken survivor. That projected roughly 21% losses among
 survivors of one-sided routs. Scatter the remaining units among legal escape
 routes. With one valid destination, send the survivors there. Local combat
 simulations can estimate the losses. The map determines available routes.
 
-Start with 1.35 morale loss per net HP, a half-weight reciprocal damage
-discount, 15% spill to adjacent friendly units, 5 recovery per turn, and
-10 morale restored for a kill. These values are provisional. In the later
-comparison, the mutual withdrawal rule cut one-sided stack wipes from
+Early trials used 1.35 morale loss per net HP. In a later comparison, the mutual withdrawal rule cut one-sided stack wipes from
 104 to 73 across 2,100 trials. The tested morale-based rotation made only
 15 swaps across the same trials. Synthetic escape checks covered common,
 split, and blocked destinations. Map passability still needs validation.

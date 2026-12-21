@@ -17,7 +17,6 @@ INTERVAL = 10
 NOTICE = 2
 EARLY_EXIT = 20
 MILITARY_POP_PER_UNIT = 40
-CHECKBOX_GROUP = 16
 STATE_KEY = 'externalTribute'
 REFUSAL_POWER_PERCENT = {
     AttitudeTypes.ATTITUDE_FURIOUS: 40,
@@ -369,7 +368,7 @@ def onTurn(args):
         owner = receiver.getID()
         token = None
         if failed:
-            token = choice(state, owner, SUMMARY_POPUP, (target, failed))
+            token = choice(state, owner, SUMMARY_POPUP, (target, failed, 'radio'))
         summaries.append((owner, token, totals, contributors, failed))
     storeState(state)
 
@@ -389,19 +388,18 @@ def onTurn(args):
             intro = text.getText('TXT_KEY_TRIBUTE_SHORTFALL', ())
             popup = showPopup(owner, token, SUMMARY_POPUP, 'TXT_KEY_TRIBUTE_SUMMARY_TITLE', delivered + u'\n' + intro)
             if popup:
-                for offset in range(0, len(failed), CHECKBOX_GROUP):
-                    group = offset // CHECKBOX_GROUP
-                    batch = failed[offset:offset + CHECKBOX_GROUP]
-                    popup.createPythonCheckBoxes(len(batch), group)
-                    for i, (payer, start, kind, due, paid, refused) in enumerate(batch):
-                        subject = representative(payer)
-                        name = subject.getCivilizationShortDescription(0)
-                        if refused:
-                            label = text.getText('TXT_KEY_TRIBUTE_CANCEL_REFUSED', (name,))
-                        else:
-                            label = text.getText('TXT_KEY_TRIBUTE_CANCEL_SHORTFALL',
-                                (name, due - paid, due, text.getText(TYPE_KEYS[kind], ())))
-                        popup.setPythonCheckBoxText(i, label, u'', group)
+                keep = text.getText('TXT_KEY_TRIBUTE_KEEP_TREATY', ())
+                for group, (payer, start, kind, due, paid, refused) in enumerate(failed):
+                    subject = representative(payer)
+                    name = subject.getCivilizationShortDescription(0)
+                    if refused:
+                        label = text.getText('TXT_KEY_TRIBUTE_CANCEL_REFUSED', (name,))
+                    else:
+                        label = text.getText('TXT_KEY_TRIBUTE_CANCEL_SHORTFALL',
+                            (name, due - paid, due, text.getText(TYPE_KEYS[kind], ())))
+                    popup.createPythonRadioButtons(2, group)
+                    popup.setPythonRadioButtonText(0, keep, u'', group)
+                    popup.setPythonRadioButtonText(1, label, u'', group)
                 popup.addButton(text.getText('TXT_KEY_TRIBUTE_CONFIRM', ()))
                 popup.addButton(text.getText('TXT_KEY_TRIBUTE_KEEP_ALL', ()))
                 popup.launch(False)
@@ -415,6 +413,8 @@ def beginChoice(args=None):
 
 
 def acceptChoice(player, data, result):
+    if not isinstance(data, (tuple, list)) or len(data) != 2:
+        return
     owner, token = data
     if player != owner:
         return
@@ -422,10 +422,18 @@ def acceptChoice(player, data, result):
     entry = state['choices'].get(token)
     if not entry or entry[0] != owner:
         return
+    button = result.getButtonClicked()
+    cancelled = []
+    if entry[1] == SUMMARY_POPUP and button == 0:
+        # A saved checkbox popup has no radio groups to read.
+        if len(entry[3]) == 3 and entry[3][2] == 'radio':
+            target, failed = entry[3][:2]
+            if gc.getPlayer(owner).getTeam() == target:
+                cancelled = [payment[:2] for group, payment in enumerate(failed)
+                             if result.getSelectedRadioButton(group) == 1]
     # Consume the exact decision on every peer before applying its effects.
     del state['choices'][token]
     storeState(state)
-    button = result.getButtonClicked()
     if entry[1] == NOTICE_POPUP:
         payer, target, start, dueTurn, canSubstitute = entry[3]
         team = gc.getTeam(payer)
@@ -445,13 +453,7 @@ def acceptChoice(player, data, result):
         elif button == (1 + int(canSubstitute)):
             repudiation(payer, target, 'refusal')
             team.cancelTributeTreaty()
-    elif entry[1] == SUMMARY_POPUP and button == 0:
-        target, failed = entry[3]
-        if gc.getPlayer(owner).getTeam() != target:
-            return
-        for i, payment in enumerate(failed):
-            payer, start = payment[:2]
-            team = gc.getTeam(payer)
-            if (result.getCheckboxBitfield(i // CHECKBOX_GROUP) & (1 << (i % CHECKBOX_GROUP)) and
-                team.getTributeHegemon() == target and team.getTributeStartTurn() == start):
-                team.cancelTributeTreaty()
+    for payer, start in cancelled:
+        team = gc.getTeam(payer)
+        if team.getTributeHegemon() == target and team.getTributeStartTurn() == start:
+            team.cancelTributeTreaty()

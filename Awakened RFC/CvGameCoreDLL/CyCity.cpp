@@ -1583,6 +1583,11 @@ int CyCity::getYieldRate(int /*YieldTypes*/ eIndex)
 	return m_pCity ? m_pCity->getYieldRate((YieldTypes)eIndex) : -1;
 }
 
+int CyCity::getProductionYieldTimes100()
+{
+	return m_pCity ? m_pCity->getProductionYieldTimes100() : 0;
+}
+
 int CyCity::getYieldRateModifier(int /*YieldTypes*/ eIndex)
 {
 	return m_pCity ? m_pCity->getYieldRateModifier((YieldTypes)eIndex) : -1;

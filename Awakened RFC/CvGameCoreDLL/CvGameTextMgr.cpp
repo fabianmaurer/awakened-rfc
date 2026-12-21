@@ -515,15 +515,47 @@ namespace
 	void appendLandCombatStats(CvWStringBuffer& szBuffer, const LandCombatProfile& kProfile)
 	{
 		szBuffer.append(gDLL->getText("TXT_KEY_LAND_BATTLE_STAT_ATTACK", kProfile.attack));
-		if (kProfile.armor != 0)
+		const struct { const char* key; int value; } aStats[] = {
+			{ "TXT_KEY_LAND_BATTLE_STAT_ARMOUR", kProfile.armor },
+			{ "TXT_KEY_LAND_BATTLE_STAT_PENETRATION", kProfile.penetration },
+			{ "TXT_KEY_LAND_BATTLE_STAT_ACCURACY", kProfile.accuracy },
+			{ "TXT_KEY_LAND_BATTLE_STAT_COVER", kProfile.cover }
+		};
+		for (size_t i = 0; i < sizeof(aStats) / sizeof(aStats[0]); ++i)
 		{
-			szBuffer.append(L"  ");
-			szBuffer.append(gDLL->getText("TXT_KEY_LAND_BATTLE_STAT_ARMOUR", kProfile.armor));
+			if (aStats[i].value != 0)
+			{
+				szBuffer.append(L"  ");
+				szBuffer.append(gDLL->getText(aStats[i].key, aStats[i].value));
+			}
 		}
-		if (kProfile.penetration != 0)
+		szBuffer.append(L"  ");
+		szBuffer.append(gDLL->getText(kProfile.weapon == MELEE_WEAPON ? "TXT_KEY_LAND_BATTLE_STAT_FLANKING_REACH" :
+			"TXT_KEY_LAND_BATTLE_STAT_RANGED_REACH", kProfile.reach));
+	}
+
+	void appendLandCombatDetails(CvWStringBuffer& szBuffer, const LandCombatProfile& kProfile)
+	{
+		const bool bMelee = kProfile.weapon == MELEE_WEAPON;
+		szBuffer.append(NEWLINE);
+		szBuffer.append(gDLL->getText(bMelee ? "TXT_KEY_LAND_BATTLE_PROFILE_MELEE" :
+			"TXT_KEY_LAND_BATTLE_PROFILE_RANGED", kProfile.attack));
+		szBuffer.append(NEWLINE);
+		szBuffer.append(gDLL->getText(bMelee ? "TXT_KEY_LAND_BATTLE_PROFILE_FLANKING_REACH" :
+			"TXT_KEY_LAND_BATTLE_PROFILE_RANGED_REACH", kProfile.reach));
+		const struct { const char* key; int value; } aStats[] = {
+			{ "TXT_KEY_LAND_BATTLE_PROFILE_ARMOUR", kProfile.armor },
+			{ "TXT_KEY_LAND_BATTLE_PROFILE_PENETRATION", kProfile.penetration },
+			{ "TXT_KEY_LAND_BATTLE_PROFILE_ACCURACY", kProfile.accuracy },
+			{ "TXT_KEY_LAND_BATTLE_PROFILE_COVER", kProfile.cover }
+		};
+		for (size_t i = 0; i < sizeof(aStats) / sizeof(aStats[0]); ++i)
 		{
-			szBuffer.append(L"  ");
-			szBuffer.append(gDLL->getText("TXT_KEY_LAND_BATTLE_STAT_PENETRATION", kProfile.penetration));
+			if (aStats[i].value != 0)
+			{
+				szBuffer.append(NEWLINE);
+				szBuffer.append(gDLL->getText(aStats[i].key, aStats[i].value));
+			}
 		}
 	}
 }
@@ -545,15 +577,20 @@ void CvGameTextMgr::setUnitHelp(CvWStringBuffer &szString, const CvUnit* pUnit, 
 
 	szString.append(L", ");
 
-	if (getLandCombatProfile(pUnit->getUnitType()) != NULL)
+	const bool bLandCombat = getLandCombatProfile(pUnit->getUnitType()) != NULL;
+	const bool bCompactCombatStats = bOneLine || bShort;
+	if (bLandCombat)
 	{
-		appendLandCombatStats(szString, getLandCombatProfile(*pUnit));
+		if (bCompactCombatStats)
+		{
+			appendLandCombatStats(szString, getLandCombatProfile(*pUnit));
+			szString.append(L", ");
+		}
 		if (pUnit->isHurt())
 		{
-			szString.append(L", ");
 			szString.append(gDLL->getText("TXT_KEY_LAND_BATTLE_PROFILE_HEALTH", pUnit->currHitPoints(), pUnit->maxHitPoints()));
+			szString.append(L", ");
 		}
-		szString.append(L", ");
 	}
 	else if (pUnit->getDomainType() == DOMAIN_AIR)
 	{
@@ -690,6 +727,10 @@ void CvGameTextMgr::setUnitHelp(CvWStringBuffer &szString, const CvUnit* pUnit, 
 
 	if (!bOneLine)
 	{
+		if (bLandCombat && !bCompactCombatStats)
+		{
+			appendLandCombatDetails(szString, getLandCombatProfile(*pUnit));
+		}
 		setEspionageMissionHelp(szString, pUnit);
 
 		if (pUnit->cargoSpace() > 0)
@@ -4366,13 +4407,35 @@ void CvGameTextMgr::parsePromotionHelp(CvWStringBuffer &szBuffer, PromotionTypes
 		return;
 	}
 
-	const CvWString szTraining = trainingPromotionHelp(ePromotion);
+	const CvWString szExclusion = trainingPromotionExclusion(ePromotion);
+	if (!szExclusion.empty())
+	{
+		szBuffer.append(pcNewline);
+		szBuffer.append(szExclusion);
+	}
+
+	const CvWString szPlotAttack = plotAttackPromotionHelp(ePromotion);
+	if (!szPlotAttack.empty())
+	{
+		szBuffer.append(pcNewline);
+		szBuffer.append(szPlotAttack);
+	}
+
+	bool bReplaceStockHelp = false;
+	const CvWString szTraining = trainingPromotionHelp(ePromotion, bReplaceStockHelp);
 	if (!szTraining.empty())
 	{
 		szBuffer.append(pcNewline);
 		szBuffer.append(szTraining);
-		return;
 	}
+
+	const CvWString szPrerequisites = trainingPromotionCountedPrerequisites(ePromotion);
+	if (!szPrerequisites.empty())
+	{
+		szBuffer.append(pcNewline);
+		szBuffer.append(szPrerequisites);
+	}
+	if (!szTraining.empty() && bReplaceStockHelp) return;
 
 	const bool bWoodsWidth = ePromotion == CvUnit::landBattleWidthPromotion(true, 0) ||
 		ePromotion == CvUnit::landBattleWidthPromotion(true, 1);
@@ -4531,22 +4594,32 @@ void CvGameTextMgr::parsePromotionHelp(CvWStringBuffer &szBuffer, PromotionTypes
 		}
 	}
 
-	if (GC.getPromotionInfo(ePromotion).getEnemyHealChange() != 0)
+	const CvPromotionInfo& kPromotion = GC.getPromotionInfo(ePromotion);
+	const int iEnemyHeal = kPromotion.getEnemyHealChange();
+	const int iNeutralHeal = kPromotion.getNeutralHealChange();
+	const int iFriendlyHeal = kPromotion.getFriendlyHealChange();
+	if (iEnemyHeal != 0 && iEnemyHeal == iNeutralHeal && iEnemyHeal == iFriendlyHeal)
 	{
 		szBuffer.append(pcNewline);
-		szBuffer.append(gDLL->getText("TXT_KEY_PROMOTION_HEALS_EXTRA_TEXT", GC.getPromotionInfo(ePromotion).getEnemyHealChange()) + gDLL->getText("TXT_KEY_PROMOTION_ENEMY_LANDS_TEXT"));
+		szBuffer.append(gDLL->getText("TXT_KEY_PROMOTION_HEALS_EXTRA_TEXT", iEnemyHeal));
 	}
-
-	if (GC.getPromotionInfo(ePromotion).getNeutralHealChange() != 0)
+	else
 	{
-		szBuffer.append(pcNewline);
-		szBuffer.append(gDLL->getText("TXT_KEY_PROMOTION_HEALS_EXTRA_TEXT", GC.getPromotionInfo(ePromotion).getNeutralHealChange()) + gDLL->getText("TXT_KEY_PROMOTION_NEUTRAL_LANDS_TEXT"));
-	}
-
-	if (GC.getPromotionInfo(ePromotion).getFriendlyHealChange() != 0)
-	{
-		szBuffer.append(pcNewline);
-		szBuffer.append(gDLL->getText("TXT_KEY_PROMOTION_HEALS_EXTRA_TEXT", GC.getPromotionInfo(ePromotion).getFriendlyHealChange()) + gDLL->getText("TXT_KEY_PROMOTION_FRIENDLY_LANDS_TEXT"));
+		if (iEnemyHeal != 0)
+		{
+			szBuffer.append(pcNewline);
+			szBuffer.append(gDLL->getText("TXT_KEY_PROMOTION_HEALS_EXTRA_TEXT", iEnemyHeal) + gDLL->getText("TXT_KEY_PROMOTION_ENEMY_LANDS_TEXT"));
+		}
+		if (iNeutralHeal != 0)
+		{
+			szBuffer.append(pcNewline);
+			szBuffer.append(gDLL->getText("TXT_KEY_PROMOTION_HEALS_EXTRA_TEXT", iNeutralHeal) + gDLL->getText("TXT_KEY_PROMOTION_NEUTRAL_LANDS_TEXT"));
+		}
+		if (iFriendlyHeal != 0)
+		{
+			szBuffer.append(pcNewline);
+			szBuffer.append(gDLL->getText("TXT_KEY_PROMOTION_HEALS_EXTRA_TEXT", iFriendlyHeal) + gDLL->getText("TXT_KEY_PROMOTION_FRIENDLY_LANDS_TEXT"));
+		}
 	}
 
 	if (GC.getPromotionInfo(ePromotion).getSameTileHealChange() != 0)
@@ -5336,6 +5409,16 @@ void CvGameTextMgr::parseCivicInfoForPlayer(CvWStringBuffer &szHelpText, CivicTy
 	{
 		szHelpText.append(CvWString::format(L"%s%s", NEWLINE, GC.getCivicInfo(eCivic).getHelp()).c_str());
 	}
+
+	if (bCivilopediaText && (bPharaonic || eCivic == GC.getInfoTypeForString("CIVIC_THRONE_OF_TINTIR") ||
+		eCivic == GC.getInfoTypeForString("CIVIC_SETTLEMENT_COUNCILS")))
+	{
+		CvString szDefine = bPharaonic ? "ARFC_ADMIN_PHARAONISM" : "ARFC_ADMIN_";
+		if (!bPharaonic)
+			szDefine += GC.getCivicInfo(eCivic).getType();
+		szHelpText.append(NEWLINE);
+		szHelpText.append(gDLL->getText("TXT_KEY_ADMIN_CAP_MOD", GC.getDefineINT(szDefine), gDLL->getSymbolID(MAP_CHAR)));
+	}
 }
 
 
@@ -5550,9 +5633,14 @@ void CvGameTextMgr::setTechHelp(CvWStringBuffer &szBuffer, TechTypes eTech, bool
 	buildVassalStateString(szBuffer, eTech, true, bPlayerContext);
 
 	//	Build farm, irrigation, etc...
+	const PlayerTypes eActivePlayer = GC.getGameINLINE().getActivePlayer();
 	for (iI = 0; iI < GC.getNumBuildInfos(); ++iI)
 	{
-		buildImprovementString(szBuffer, eTech, iI, true, bPlayerContext);
+		if (bCivilopediaText || eActivePlayer == NO_PLAYER ||
+			GC.getBuildInfo((BuildTypes)iI).isAllowedForCivilization(GET_PLAYER(eActivePlayer).getCivilizationType()))
+		{
+			buildImprovementString(szBuffer, eTech, iI, true, bPlayerContext);
+		}
 	}
 
 	//	Extra moves for certain domains...
@@ -7785,9 +7873,16 @@ void CvGameTextMgr::setBuildingHelp(CvWStringBuffer &szBuffer, BuildingTypes eBu
 
 	iLast = 0;
 
+	const bool bEgyptianObelisk = strcmp(kBuilding.getType(), "BUILDING_EGYPTIAN_OBELISK") == 0 ||
+		strcmp(kBuilding.getType(), "BUILDING_EGYPTIAN_OBELISK_ARCTIC_DISPLAY") == 0;
+	const CivilizationTypes eEgypt = (CivilizationTypes)GC.getInfoTypeForString("CIVILIZATION_EGYPT");
 	for (iI = 0; iI < GC.getNumCivicInfos(); ++iI)
 	{
-		int iChange = GC.getCivicInfo((CivicTypes)iI).getBuildingHappinessChanges(kBuilding.getBuildingClassType());
+		const CvCivicInfo& kCivic = GC.getCivicInfo((CivicTypes)iI);
+		if (bEgyptianObelisk && kCivic.isDivineKingshipVariant(eEgypt))
+			continue;
+
+		int iChange = kCivic.getBuildingHappinessChanges(kBuilding.getBuildingClassType());
 		if (0 != iChange)
 		{
 			szFirstBuffer.Format(L"%s%s", NEWLINE, gDLL->getText("TXT_KEY_BUILDING_CIVIC_HEALTH_HAPPINESS_CHANGE", abs(iChange), ((iChange > 0) ? gDLL->getSymbolID(HAPPY_CHAR): gDLL->getSymbolID(UNHAPPY_CHAR))).c_str());
@@ -11894,6 +11989,25 @@ void CvGameTextMgr::setProductionHelp(CvWStringBuffer &szBuffer, CvCity& city)
 		szBuffer.append(NEWLINE);
 	}
 
+	const int iLevy = city.getPalaceLevyTimes100();
+	const int iBanked = city.getPalaceLevyRemainder();
+	if (iLevy > 0)
+	{
+		const CvWString szLevy = CvWString::format(L"%d.%02d", iLevy / 100, iLevy % 100);
+		szBuffer.append(gDLL->getText("TXT_KEY_RFCMP_TINTIR_LEVY", szLevy.GetCString()));
+		szBuffer.append(NEWLINE);
+	}
+	if (iBanked > 0)
+	{
+		const CvWString szBanked = CvWString::format(L"%d.%02d", iBanked / 100, iBanked % 100);
+		szBuffer.append(gDLL->getText("TXT_KEY_RFCMP_TINTIR_BANKED", szBanked.GetCString()));
+		szBuffer.append(NEWLINE);
+	}
+	if (bIsProcess && iLevy > 0)
+	{
+		setYieldHelp(szBuffer, city, YIELD_PRODUCTION);
+		return;
+	}
 	if (city.getCurrentProductionDifference(false, true) == 0)
 	{
 		return;
@@ -12131,7 +12245,10 @@ void CvGameTextMgr::setProductionHelp(CvWStringBuffer &szBuffer, CvCity& city)
 
 	int iModProduction = iFoodProduction + (iBaseModifier * iBaseProduction) / 100;
 
-	FAssertMsg(iModProduction == city.getCurrentProductionDifference(false, !bIsProcess), "Modified Production does not match actual value");
+	if (iLevy > 0 || iBanked > 0)
+		iModProduction = city.getCurrentProductionDifference(false, !bIsProcess);
+	else
+		FAssertMsg(iModProduction == city.getCurrentProductionDifference(false, !bIsProcess), "Modified Production does not match actual value");
 
 	szBuffer.append(gDLL->getText("TXT_KEY_MISC_HELP_PROD_FINAL_YIELD", iModProduction));
 	szBuffer.append(NEWLINE);
@@ -12332,9 +12449,20 @@ void CvGameTextMgr::setCommerceHelp(CvWStringBuffer &szBuffer, CvCity& city, Com
 	setYieldHelp(szBuffer, city, YIELD_COMMERCE);
 
 	// Slider
-	int iBaseCommerceRate = city.getCommerceFromPercent(eCommerceType, city.getYieldRate(YIELD_COMMERCE) * 100);
+	const int iSliderCommerce = city.getSliderCommerceTimes100();
+	int iBaseCommerceRate = city.getCommerceFromPercent(eCommerceType, iSliderCommerce);
 	CvWString szRate = CvWString::format(L"%d.%02d", iBaseCommerceRate/100, iBaseCommerceRate%100);
-	szBuffer.append(gDLL->getText("TXT_KEY_MISC_HELP_SLIDER_PERCENT_FLOAT", owner.getCommercePercent(eCommerceType), city.getYieldRate(YIELD_COMMERCE), szRate.GetCString(), info.getChar()));
+	const int iLevy = city.getPalaceLevyTimes100();
+	if (iLevy > 0)
+	{
+		const CvWString szLevy = CvWString::format(L"%d.%02d", iLevy / 100, iLevy % 100);
+		const CvWString szSlider = CvWString::format(L"%d.%02d", iSliderCommerce / 100, iSliderCommerce % 100);
+		szBuffer.append(gDLL->getText("TXT_KEY_RFCMP_TINTIR_LEVY", szLevy.GetCString()));
+		szBuffer.append(NEWLINE);
+		szBuffer.append(gDLL->getText("TXT_KEY_RFCMP_TINTIR_SLIDER", owner.getCommercePercent(eCommerceType), szSlider.GetCString(), szRate.GetCString(), info.getChar()));
+	}
+	else
+		szBuffer.append(gDLL->getText("TXT_KEY_MISC_HELP_SLIDER_PERCENT_FLOAT", owner.getCommercePercent(eCommerceType), iSliderCommerce / 100, szRate.GetCString(), info.getChar()));
 	szBuffer.append(NEWLINE);
 
 	int iSpecialistCommerce = city.getSpecialistCommerce(eCommerceType) + (city.getSpecialistPopulation() + city.getNumGreatPeople()) * owner.getSpecialistExtraCommerce(eCommerceType);
@@ -12483,7 +12611,7 @@ void CvGameTextMgr::setCommerceHelp(CvWStringBuffer &szBuffer, CvCity& city, Com
 
 	int iModYield = (iModifier * iBaseCommerceRate) / 100;
 
-	int iProductionToCommerce = city.getProductionToCommerceModifier(eCommerceType) * city.getYieldRate(YIELD_PRODUCTION);
+	int iProductionToCommerce = city.getProductionProcessCommerceTimes100(eCommerceType);
 	if (0 != iProductionToCommerce)
 	{
 		if (iProductionToCommerce%100 == 0)
@@ -12641,6 +12769,11 @@ void CvGameTextMgr::setYieldHelp(CvWStringBuffer &szBuffer, CvCity& city, YieldT
 		{
 			iCivicMod += GC.getCivicInfo(owner.getCivics((CivicOptionTypes)i)).getYieldModifier(eYieldType);
 		}
+	}
+	if (eYieldType == YIELD_COMMERCE)
+	{
+		const CivicOptionTypes eGovernment = (CivicOptionTypes)GC.getInfoTypeForString("CIVICOPTION_GOVERNMENT");
+		iCivicMod += city.getSettlementCouncilsCommerceModifier(owner.getCivics(eGovernment));
 	}
 	if (0 != iCivicMod)
 	{

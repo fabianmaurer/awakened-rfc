@@ -568,6 +568,7 @@ void CvCity::reset(int iID, PlayerTypes eOwner, int iX, int iY, bool bConstructo
 	m_iFood = 0;
     m_iGrowthFoodRemainder = 0;
     m_iFamineTurns = 0;
+	m_iPalaceLevyRemainder = 0;
 	m_aiSlaveSpecialistExpiryTurns.clear();
 	m_aiSlaveRefugeeUnhappinessExpiryTurns.clear();
 	m_iFoodKept = 0;
@@ -2011,6 +2012,27 @@ bool CvCity::canTrain(UnitCombatTypes eUnitCombat) const
 }
 
 
+void CvCity::getBarbarianGarrison(int& iMelee, int& iRanged) const
+{
+    static const int iMeleeCombat = GC.getInfoTypeForString("UNITCOMBAT_MELEE");
+    static const int iArcheryCombat = GC.getInfoTypeForString("UNITCOMBAT_ARCHER");
+    static const int iGunpowderCombat = GC.getInfoTypeForString("UNITCOMBAT_GUN");
+    iMelee = 0;
+    iRanged = 0;
+    for (CLLNode<IDInfo>* pNode = plot()->headUnitNode(); pNode != NULL; pNode = plot()->nextUnitNode(pNode))
+    {
+        const CvUnit* pUnit = ::getUnit(pNode->m_data);
+        if (pUnit->getOwnerINLINE() != getOwnerINLINE() || pUnit->isCargo() || !pUnit->canDefend(plot()))
+            continue;
+        const int iCombat = pUnit->getUnitCombatType();
+        if (iCombat == iMeleeCombat)
+            ++iMelee;
+        else if (iCombat == iArcheryCombat || iCombat == iGunpowderCombat)
+            ++iRanged;
+    }
+}
+
+
 bool CvCity::canConstruct(BuildingTypes eBuilding, bool bContinue, bool bTestVisible, bool bIgnoreCost) const
 {
 	BuildingTypes ePrereqBuilding;
@@ -2023,6 +2045,24 @@ bool CvCity::canConstruct(BuildingTypes eBuilding, bool bContinue, bool bTestVis
 	{
 		return false;
 	}
+
+    if (isBarbarian())
+    {
+        const CvBuildingInfo& kBuilding = GC.getBuildingInfo(eBuilding);
+        bool bMilitary = kBuilding.getDefenseModifier() > 0 || kBuilding.getBombardDefenseModifier() > 0 ||
+            kBuilding.getFreeExperience() > 0 || kBuilding.getMilitaryProductionModifier() > 0;
+        for (int i = 0; !bMilitary && i < NUM_DOMAIN_TYPES; ++i)
+            bMilitary = kBuilding.getDomainFreeExperience(i) > 0;
+        for (int i = 0; !bMilitary && i < GC.getNumUnitCombatInfos(); ++i)
+            bMilitary = kBuilding.getUnitCombatFreeExperience(i) > 0;
+        if (!bMilitary)
+            return false;
+
+        int iMelee, iRanged;
+        getBarbarianGarrison(iMelee, iRanged);
+        if (iMelee < 2 || iRanged < 1)
+            return false;
+    }
 
 	if(GC.getUSE_CAN_CONSTRUCT_CALLBACK())
 	{
@@ -3230,7 +3270,9 @@ int CvCity::getProductionTurnsLeft(UnitTypes eUnit, int iNum) const
 	iProductionNeeded = getProductionNeeded(eUnit);
 	iProductionModifier = getProductionModifier(eUnit);
 
-	return getProductionTurnsLeft(iProductionNeeded, iProduction, getProductionDifference(iProductionNeeded, iProduction, iProductionModifier, isFoodProduction(eUnit), (iNum == 0)), getProductionDifference(iProductionNeeded, iProduction, iProductionModifier, isFoodProduction(eUnit), false));
+	return getProductionTurnsLeftFromRates(iProductionNeeded, iProduction,
+		getProductionDifferenceTimes100(iProductionModifier, isFoodProduction(eUnit), iNum == 0),
+		getProductionDifferenceTimes100(iProductionModifier, isFoodProduction(eUnit), false));
 }
 
 
@@ -3254,7 +3296,9 @@ int CvCity::getProductionTurnsLeft(BuildingTypes eBuilding, int iNum) const
 
 	iProductionModifier = getProductionModifier(eBuilding);
 
-	return getProductionTurnsLeft(iProductionNeeded, iProduction, getProductionDifference(iProductionNeeded, iProduction, iProductionModifier, false, (iNum == 0)), getProductionDifference(iProductionNeeded, iProduction, iProductionModifier, false, false));
+	return getProductionTurnsLeftFromRates(iProductionNeeded, iProduction,
+		getProductionDifferenceTimes100(iProductionModifier, false, iNum == 0),
+		getProductionDifferenceTimes100(iProductionModifier, false, false));
 }
 
 
@@ -3277,32 +3321,18 @@ int CvCity::getProductionTurnsLeft(ProjectTypes eProject, int iNum) const
 	iProductionNeeded = getProductionNeeded(eProject);
 	iProductionModifier = getProductionModifier(eProject);
 
-	return getProductionTurnsLeft(iProductionNeeded, iProduction, getProductionDifference(iProductionNeeded, iProduction, iProductionModifier, false, (iNum == 0)), getProductionDifference(iProductionNeeded, iProduction, iProductionModifier, false, false));
+	return getProductionTurnsLeftFromRates(iProductionNeeded, iProduction,
+		getProductionDifferenceTimes100(iProductionModifier, false, iNum == 0),
+		getProductionDifferenceTimes100(iProductionModifier, false, false));
 }
 
 
-int CvCity::getProductionTurnsLeft(int iProductionNeeded, int iProduction, int iFirstProductionDifference, int iProductionDifference) const
+int CvCity::getProductionTurnsLeftFromRates(int iProductionNeeded, int iProduction, int iFirstRate100, int iRate100) const
 {
-	int iProductionLeft;
-	int iTurnsLeft;
-
-	iProductionLeft = std::max(0, (iProductionNeeded - iProduction - iFirstProductionDifference));
-
-	if (iProductionDifference == 0)
-	{
-		return iProductionLeft + 1;
-	}
-
-	iTurnsLeft = (iProductionLeft / iProductionDifference);
-
-	if ((iTurnsLeft * iProductionDifference) < iProductionLeft)
-	{
-		iTurnsLeft++;
-	}
-
-	iTurnsLeft++;
-
-	return std::max(1, iTurnsLeft);
+	const int iLeft100 = std::max(0, 100 * (iProductionNeeded - iProduction) - iFirstRate100 - m_iPalaceLevyRemainder);
+	if (iRate100 == 0)
+		return (iLeft100 + 99) / 100 + 1;
+	return (iLeft100 + iRate100 - 1) / iRate100 + 1;
 }
 
 
@@ -3505,20 +3535,25 @@ int CvCity::getProductionModifier(ProjectTypes eProject) const
 
 int CvCity::getProductionDifference(int iProductionNeeded, int iProduction, int iProductionModifier, bool bFoodProduction, bool bOverflow) const
 {
+	return (getProductionDifferenceTimes100(iProductionModifier, bFoodProduction, bOverflow) + m_iPalaceLevyRemainder) / 100;
+}
+
+
+int CvCity::getProductionDifferenceTimes100(int iProductionModifier, bool bFoodProduction, bool bOverflow) const
+{
 	if (isDisorder() || isUnderBattle())
-	{
 		return 0;
-	}
 
-	int iFoodProduction = ((bFoodProduction) ? std::max(0, (getYieldRate(YIELD_FOOD) - foodConsumption(true))) : 0);
+	const int iAdministration = Administration::productionPercent(GET_PLAYER(getOwnerINLINE()));
+	if (iAdministration == 0)
+		return 0;
 
-	int iOverflow = ((bOverflow) ? (getOverflowProduction() + getFeatureProduction()) : 0);
-
-	int factor = Administration::productionPercent(GET_PLAYER(getOwnerINLINE()));
-    if (factor == 0) return 0;
-    int current = (getBaseYieldRate(YIELD_PRODUCTION) * getBaseYieldRateModifier(YIELD_PRODUCTION, iProductionModifier)) / 100 + iFoodProduction;
-    return (int)((__int64)current * factor / 10000) + iOverflow * getBaseYieldRateModifier(YIELD_PRODUCTION, iProductionModifier) / 100;
-
+	const int iModifier = getBaseYieldRateModifier(YIELD_PRODUCTION, iProductionModifier);
+	const int iFood = bFoodProduction ? std::max(0, getYieldRate(YIELD_FOOD) - foodConsumption(true)) : 0;
+	const int iOverflow = bOverflow ? getOverflowProduction() + getFeatureProduction() : 0;
+	const int iCurrent = getBaseYieldRate(YIELD_PRODUCTION) * iModifier / 100 + iFood;
+	const int iWholeProduction = (int)((__int64)iCurrent * iAdministration / 10000) + iOverflow * iModifier / 100;
+	return 100 * iWholeProduction + getPalaceLevyProductionTimes100(iModifier, iAdministration);
 }
 
 
@@ -5750,6 +5785,12 @@ void CvCity::setPopulation(int iNewValue, bool bInvoluntary)
 		}
 
 		plot()->updateYield();
+
+		// The council modifier applies only while a city is inhabited.
+		const CivicOptionTypes eGovernment = (CivicOptionTypes)GC.getInfoTypeForString("CIVICOPTION_GOVERNMENT");
+		const CivicTypes eCivic = GET_PLAYER(getOwnerINLINE()).getCivics(eGovernment);
+		if ((iOldPopulation == 0 || iNewValue == 0) && eCivic == GC.getInfoTypeForString("CIVIC_SETTLEMENT_COUNCILS"))
+			updateCommerce();
 
 		GET_PLAYER(getOwnerINLINE()).updateMaintenance();
 
@@ -8445,6 +8486,62 @@ int CvCity::getBaseYieldRate(YieldTypes eIndex)	const
 }
 
 
+int CvCity::getPalaceLevyTimes100(CivicTypes eCivic) const
+{
+	static const CivicOptionTypes eGovernment = (CivicOptionTypes)GC.getInfoTypeForString("CIVICOPTION_GOVERNMENT");
+	static const CivicTypes eTintir = (CivicTypes)GC.getInfoTypeForString("CIVIC_THRONE_OF_TINTIR");
+	if (eCivic == NO_CIVIC)
+		eCivic = GET_PLAYER(getOwnerINLINE()).getCivics(eGovernment);
+	if (eCivic != eTintir || !isCapital())
+		return 0;
+	return 20 * getYieldRate(YIELD_COMMERCE);
+}
+
+
+int CvCity::getSliderCommerceTimes100() const
+{
+	return 100 * getYieldRate(YIELD_COMMERCE) - getPalaceLevyTimes100();
+}
+
+
+int CvCity::getPalaceLevyProductionTimes100(int iModifier, int iAdministration) const
+{
+	return (int)((__int64)getPalaceLevyTimes100() * iModifier * iAdministration / 1000000);
+}
+
+
+int CvCity::getProductionYieldTimes100() const
+{
+	return 100 * getYieldRate(YIELD_PRODUCTION) +
+		getPalaceLevyProductionTimes100(getBaseYieldRateModifier(YIELD_PRODUCTION),
+			Administration::productionPercent(GET_PLAYER(getOwnerINLINE())));
+}
+
+
+int CvCity::getProductionProcessCommerceTimes100(CommerceTypes eCommerce) const
+{
+	const int iModifier = getProductionToCommerceModifier(eCommerce);
+	if (iModifier == 0 || isUnderBattle())
+		return 0;
+	return getProductionYieldTimes100() * iModifier / 100;
+}
+
+
+int CvCity::getSettlementCouncilsCommerceModifier(CivicTypes eCivic) const
+{
+	static const CivicTypes eCouncils = (CivicTypes)GC.getInfoTypeForString("CIVIC_SETTLEMENT_COUNCILS");
+	if (eCivic != eCouncils || getPopulation() == 0)
+		return 0;
+
+	const CvCity* pCapital = GET_PLAYER(getOwnerINLINE()).getCapitalCity();
+	if (pCapital == this)
+		return 10;
+
+	const CvPlotGroup* pGroup = plot()->getOwnerPlotGroup();
+	return pCapital != NULL && pGroup != NULL && pGroup == pCapital->plot()->getOwnerPlotGroup() ? 10 : 0;
+}
+
+
 int CvCity::getBaseYieldRateModifier(YieldTypes eIndex, int iExtra) const
 {
 	int iModifier;
@@ -8464,7 +8561,11 @@ int CvCity::getBaseYieldRateModifier(YieldTypes eIndex, int iExtra) const
 	}
 
 	iModifier += GET_PLAYER(getOwnerINLINE()).getYieldRateModifier(eIndex);
-
+	if (eIndex == YIELD_COMMERCE)
+	{
+		static const CivicOptionTypes eGovernment = (CivicOptionTypes)GC.getInfoTypeForString("CIVICOPTION_GOVERNMENT");
+		iModifier += getSettlementCouncilsCommerceModifier(GET_PLAYER(getOwnerINLINE()).getCivics(eGovernment));
+	}
 
 	if (isCapital())
 	{
@@ -9293,7 +9394,7 @@ int CvCity::getBaseCommerceRateTimes100(CommerceTypes eIndex) const
 {
 	int iBaseCommerceRate;
 
-	iBaseCommerceRate = getCommerceFromPercent(eIndex, getYieldRate(YIELD_COMMERCE) * 100);
+	iBaseCommerceRate = getCommerceFromPercent(eIndex, getSliderCommerceTimes100());
 
 	iBaseCommerceRate += 100 * ((getSpecialistPopulation() + getNumGreatPeople()) * GET_PLAYER(getOwnerINLINE()).getSpecialistExtraCommerce(eIndex));
 	iBaseCommerceRate += 100 * (getBuildingCommerce(eIndex) + getSpecialistCommerce(eIndex) + getReligionCommerce(eIndex) + getCorporationCommerce(eIndex) + GET_PLAYER(getOwnerINLINE()).getFreeCityCommerce(eIndex));
@@ -9346,10 +9447,7 @@ void CvCity::updateCommerce(CommerceTypes eIndex)
 	else
 	{
 		iNewCommerce = (getBaseCommerceRateTimes100(eIndex) * getTotalCommerceRateModifier(eIndex)) / 100;
-		if (getProductionToCommerceModifier(eIndex) != 0 && !isUnderBattle())
-		{
-			iNewCommerce += getYieldRate(YIELD_PRODUCTION) * getProductionToCommerceModifier(eIndex);
-		}
+		iNewCommerce += getProductionProcessCommerceTimes100(eIndex);
 		if (eIndex == COMMERCE_GOLD) iNewCommerce += 100 * getWorkedPlotGold();
 	}
 
@@ -13331,9 +13429,14 @@ void CvCity::doProduction(bool bAllowNoProduction)
 		return;
 	}
 
-	if (isProduction())
+	const bool bProducing = isProduction();
+	const int iProduction100 = getProductionDifferenceTimes100(getProductionModifier(), isFoodProduction(), bProducing) +
+		m_iPalaceLevyRemainder;
+	m_iPalaceLevyRemainder = iProduction100 % 100;
+
+	if (bProducing)
 	{
-		changeProduction(getCurrentProductionDifference(false, true));
+		changeProduction(iProduction100 / 100);
 		setOverflowProduction(0);
 		setFeatureProduction(0);
 
@@ -13344,7 +13447,7 @@ void CvCity::doProduction(bool bAllowNoProduction)
 	}
 	else
 	{
-		changeOverflowProduction(getCurrentProductionDifference(false, false), getProductionModifier());
+		changeOverflowProduction(iProduction100 / 100, getProductionModifier());
 	}
 }
 
@@ -13946,6 +14049,7 @@ void CvCity::read(FDataStreamBase* pStream)
 	}
 
     if (uiFlag & 32) pStream->Read(&m_iFamineTurns);
+	if (uiFlag & 64) pStream->Read(&m_iPalaceLevyRemainder);
 
 }
 
@@ -13953,7 +14057,7 @@ void CvCity::write(FDataStreamBase* pStream)
 {
 	int iI;
 
-	uint uiFlag=63;
+	uint uiFlag=127;
 	pStream->Write(uiFlag);		// flag for expansion
 
 	pStream->Write(m_iID);
@@ -14209,6 +14313,7 @@ void CvCity::write(FDataStreamBase* pStream)
 	}
 
     pStream->Write(m_iFamineTurns);
+	pStream->Write(m_iPalaceLevyRemainder);
 
 }
 

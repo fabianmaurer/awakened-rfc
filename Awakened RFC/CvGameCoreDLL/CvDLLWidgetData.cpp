@@ -3986,6 +3986,10 @@ void CvDLLWidgetData::parseSelectedHelp(CvWidgetDataStruct &widgetDataStruct, Cv
 			}
 		}
 	}
+	else if (pHeadSelectedUnit != NULL && widgetDataStruct.m_iData1 == -1)
+	{
+		GAMETEXT.setUnitHelp(szBuffer, pHeadSelectedUnit);
+	}
 }
 
 

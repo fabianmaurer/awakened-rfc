@@ -10921,6 +10921,13 @@ int CvPlayerAI::AI_civicValue(CivicTypes eCivic) const
 	if (eCivic == GC.getInfoTypeForString("CIVIC_REPUBLIC"))
 		for (pLoopCity = firstCity(&iLoop); pLoopCity != NULL; pLoopCity = nextCity(&iLoop))
 			iValue += std::max(0, pLoopCity->getSpecialistPopulation() - pLoopCity->getSpecialistCount((SpecialistTypes)GC.getInfoTypeForString("SPECIALIST_SLAVE"))) * 6;
+	if (eCivic == GC.getInfoTypeForString("CIVIC_THRONE_OF_TINTIR") && getCapitalCity() != NULL)
+		// Value the production gained and the slider commerce surrendered.
+		iValue += getCapitalCity()->getPalaceLevyTimes100(eCivic) / 100;
+	if (eCivic == GC.getInfoTypeForString("CIVIC_SETTLEMENT_COUNCILS"))
+		for (pLoopCity = firstCity(&iLoop); pLoopCity != NULL; pLoopCity = nextCity(&iLoop))
+			iValue += 4 * pLoopCity->getBaseYieldRate(YIELD_COMMERCE) *
+				pLoopCity->getSettlementCouncilsCommerceModifier(eCivic) / 100;
 	if (kCivic.isDivineKingshipVariant(getCivilizationType()))
 	{
 		const BuildingTypes eObelisk = (BuildingTypes)GC.getInfoTypeForString("BUILDING_EGYPTIAN_OBELISK");

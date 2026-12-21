@@ -84,7 +84,7 @@ public:
 	void reset(int iID = 0, UnitTypes eUnit = NO_UNIT, PlayerTypes eOwner = NO_PLAYER, bool bConstructorCall = false);
 	void setupGraphical();
 
-	void convert(CvUnit* pUnit);																																	// Exposed to Python
+	void convert(CvUnit* pUnit, int iExperienceCap = -1);																																	// Exposed to Python
 	void kill(bool bDelay, PlayerTypes ePlayer = NO_PLAYER);														// Exposed to Python
 	void captureCombatSlave(const CvUnit& kDefender) const;
 
@@ -110,13 +110,13 @@ public:
 	bool canEnterTerritory(TeamTypes eTeam, bool bIgnoreRightOfPassage = false) const;						// Exposed to Python
 	bool canEnterArea(TeamTypes eTeam, const CvArea* pArea, bool bIgnoreRightOfPassage = false) const;						// Exposed to Python
 	TeamTypes getDeclareWarMove(const CvPlot* pPlot) const;															// Exposed to Python
-	bool canMoveInto(const CvPlot* pPlot, bool bAttack = false, bool bDeclareWar = false, bool bIgnoreLoad = false) const;	// Exposed to Python
+	bool canMoveInto(const CvPlot* pPlot, bool bAttack = false, bool bDeclareWar = false, bool bIgnoreLoad = false, bool bAfterCityBattle = false) const;	// Exposed to Python
 	bool canMoveOrAttackInto(const CvPlot* pPlot, bool bDeclareWar = false) const;								// Exposed to Python
 	bool canMoveThrough(const CvPlot* pPlot) const;																								// Exposed to Python
 	void attack(CvPlot* pPlot, bool bQuick);
 	void attackForDamage(CvUnit *pDefender, int attackerDamageChange, int defenderDamageChange);
 	void fightInterceptor(const CvPlot* pPlot, bool bQuick);
-	void move(CvPlot* pPlot, bool bShow);
+	void move(CvPlot* pPlot, bool bShow, bool bAfterCityBattle = false);
 	bool jumpToNearestValidPlot();																																// Exposed to Python
 
 	bool canAutomate(AutomateTypes eAutomate) const;																							// Exposed to Python
@@ -370,7 +370,7 @@ public:
 	bool isFortifyable() const;																							// Exposed to Python
 	int fortifyModifier() const;																						// Exposed to Python
 
-	int experienceNeeded() const;																						// Exposed to Python
+	int experienceNeeded(int iLevel = -1) const;																						// Exposed to Python
 	int attackXPValue() const;																												// Exposed to Python	
 	int defenseXPValue() const;																												// Exposed to Python	
 	int maxXPValue() const;																														// Exposed to Python	

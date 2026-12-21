@@ -200,13 +200,26 @@ class Barbs:
                         self.foundCity(iIndependent, [x, y, iGameTurn, 0], name,
                                        iGameTurn, 2, con.iArcher, 1)
 
-        def checkFrontierCities(self, iGameTurn):
+        def checkFrontierSpawns(self, iGameTurn):
                 game = gc.getGame()
-                if (geo.base_profile_name() != 'Earth200x110' or iGameTurn <= game.getStartTurn()
-                    or game.isOption(GameOptionTypes.GAMEOPTION_NO_BARBARIANS)
-                    or game.getSorenRandNum(20, 'Barbarian frontier city') != 0):
+                iFirstSpawn = game.getStartTurn() + geo.turns(6) + 1
+                if (geo.base_profile_name() != 'Earth200x110' or iGameTurn < iFirstSpawn
+                    or game.isOption(GameOptionTypes.GAMEOPTION_NO_BARBARIANS)):
                         return
 
+                # The late start also gets time to prepare and a short ramp.
+                iPeak = max(con.i1800BC, iFirstSpawn + geo.turns(10))
+                iChance = 10
+                if iGameTurn < iPeak:
+                        iChance = 5 + 20 * (iGameTurn - iFirstSpawn) // (iPeak - iFirstSpawn)
+                elif iGameTurn <= con.i500AD:
+                        iChance = 25
+                elif iGameTurn < con.i1200AD:
+                        iChance = 10 + 15 * (con.i1200AD - iGameTurn) // (con.i1200AD - con.i500AD)
+                if game.getSorenRandNum(100, 'Barbarian frontier spawn') >= iChance:
+                        return
+
+                bTown = game.getSorenRandNum(2, 'Barbarian frontier spawn type') == 0
                 world = gc.getMap()
                 width = world.getGridWidth()
                 blocked = set()
@@ -223,37 +236,54 @@ class Barbs:
                                 city = item.GetCy()
                                 x, y = city.getX(), city.getY()
                                 radius = 3
-                                if iPlayer == iBarbarian:
+                                if iPlayer == iBarbarian and bTown:
                                         radius = 5
-                                else:
-                                        settlements.append((x, y, city.plot().getArea()))
+                                if iPlayer != iBarbarian and (bTown or teamBarbarian.isAtWar(gc.getPlayer(iPlayer).getTeam())):
+                                        settlements.append(city)
                                 exclusionZones.append((x, y, radius))
                 for x, y, radius in exclusionZones:
                         for dx in range(-radius, radius + 1):
                                 for dy in range(-radius, radius + 1):
                                         blocked.add(((x + dx) % width, y + dy))
 
-                # Try a few settled areas each time so the founding roll stays
-                # cheap even after most of the map has been claimed.
-                for i in range(min(4, len(settlements))):
+                # Keep looking when a settlement has no available frontier.
+                # Share rejected sites so overlapping searches stay cheap.
+                while settlements:
                         iChoice = game.getSorenRandNum(len(settlements), 'Barbarian frontier settlement')
-                        x, y, iArea = settlements.pop(iChoice)
-                        if self.foundFrontierCity(world, x, y, iArea, blocked):
-                                return
+                        city = settlements.pop(iChoice)
+                        tSite = self.frontierSite(world, city.plot(), blocked, bTown)
+                        if tSite is None:
+                                continue
+                        x, y = tSite
+                        if bTown:
+                                pBarbarian.found(x, y)
+                        else:
+                                self.spawnFrontierWarband(x, y)
+                        return
 
-        def foundFrontierCity(self, world, centerX, centerY, iArea, blocked):
+        def frontierSite(self, world, center, blocked, bTown):
                 width = world.getGridWidth()
                 height = world.getGridHeight()
+                centerX, centerY, iArea = center.getX(), center.getY(), center.getArea()
+                iRadius = 6
+                if bTown:
+                        iRadius = 8
                 eBarbarianTeam = TeamTypes(pBarbarian.getTeam())
                 candidates = []
-                for dx in range(-8, 9):
+                for dx in range(-iRadius, iRadius + 1):
                         x = (centerX + dx) % width
-                        for y in range(max(1, centerY - 8), min(height - 1, centerY + 9)):
+                        for y in range(max(1, centerY - iRadius), min(height - 1, centerY + iRadius + 1)):
                                 if (x, y) in blocked:
                                         continue
                                 plot = world.plot(x, y)
-                                if (plot.getArea() != iArea or plot.isWater() or plot.isPeak() or plot.isImpassable()
-                                    or plot.isOwned() or plot.isUnit() or plot.getFortGarrisonOwner() != -1):
+                                if plot.getArea() != iArea:
+                                        continue
+                                if (plot.isWater() or plot.isPeak() or plot.isImpassable() or plot.isOwned()
+                                    or plot.isCity() or plot.isUnit() or plot.getFortGarrisonOwner() != -1):
+                                        blocked.add((x, y))
+                                        continue
+                                if not bTown:
+                                        candidates.append((x, y))
                                         continue
                                 adjacentPlots = [world.plot((x + iDX) % width, y + iDY) for iDX in range(-1, 2)
                                                  for iDY in range(-1, 2) if iDX or iDY]
@@ -262,13 +292,44 @@ class Barbs:
                                 if foodTiles >= 2 and pBarbarian.canFound(x, y):
                                         weight = foodTiles + 2 * int(plot.isFreshWater())
                                         candidates.extend([(x, y)] * weight)
-                if not candidates:
-                        return False
-                iChoice = gc.getGame().getSorenRandNum(len(candidates), 'Barbarian frontier city site')
-                x, y = candidates[iChoice]
-                pBarbarian.found(x, y)
-                city = self.getCity((x, y))
-                return not city.isNone() and city.getOwner() == iBarbarian
+                                else:
+                                        blocked.add((x, y))
+                game = gc.getGame()
+                while candidates:
+                        iChoice = game.getSorenRandNum(len(candidates), 'Barbarian frontier site')
+                        x, y = candidates.pop(iChoice)
+                        if bTown:
+                                return (x, y)
+                        iDistance = world.calculatePathDistance(world.plot(x, y), center)
+                        if 0 <= iDistance <= 9:
+                                return (x, y)
+                return None
+
+        def spawnFrontierWarband(self, x, y):
+                game = gc.getGame()
+                iSize = 1 + game.getSorenRandNum(6, 'Barbarian frontier warband size')
+                iInfantry, iRaider = con.iWarrior, con.iWarrior
+                iSpear = gc.getInfoTypeForString('UNIT_LIGHT_SPEARMAN')
+                if teamBarbarian.isHasTech(con.iBronzeWorking):
+                        iInfantry = con.iAxeman
+                if teamBarbarian.isHasTech(con.iCivilService) and teamBarbarian.isHasTech(con.iMachinery):
+                        iInfantry = con.iMaceman
+                if teamBarbarian.isHasTech(con.iTheWheel):
+                        iRaider = con.iChariot
+
+                if REPORTING_ENABLED:
+                        import GameObserver
+                roster = (iRaider, iInfantry, iSpear, con.iArcher, iInfantry, con.iArcher)
+                for iIndex, iUnit in enumerate(roster[:iSize]):
+                        iRole = UnitAITypes.UNITAI_PILLAGE
+                        if iSize == 6 and iIndex > 0:
+                                iRole = UnitAITypes.UNITAI_ATTACK_CITY
+                        unit = pBarbarian.initUnit(iUnit, x, y, iRole, DirectionTypes.DIRECTION_SOUTH)
+                        if iRole == UnitAITypes.UNITAI_ATTACK_CITY:
+                                unit.setScriptData('RFCMP_FRONTIER_ASSAULT')
+                        if REPORTING_ENABLED:
+                                GameObserver.record_mechanic('scripted_spawn', iBarbarian,
+                                        {'unit': iUnit, 'count': 1, 'x': x, 'y': y, 'region': 'frontier', 'period': 0})
 
 
         def checkHunCampaign(self, iGameTurn):
@@ -423,7 +484,7 @@ class Barbs:
                 lArmy = ((con.iHorseArcher, 4, UnitAITypes.UNITAI_ATTACK_CITY),
                          (con.iHorseArcher, 3, UnitAITypes.UNITAI_PILLAGE),
                          (con.iSwordsman, 3, UnitAITypes.UNITAI_ATTACK_CITY),
-                         (con.iSpearman, 2, UnitAITypes.UNITAI_COUNTER))
+                         (gc.getInfoTypeForString("UNIT_LIGHT_SPEARMAN"), 2, UnitAITypes.UNITAI_COUNTER))
                 if REPORTING_ENABLED:
                     import GameObserver
                 iFlanking1 = gc.getInfoTypeForString("PROMOTION_FLANKING1")

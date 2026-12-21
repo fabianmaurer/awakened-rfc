@@ -1048,7 +1048,7 @@ void CvCityAI::AI_chooseProduction()
 	}
 
 	// if we just captured this city, dont build a unit first
-	if (isOccupation())
+	if (isOccupation() && !isBarbarian())
 	{
 		// pick granary or lighthouse, any duration
 		if (AI_chooseBuilding(BUILDINGFOCUS_FOOD))
@@ -1123,6 +1123,35 @@ void CvCityAI::AI_chooseProduction()
 
 	if (isBarbarian())
 	{
+        int iMelee, iRanged;
+        getBarbarianGarrison(iMelee, iRanged);
+        if (iMelee < 2 || iRanged < 1)
+        {
+            static const int iMeleeCombat = GC.getInfoTypeForString("UNITCOMBAT_MELEE");
+            static const int iArcheryCombat = GC.getInfoTypeForString("UNITCOMBAT_ARCHER");
+            static const int iGunpowderCombat = GC.getInfoTypeForString("UNITCOMBAT_GUN");
+            UnitTypes eBestGuard = NO_UNIT;
+            int iBestCombat = 0;
+            const CvCivilizationInfo& kCivilization = GC.getCivilizationInfo(getCivilizationType());
+            for (int i = 0; i < GC.getNumUnitClassInfos(); ++i)
+            {
+                const UnitTypes eUnit = (UnitTypes)kCivilization.getCivilizationUnits(i);
+                if (eUnit == NO_UNIT)
+                    continue;
+                const CvUnitInfo& kUnit = GC.getUnitInfo(eUnit);
+                const int iCombat = kUnit.getUnitCombatType();
+                const bool bNeeded = (iMelee < 2 && iCombat == iMeleeCombat) ||
+                    (iRanged < 1 && (iCombat == iArcheryCombat || iCombat == iGunpowderCombat));
+                if (bNeeded && kUnit.getCombat() > iBestCombat && canTrain(eUnit))
+                {
+                    eBestGuard = eUnit;
+                    iBestCombat = kUnit.getCombat();
+                }
+            }
+            if (AI_chooseUnit(eBestGuard, UNITAI_CITY_DEFENSE))
+                return;
+        }
+
 		if (!AI_isDefended(plot()->plotCount(PUF_isUnitAIType, UNITAI_ATTACK, -1, getOwnerINLINE()))) // XXX check for other team's units?
 		{
 			if (AI_chooseDefender())
@@ -1152,26 +1181,20 @@ void CvCityAI::AI_chooseProduction()
 			}
 		}
 		
-		bChooseUnit = false;
-		if (GC.getGameINLINE().getSorenRandNum(100, "AI Build Unit Production") > AI_buildUnitProb())
-		{
-			
-			int iBarbarianFlags = 0;
-			iBarbarianFlags |= BUILDINGFOCUS_FOOD;
-			iBarbarianFlags |= BUILDINGFOCUS_PRODUCTION;
-			iBarbarianFlags |= BUILDINGFOCUS_EXPERIENCE;
-			
-			if (AI_chooseBuilding(iBarbarianFlags))
-			{
-				return;
-			}
-			
-			if (AI_chooseBuilding())
-			{
-				return;
-			}
-		}
-		
+        // Fill the local raider quota after garrisons and workers, before buildings.
+        if (kPlayer.AI_totalAreaUnitAIs(pArea, UNITAI_PILLAGE) < iNumCitiesInArea &&
+            AI_chooseUnit(UNITAI_PILLAGE))
+        {
+            return;
+        }
+
+        if (iMelee >= 2 && iRanged >= 1 &&
+            GC.getGameINLINE().getSorenRandNum(100, "AI Build Unit Production") > AI_buildUnitProb() &&
+            AI_chooseBuilding())
+        {
+            return;
+        }
+
 		if (plot()->plotCount(PUF_isUnitAIType, UNITAI_ASSAULT_SEA, -1, getOwnerINLINE()) > 0)
 		{
 			if (AI_chooseUnit(UNITAI_ATTACK_CITY))
@@ -1212,13 +1235,6 @@ void CvCityAI::AI_chooseProduction()
 			}
 		}
 		
-        // Recruit land raiders after the garrison and local needs are covered.
-        if (kPlayer.AI_totalAreaUnitAIs(pArea, UNITAI_PILLAGE) < (iNumCitiesInArea + 1) / 2 &&
-            AI_chooseUnit(UNITAI_PILLAGE))
-        {
-            return;
-        }
-
 		if (AI_chooseUnit())
 		{
 			return;
@@ -5457,7 +5473,7 @@ int CvCityAI::AI_neededDefenders()
 	
 	if (isBarbarian())
 	{
-		iDefenders = 2 + ((getPopulation() - 2) / 7);
+		iDefenders = 3 + ((getPopulation() - 2) / 7);
 		return iDefenders;
 	}
 		

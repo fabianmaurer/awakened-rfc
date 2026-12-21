@@ -246,7 +246,7 @@
 		</UnitClassInfo>
 		<UnitClassInfo>
 			<Type>UNITCLASS_SPEARMAN</Type>
-			<Description>TXT_KEY_UNIT_SPEARMAN</Description>
+			<Description>TXT_KEY_UNIT_ARMORED_SPEARMAN</Description>
 			<iMaxGlobalInstances>-1</iMaxGlobalInstances>
 			<iMaxTeamInstances>-1</iMaxTeamInstances>
 			<iMaxPlayerInstances>-1</iMaxPlayerInstances>

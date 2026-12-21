@@ -46,15 +46,13 @@ confirmation. Multiplayer turn completion uses the normal synchronized command.
 ## Administration and empire size
 
 Administration replaces stability penalties for city count, foreign territory
-and uncontrolled homeland cities. Base capacity is **40 on XL**, otherwise
-**33**. Code of Laws adds **35 base capacity**. Writing, Civil Service, Printing
-Press, Constitution, Radio and Computers each add **20 base capacity**. These
-bonuses add together, reaching +155 with all seven technologies. Eras grant no
-capacity.
-Known starting technologies also count. Civic and wonder percentages add together
-before modifying the technology-adjusted base.
+and uncontrolled homeland cities. Base capacity is **32 on XL**. Writing and Civil
+Service each add **10**, Code of Laws adds **18**, and Printing Press, Constitution,
+Radio and Computers each add **20**. Known starting technologies count toward
+these bonuses. Rome receives **+35 base capacity** from Imperium Romanum. Civic
+and wonder percentages apply to the resulting base.
 
-City effort is `population × (1 + 0.05 × travel time) × (1 + local modifiers)`.
+City effort is `population × (1 + 0.10 × travel time) × (1 + local modifiers)`.
 City administration costs round up to one decimal place after all modifiers; national capacity rounds up to whole points. National effort is the sum of the rounded city costs.
 
 Fractional travel times use **one land movement point**, rising to **two with
@@ -111,14 +109,14 @@ national capacity each; Versailles gives +15%.
 
 | Category | Capacity |
 | --- | --- |
-| Government | Tribal System −25%; Monarchy, Republic, Dictatorship and Democracy 0%. |
+| Government | Tribal System −25%, Throne of Tintir −20%, Settlement Councils −25%; Monarchy, Republic, Dictatorship and Democracy 0%. |
 | Legitimacy | Despotism −10%, Theocratic Legitimacy +10%, Plutocracy −10%, Nationalism 0%, Rule of Law +20%. |
 | Economy | Self-sufficiency 0%, Slavery 0%, Serfdom +10%, Planned Economy −20%, Market Economy 0%. |
 | Military | Warrior Society −10%, Naval Warfare 0%, Feudal Retinues +10%, Professional Army +10%, Conscription −10%. |
 | Religion | All 0%; religion changes local effort instead. |
 
-Civilization-specific variants replace the generic value: **Pharaonic Kingship,
-Divine Kingship 0%**, **Horde −10%**.
+Civilization-specific variants replace the generic value: **Pharaonic Kingship −10%**,
+**Divine Kingship 0%**, **Horde −10%**.
 
 State religion reduces effort by 5%, each foreign religion adds 10%. Without a
 state religion there is no religious adjustment. Tolerance removes both effects;
@@ -153,11 +151,14 @@ visibility. The tooltip names known protectors.
 
 The tribute type is fixed when signing. A tributary can offer to change it
 through diplomacy. AI hegemons weigh their attitude and their need for the new
-payment. In peacetime the AI requires a hegemon with at least 150% of the
-tributary's military power. Each reference turn beyond six adds five percentage
-points to that requirement. Travel uses the fastest route from a hegemon city
-to the tributary's capital, with access through both countries. Roads, harbors and
-transport technologies can shorten that journey. The AI needs a usable route.
+payment. In peacetime the AI generally requires a hegemon with at least 150% of
+the tributary's military power. The tributary's leader can adjust this threshold
+and demand better relations. Each reference turn beyond six adds ten percentage
+points, with a maximum journey of fourteen turns. Travel uses the fastest route
+from a hegemon city to the tributary's capital. Roads, harbors and transport
+technologies can shorten it. In wartime, the AI requires at least 125% of its
+power and a lead in war success worth a city capture. More independent leaders
+can require a larger lead.
 
 All levies are due on the same tenth turn. Two turns before payment, the
 tributary sees the quota and how much it could currently deliver. Gold uses
@@ -472,10 +473,10 @@ reach and the workable city radius are unchanged.
 ## India and the Huna invasion
 
 Around **AD 500**, one barbarian Huna army enters Punjab east of the mountains:
-**seven horse archers, three swordsmen and two spearmen** (12 units). India receives a warning
+**seven horse archers, three swordsmen and two light spearmen** (12 units). India receives a warning
 three turns earlier (around AD 450). Three horse archers are assigned to pillage;
 the other cavalry and the swordsmen are assigned to attack cities, supported by
-spearmen. The assault troops continue selecting reachable Indian cities after
+light spearmen. The assault troops continue selecting reachable Indian cities after
 conquest, advancing in groups of at least three while retaining a city defender
 and their normal healing and attack-odds checks. This behavior applies only to
 the Huna invasion. All seven horse archers receive **Flanking I and II**, raising their
@@ -588,15 +589,18 @@ farther sideways, and gain cover until pinned. They deal quarter damage
 in melee.
 
 At the game-turn boundary, a new battle starts with approach fire. Then it
-resolves up to four rounds, each with a fire phase followed by shock.
+resolves up to three rounds, each with fire followed by shock. Formations
+rebalance between rounds without pausing playback.
 Fire can break units before melee. Unanswered damage hurts morale more
 than a blow returned to the same enemy. Nearby units share some of the loss.
-Eligible units recover some morale each round. A unit that breaks leaves
-the fighting for the rest of the battle.
+Barbarians enter battle with 10% less starting morale. Eligible units recover
+some morale each round. A unit that breaks leaves the fighting for the rest
+of the battle.
 
 A side can withdraw together after heavy casualties or scatter in a rout.
-Routed troops can take further losses. The attacking winner advances onto
-the tile and can capture its city.
+When one army retreats, eligible cavalry and ranged units in the opposing
+formation can each land one half-strength strike before the survivors move.
+The attacking winner advances onto the tile and can capture its city.
 
 The strength bar shows the army split from unit stats, deployment, health,
 and morale. Each visible active battle has its own bar above the tile.
@@ -623,14 +627,31 @@ remain until workers clear it with Iron Working.
 
 The 3000 BC start includes Independent Uruk at `(77, 38)`, population 4, with a Granary, Barracks, Walls, Monument and two defending Archers. Babylon keeps its start at `(76, 40)`; the mod's one-tile minimum city exclusion allows both cities to coexist. Uruk's Independent faction starts at peace with Babylon, overriding random initial wars; later wars remain possible, and Uruk must be acquired through normal gameplay. Shushan to the east is founded as a Barbarian city.
 
-After the opening turn, both XL starts have a 5% chance each game turn to
-attempt to found one Barbarian frontier town. The game tries up to four
-existing settlements and looks for fertile, unclaimed land within eight tiles
-on the same landmass. A new town must be at least four tiles from any city
-and six tiles from the nearest Barbarian town. Capital sites and Bilsk's
-spawn site have a one-tile buffer. The founding roll respects No Barbarians.
-Towns get the usual starting garrison. Shushan and Bilsk retain their
-historical spawns.
+Both XL starts have a 12-turn grace period for Barbarian frontier spawns.
+Afterward the per-turn chance rises from 5% to 25% by the turn for roughly
+1800 BC. The 800 BC start ramps up over 20 turns after its grace period.
+The chance stays at 25% until the turn for roughly AD 500, then falls to 10%
+by roughly AD 1200 and stays there.
+Each attempt has an equal chance to roll a town or a warband. The game checks
+settlements in random order for a site for the chosen result. No Barbarians
+disables both results.
+
+Towns need fertile, unclaimed land within eight tiles on the same landmass.
+A town must be at least four tiles from any city and six tiles from the nearest
+Barbarian town. Capital sites and Bilsk's spawn site have a one-tile buffer.
+Towns get the usual starting garrison and take names from nearby peoples.
+
+Warbands appear on empty, unclaimed land four to six tiles from a settlement
+at war with the Barbarians, with a land route to it. They roll one to six
+units with equal odds. Smaller bands pillage. A six-unit band sends five units
+against cities and one to pillage. Warbands use light spearmen and archers for
+support. Their main infantry advances from warriors to axemen with Bronze
+Working, then to macemen with Civil Service and Machinery. Barbarian cities
+train light spearmen and macemen. Their roster excludes heavy spearmen,
+pikemen, heavy swordsmen and siege engines.
+After a conquest, the new owner uses its usual renaming rules, then its
+map name or city-name list. Shushan and Bilsk retain their historical names
+at founding.
 
 Heroic Gesture and Great Mediator cannot make peace with Natives, Celts,
 Independents or Barbarians, including through their apply/click callbacks.
@@ -698,12 +719,14 @@ The added branches can increase the total cost of researching an era.
 
 | Technology | Prerequisites | Unlocks |
 | --- | --- | --- |
-| Militia | Hunting | Light Spearman, an inexpensive counter to cavalry that requires no metal |
+| Hunting | None | Light Spearman, an inexpensive counter to cavalry that requires no metal |
+| Bronze Working | Mining | Armored Spearman |
 | Mounted Warfare | Horseback Riding | Light Cavalry, or Horse Archers for the Mongols and Xiongnu. Carthage keeps Numidian Cavalry. |
 | Armorsmithing | Feudalism, Iron Working, and Metal Casting | Heavy Swordsman, a strong infantry line unit that requires iron |
 | Siegecraft | Engineering | Trebuchets and Castles, including Spain's Citadel |
 | Chivalry | Guilds and Horseback Riding | Knights and the mounted replacements previously unlocked by Guilds |
-| Jurisprudence | Code of Laws | Courthouses and their civilization replacements |
+| Jurisprudence | Code of Laws | Courthouses and their civilization replacements except the Ziggurat |
+| Priesthood | Meditation or Polytheism | Ziggurat |
 | Hydraulics | Mathematics | Aqueducts, their civilization replacements, and the Hanging Gardens. Required for Engineering. |
 | Maritime Trade | Sailing | Harbors, their civilization replacements, and the Great Lighthouse. Required for Compass. |
 
@@ -957,9 +980,9 @@ each qualifying building or worked improvement.
 
 For Egypt, Tribal System is called **Pharaonic Kingship** and Despotism is
 called **Divine Kingship**, in every era. Pharaonic Kingship grants +1 production
-from farms and per slave specialist, with medium civic upkeep. It replaces the
-unit production bonus, research penalty and administration penalty of Tribal
-System. Under Divine Kingship, each assigned priest in a city with an Egyptian
+from farms and per slave specialist, with medium civic upkeep and −10%
+administrative capacity. It replaces Tribal System's unit production bonus,
+research penalty and capacity modifier. Under Divine Kingship, each assigned priest in a city with an Egyptian
 Obelisk grants +1 happiness, capped at +2 per city. This replaces the happiness
 from palaces and monuments. Obelisks do not become obsolete while the civic is
 active: all effects and construction remain available after Calendar.
@@ -977,6 +1000,8 @@ ruler as embodying divine authority.
 | **Tribal System** | None | None | +20% production for all units; -20% research; -25% administration capacity. |
 | **Monarchy** | Monarchy | Medium | Capital buildings give +1 culture and +1 commerce each. Capital world wonders give +1 happiness in all cities, capped at +3, including obsolete wonders. Enables inheritance events. Special espionage towards other monarchies. |
 | **Republic** | Code of Laws | Medium | Assigned non-slave specialists consume 1 less food. Free specialists and settled Great People are excluded. |
+| **Throne of Tintir** | Babylonia, XL 3000 BC | Low | Converts 20% of the capital's commerce into production before slider allocation. Fractional production carries forward. −20% administrative capacity. |
+| **Settlement Councils** | Harappa, XL 3000 BC | None | +10% commerce in each city connected to the capital, including the capital itself. −25% administrative capacity. |
 | **Dictatorship** | Fascism | High | +20% production; no war weariness; -2 happiness in every city. |
 | **Democracy** | Democracy | High | +2 happiness in every city; +1 commerce per assigned or free specialist. Civics remain manually selectable. Every five turns (ten on XL), a 10% election roll may change one non-government column. Leaving adds two turns to normal revolution anarchy. |
 
@@ -1056,7 +1081,7 @@ and also benefit later Mongolia. Modu's unit-building preference rises from
 enemy power threshold rises from 120% to 140%. Their starting army consists of
 **eight Horse Archers, four Light Spearmen and two Archers**. Six Horse
 Archers are assigned to city attacks and two to pillaging. The Huns also
-start with Militia, one Settler and two Workers.
+start with one Settler and two Workers.
 
 The Mongol birth army includes six Keshiks, two Horse Archers, two Crossbowmen,
 one Longbowman, two Pikemen and two Catapults. The Pikemen provide a front line
@@ -1142,7 +1167,7 @@ When Islam is first founded in **any Arabian city**, Arabia automatically joins 
 
 AI founders join with an **85%** chance when unaffiliated, **25%** when following another religion, and **100%** when already Islamic. Human founders outside Arabia receive an owner-addressed decision; its effects are synchronized.
 
-Suppression expels Islam from the founder's cities and raises a barbarian army of **10 units** near its holy city: **2 Longbowmen, 3 Swordsmen, 3 Camel Archers and 2 Catapults**. The army cannot move that turn. Arabia instead adopts the Islamic cause and converts its cities, receiving **population-scaled recruitment packages (see below) for each newly converted city**, including its subsequent birth flips during the rally. If Arabia has not established a city, this rally waits until it does. Arabia has **20 turns from the rally** to conquer Islam's holy city militarily. It receives no full-event benefits before that capture; a timely capture starts the full event with its normal duration. Failure retains the converted cities, adopted civics and troops but grants no full event. During the rally, Arabia automatically declares total war on the holy city's current non-Islamic owner, overriding temporary peace treaties while respecting permanent peace and vassal relationships. Ownership is checked every turn, including changes before Arabia appears. If another country holding the holy city is Islamic, that country receives the full event instead and Arabia's rally ends. AI targeting prioritizes the holy city while its owner is at war with Arabia. This does not grant the full event's wars against met civilizations or peace-lock rules.
+Suppression expels Islam from the founder's cities and raises a barbarian army of **10 units** near its holy city: **2 Longbowmen, 3 Axemen, 3 Camel Archers and 2 Light Spearmen**. The army cannot move that turn. Arabia instead adopts the Islamic cause and converts its cities, receiving **population-scaled recruitment packages (see below) for each newly converted city**, including its subsequent birth flips during the rally. If Arabia has not established a city, this rally waits until it does. Arabia has **20 turns from the rally** to conquer Islam's holy city militarily. It receives no full-event benefits before that capture; a timely capture starts the full event with its normal duration. Failure retains the converted cities, adopted civics and troops but grants no full event. During the rally, Arabia automatically declares total war on the holy city's current non-Islamic owner, overriding temporary peace treaties while respecting permanent peace and vassal relationships. Ownership is checked every turn, including changes before Arabia appears. If another country holding the holy city is Islamic, that country receives the full event instead and Arabia's rally ends. AI targeting prioritizes the holy city while its owner is at war with Arabia. This does not grant the full event's wars against met civilizations or peace-lock rules.
 
 The event lasts **300 calendar years plus 10 turns**. The calendar duration is converted once into an expiry turn, then the extra turns are added (normally AD 620 to AD 1020, 40 turns). During the event:
 
@@ -1808,8 +1833,12 @@ per tile; 0 disables it. This change is intended for new games.
 
 ## Barbarian town raids
 
-Barbarian towns recruit land pillagers and coastal towns can train pirate
-ships. Capturing or razing a town cuts off the units it would have trained.
+Barbarian towns need at least two melee defenders and one archer or gunpowder
+defender before they can construct buildings. They only build structures that
+improve city defense, military training or military production. After garrisons
+and workers, towns recruit toward one pillager per Barbarian town on the
+landmass. Coastal towns can train pirate ships. Capturing or razing a town
+cuts off the units it would have trained.
 Wildlife still spawns in the wilderness, and the European Hun and Indian Huna
 invasions still follow their historical schedules.
 

@@ -1,22 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Civ4GameText xmlns="http://www.firaxis.com">
   <TEXT>
-    <Tag>TXT_KEY_TECH_MILITIA</Tag>
-    <English>Militia</English>
-    <French>Milice</French>
-    <German>Miliz</German>
-    <Italian>Milizia</Italian>
-    <Spanish>Milicia</Spanish>
-  </TEXT>
-  <TEXT>
-    <Tag>TXT_KEY_TECH_MILITIA_PEDIA</Tag>
-    <English>Local levies can defend settlements with simple spears.</English>
-    <French>Les lev&#233;es locales d&#233;fendent les colonies avec de simples lances.</French>
-    <German>&#214;rtliche Aufgebote verteidigen Siedlungen mit einfachen Speeren.</German>
-    <Italian>Le leve locali difendono gli insediamenti con semplici lance.</Italian>
-    <Spanish>Las levas locales defienden los asentamientos con lanzas sencillas.</Spanish>
-  </TEXT>
-  <TEXT>
     <Tag>TXT_KEY_TECH_MOUNTED_WARFARE</Tag>
     <English>Mounted Warfare</English>
     <French>Guerre &#224; cheval</French>
@@ -175,5 +159,13 @@
     <German>H&#228;fen und Leuchtt&#252;rme erleichtern den Warentransport zwischen K&#252;stenst&#228;dten.</German>
     <Italian>Porti e fari facilitano il trasporto di merci tra le citt&#224; costiere.</Italian>
     <Spanish>Los puertos y los faros facilitan el transporte de mercanc&#237;as entre ciudades costeras.</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_UNIT_ARMORED_SPEARMAN</Tag>
+    <English>Armored Spearman</English>
+    <French>Lancier en armure</French>
+    <German>Gepanzerter Speerk&#228;mpfer</German>
+    <Italian>Lanciere corazzato</Italian>
+    <Spanish>Lancero acorazado</Spanish>
   </TEXT>
 </Civ4GameText>

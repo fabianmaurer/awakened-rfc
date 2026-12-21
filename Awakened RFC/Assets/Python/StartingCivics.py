@@ -48,6 +48,12 @@ PROFILES = {
 }
 
 DEFAULTS = ("TRIBAL_SYSTEM", "DESPOTISM", "SELF_SUFFICIENCY", "WARRIOR_SOCIETY", "ANCESTOR_CULT")
+# Opening governments specific to the XL 3000 BC scenario.
+GOVERNMENTS_3000BC = {
+    "CIVILIZATION_BABYLONIA": "THRONE_OF_TINTIR",
+    "CIVILIZATION_HARAPPA": "SETTLEMENT_COUNCILS",
+    "CIVILIZATION_CHINA": "TRIBAL_SYSTEM",
+}
 # The nine civilizations present in the 800 BC start. Later births retain
 # their usual profiles; these choices are shared with the selection preview.
 PROFILES_800BC = {
@@ -86,6 +92,8 @@ FALLBACKS = (
 
 def getProfile(civType, startTurn):
     profile = PROFILES.get(civType, DEFAULTS)
+    if startTurn == 0 and civType in GOVERNMENTS_3000BC:
+        return (GOVERNMENTS_3000BC[civType],) + profile[1:]
     if startTurn == 211 and civType in ("CIVILIZATION_EGYPT", "CIVILIZATION_CARTHAGE",
                                        "CIVILIZATION_ABBASID", "CIVILIZATION_FATIMID", "CIVILIZATION_UMAYYAD"):
         return ("MONARCHY", "DESPOTISM", "SERFDOM", "WARRIOR_SOCIETY", "STATE_RELIGION")

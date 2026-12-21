@@ -2523,8 +2523,8 @@ bool CvPlot::canBuild(BuildTypes eBuild, PlayerTypes ePlayer, bool bTestVisible)
 	{
 		return false;
 	}
-	if ((eBuild == GC.getInfoTypeForString("BUILD_HUNTING_GROUNDS") || eBuild == GC.getInfoTypeForString("BUILD_DEEP_ARCHIVE")) &&
-		(ePlayer == NO_PLAYER || GET_PLAYER(ePlayer).getCivilizationType() != GC.getInfoTypeForString("CIVILIZATION_ESKIMO")))
+	CivilizationTypes eCivilization = (ePlayer == NO_PLAYER) ? NO_CIVILIZATION : GET_PLAYER(ePlayer).getCivilizationType();
+	if (!GC.getBuildInfo(eBuild).isAllowedForCivilization(eCivilization))
 		return false;
 
     if (eBuild == GC.getInfoTypeForString("BUILD_DRAIN_MARSH"))
@@ -7448,6 +7448,17 @@ void CvPlot::setPlotGroup(PlayerTypes ePlayer, CvPlotGroup* pNewValue)
 		if (ePlayer == getOwnerINLINE())
 		{
 			updatePlotGroupBonus(true);
+		}
+		if (pCity != NULL && pCity->getOwnerINLINE() == ePlayer)
+		{
+			CvPlayer& kPlayer = GET_PLAYER(ePlayer);
+			if (kPlayer.isCivic((CivicTypes)GC.getInfoTypeForString("CIVIC_SETTLEMENT_COUNCILS")))
+			{
+				if (pCity->isCapital())
+					kPlayer.updateCommerce();
+				else
+					pCity->updateCommerce();
+			}
 		}
 	}
 }

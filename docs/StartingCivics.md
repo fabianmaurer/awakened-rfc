@@ -5,6 +5,22 @@ plus the non-playable Byzantine Empire in the 600 AD scenario. Profiles apply to
 players at scenario initialization and at a later civilization's initial spawn.
 They do not overwrite civic choices every turn or when loading a save.
 
+## XL 3000 BC governments
+
+Babylonia starts with **Throne of Tintir / Thron von Tintir**. It has low upkeep,
+reduces administrative capacity by 20%, and converts 20% of the capital's
+commerce into production before the sliders divide the remaining commerce.
+For example, 12 commerce becomes 9.60 commerce and 2.40 base production.
+Fractional production carries forward until it can add a whole hammer to the
+build queue. Direct gold, research, culture and espionage bypass the levy.
+
+Harappa starts with **Settlement Councils / Siedlungsräte**. It has no upkeep,
+reduces administrative capacity by 25%, and gives +10% commerce in each city
+connected to the capital, including the capital itself. Each government replaces
+Tribal System for its civilization throughout this scenario.
+
+China and Magadha start with Tribal System.
+
 ## Preferred profiles
 
 Rome's starting profile uses the standard Republic and Warrior Society.
@@ -20,7 +36,7 @@ Gottkönigtum** and Slavery in 3000 BC.
 The 3000 BC map removes the marble deposit at (69,35) as a small starting-position
 reduction, retaining stone at (68,33) and the existing food and other resources.
 The Egyptian government variant grants +1 production from farms and +1 production
-per slave specialist, with medium civic upkeep. It replaces the generic Tribal
+per slave specialist, with medium civic upkeep and −10% administrative capacity. It replaces the generic Tribal
 System's unit production bonus, research penalty and maintenance penalties.
 Its civic ID and technology requirement remain unchanged. The AI values its
 farm and slave production and actual upkeep. Despotism is displayed as

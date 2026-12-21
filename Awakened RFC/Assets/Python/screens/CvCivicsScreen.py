@@ -66,6 +66,7 @@ class CvCivicsScreen:
 			}
 
 		self.iActivePlayer = -1
+		self.civicIds = []
 
 		self.m_paeCurrentCivics = []
 		self.m_paeDisplayCivics = []
@@ -77,6 +78,7 @@ class CvCivicsScreen:
 	def setActivePlayer(self, iPlayer):
 
 		self.iActivePlayer = iPlayer
+		self.civicIds = CivicNames.listedCivics(iPlayer)
 		activePlayer = gc.getPlayer(iPlayer)
 
 		self.m_paeCurrentCivics = []
@@ -143,7 +145,7 @@ class CvCivicsScreen:
 		activePlayer = gc.getPlayer(self.iActivePlayer)
 		screen = self.getScreen()
 		
-		for j in range(gc.getNumCivicInfos()):
+		for j in self.civicIds:
 
 			if (gc.getCivicInfo(j).getCivicOptionType() == iCivicOption):										
 				screen.setState(self.getCivicsButtonName(j), self.m_paeCurrentCivics[iCivicOption] == j)
@@ -158,7 +160,13 @@ class CvCivicsScreen:
 					screen.hide(self.getCivicsButtonName(j))
 								
 	# Will draw the radio buttons (and revolution)
-	def drawAllButtons(self):				
+	def drawAllButtons(self):
+		screen = self.getScreen()
+		# The debug player picker can leave widgets belonging to the previous player.
+		for j in range(gc.getNumCivicInfos()):
+			if j not in self.civicIds:
+				screen.deleteWidget(self.getCivicsButtonName(j))
+				screen.deleteWidget(self.getCivicsTextName(j))
 
 		for i in range(gc.getNumCivicOptionInfos()):
 		
@@ -171,7 +179,7 @@ class CvCivicsScreen:
 
 			fY += self.TEXT_MARGIN
 			
-			for j in range(gc.getNumCivicInfos()):
+			for j in self.civicIds:
 				if (gc.getCivicInfo(j).getCivicOptionType() == i):										
 					fY += 2 * self.TEXT_MARGIN
 					screen.addCheckBoxGFC(self.getCivicsButtonName(j), CivicNames.button(j, self.iActivePlayer), ArtFileMgr.getInterfaceArtInfo("BUTTON_HILITE_SQUARE").getPath(), fX + self.BUTTON_SIZE/2, fY, self.BUTTON_SIZE, self.BUTTON_SIZE, WidgetTypes.WIDGET_GENERAL, -1, -1, ButtonStyles.BUTTON_STYLE_LABEL)

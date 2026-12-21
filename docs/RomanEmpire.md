@@ -1,6 +1,7 @@
 # Rome in Awakened RFC
 
-Rome starts with Imperium Romanum, a special Golden Age that grants +100%
+Imperium Romanum gives Rome +35 base administrative capacity at all times.
+Rome starts with a special Golden Age that grants +100%
 production for military land units, Settlers and Workers, +20% administrative
 capacity and +20 stability. It ends permanently when Rome reaches the Medieval
 era or its effective stability, including the bonus, falls below zero. On XL
@@ -17,8 +18,8 @@ overload penalties and collapse rules apply, so overextension can bring down
 the empire once the Golden Age ends.
 
 When projected administrative effort approaches capacity, AI Rome prioritizes
-Code of Laws and its prerequisites. It can do so after Imperium Romanum ends.
-Code of Laws grants the same +35 base capacity to every civilization.
+Code of Laws and its prerequisites. It can do so after the special Golden Age ends.
+Code of Laws grants the same +18 base capacity to every civilization.
 
 On both XL starts, the Roman birth area ends at mainland Italy's southern tip.
 Sicilian settlements keep their owners when Rome appears. Rome's wars with
@@ -28,7 +29,7 @@ AI Rome gives extra weight to Carthage and Byzantion when choosing wars, land
 targets and naval landings. It also prioritizes the Carthaginian capital if
 Carthage settles elsewhere.
 
-During Imperium Romanum, AI Rome can prepare limited wars for Carthage from
+During its special Golden Age, AI Rome can prepare limited wars for Carthage from
 300 BC, the Aegean from 200 BC and Lower Egypt from 150 BC. It considers nearby
 cities it has discovered, the defender's strength and attitude, and its own
 army and transport routes. It prepares one new campaign at a time through the

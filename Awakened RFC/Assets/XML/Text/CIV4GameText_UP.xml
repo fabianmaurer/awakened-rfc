@@ -102,11 +102,11 @@
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_UP_ROM2</Tag>
-		<English>Starts with a special golden age which ends when the empire becomes unstable or the medieval age is reached.</English>
-		<French>Commence par un &#226;ge d'or sp&#233;cial qui prend fin si l'empire devient instable ou atteint le Moyen &#194;ge.</French>
-		<German>Beginnt mit einem besonderen Goldenen Zeitalter, das endet, wenn das Reich instabil wird oder das Mittelalter erreicht.</German>
-		<Italian>Inizia con un'et&#224; dell'oro speciale che termina se l'impero diventa instabile o raggiunge il Medioevo.</Italian>
-		<Spanish>Comienza con una edad de oro especial que termina si el imperio se vuelve inestable o llega a la Edad Media.</Spanish>
+		<English>+35 base administrative capacity. Starts in a special golden age that ends with instability or the Medieval Era.</English>
+		<French>+35 &#224; la capacit&#233; administrative de base. L'&#226;ge d'or initial prend fin avec l'instabilit&#233; ou au Moyen &#194;ge.</French>
+		<German>+35 Basis-Verwaltungskapazit&#228;t. Das Goldene Zeitalter zu Beginn endet bei Instabilit&#228;t oder im Mittelalter.</German>
+		<Italian>+35 alla capacit&#224; amministrativa di base. L'et&#224; dell'oro iniziale termina con l'instabilit&#224; o nel Medioevo.</Italian>
+		<Spanish>+35 a la capacidad administrativa base. La edad de oro inicial termina con la inestabilidad o al llegar a la Edad Media.</Spanish>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_UP_JAP</Tag>

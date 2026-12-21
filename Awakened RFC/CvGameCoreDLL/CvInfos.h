@@ -2623,6 +2623,7 @@ public:
 	int getRoute() const;				// Exposed to Python
 	DllExport int getEntityEvent() const;				// Exposed to Python
 	DllExport int getMissionType() const;				// Exposed to Python
+	bool isAllowedForCivilization(int iCivilization) const;	// Exposed to Python
 	void setMissionType(int iNewType);
 
 	bool isKill() const;				// Exposed to Python

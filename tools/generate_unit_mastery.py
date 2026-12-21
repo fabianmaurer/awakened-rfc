@@ -80,13 +80,9 @@ STAT_EFFECTS = {
     # TXT_KEY_LAND_BATTLE_STAT_ARMOUR and TXT_KEY_LAND_BATTLE_STAT_PENETRATION
     'BATTLE_ARMOR': ('{n:+d} [ICON_ARMOUR]',) * len(LANGS),
     'BATTLE_PENETRATION': ('{n:+d} [ICON_PENETRATION]',) * len(LANGS),
-    # TXT_KEY_LAND_BATTLE_PROFILE_ACCURACY, _COVER and _REACH
-    'BATTLE_ACCURACY': tuple('{n:+d} ' + name for name in
-                             ('Accuracy', 'Précision', 'Präzision', 'Precisione', 'Precisión')),
-    'BATTLE_COVER': tuple('{n:+d} ' + name for name in
-                          ('Cover', 'Couvert', 'Deckung', 'Copertura', 'Cobertura')),
-    'BATTLE_REACH': tuple('{n:+d} ' + name for name in
-                          ('Reach', 'Portée', 'Reichweite', 'Portata', 'Alcance')),
+    # TXT_KEY_LAND_BATTLE_STAT_ACCURACY and TXT_KEY_LAND_BATTLE_STAT_COVER
+    'BATTLE_ACCURACY': ('{n:+d} [ICON_ACCURACY]',) * len(LANGS),
+    'BATTLE_COVER': ('{n:+d} [ICON_COVER]',) * len(LANGS),
     # TXT_KEY_PROMOTION_BOMBARD_TEXT
     'BOMBARD': ('{n:+d}% City Bombard Damage', 'Dégâts bombardement {n:+d}%',
                 '{n:+d}% Stadtbombardierungsschaden', '{n:+d}% di danno da bombardamento sulla città',
@@ -175,11 +171,15 @@ def effects(reward):
     return list(zip(reward[::2], reward[1::2]))
 
 
-def describe(reward, lang):
+def describe(reward, lang, unit):
     phrases = GERMAN_PHRASES if lang == 'German' else PHRASES
     lines = []
     for effect, value in effects(reward):
-        if effect in STAT_EFFECTS:
+        if effect == 'BATTLE_REACH':
+            # TXT_KEY_LAND_BATTLE_STAT_FLANKING_REACH and _RANGED_REACH
+            icon = {'EGYPT_WARCHARIOT': 'FLANKING_REACH', 'HORSE_ARCHER': 'RANGED_REACH'}[unit]
+            template = '{n:+d} [ICON_' + icon + ']'
+        elif effect in STAT_EFFECTS:
             template = STAT_EFFECTS[effect][LANGS.index(lang)]
         else:
             template = phrases[effect]
@@ -292,7 +292,7 @@ def main():
             details = {}
             for lang in LANGS:
                 lines = [IMPROVES[lang].format(unit=names.get(lang) or en)]
-                lines.extend('- ' + line for line in describe(reward, lang))
+                lines.extend('- ' + line for line in describe(reward, lang, suffix))
                 details[lang] = '[NEWLINE]'.join(lines)
                 stage_help[lang].append(titles[lang] + '[NEWLINE]' + details[lang])
             texts.append((stage_key + '_HELP', details))
