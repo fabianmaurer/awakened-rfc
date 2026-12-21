@@ -1,0 +1,401 @@
+{
+  "UNIT_WARRIOR": {
+    "text": "CIV4GameText_WarriorPromotions.xml",
+    "promotions": {
+      "WARRIOR_TATTOOS": {"ai": 10, "button": "PROMOTION_COMBAT1"},
+      "WARRIOR_CAMOUFLAGE": {"ai": 9, "button": "PROMOTION_GUERILLA1", "requires": "WARRIOR_TATTOOS"},
+      "WARRIOR_HERBS": {
+        "ai": 8,
+        "button": "PROMOTION_MEDIC1",
+        "stats": {"iEnemyHealChange": 5, "iNeutralHealChange": 5, "iFriendlyHealChange": 5}
+      },
+      "WARRIOR_HEALER": {"ai": 9, "button": "PROMOTION_MEDIC2", "requires": "WARRIOR_HERBS", "stats": {"iSameTileHealChange": 5}},
+      "WARRIOR_CLUB": {"ai": 10, "button": "PROMOTION_SHOCK"},
+      "WARRIOR_SPIKES": {"ai": 9, "button": "PROMOTION_CHARGE", "requires": "WARRIOR_CLUB"},
+      "WARRIOR_SHIELD": {"ai": 11, "button": "Art/Interface/Buttons/Promotions/DefensiveDrill.dds"},
+      "WARRIOR_DEFLECTION": {"ai": 9, "button": "PROMOTION_COVER", "requires": "WARRIOR_SHIELD"},
+      "WARRIOR_LEGENDARY": {
+        "ai": 20,
+        "button": "PROMOTION_COMBAT1",
+        "required_count": 2,
+        "from": ["WARRIOR_CAMOUFLAGE", "WARRIOR_HEALER", "WARRIOR_SPIKES", "WARRIOR_DEFLECTION"]
+      }
+    },
+    "exclusive": [["WARRIOR_CLUB", "WARRIOR_SHIELD"]],
+    "model": {
+      "suffix": "_promotion",
+      "art_tags": ["ART_DEF_UNIT_WARRIOR", "ART_DEF_UNIT_WARRIOR_ASIAN", "ART_DEF_UNIT_WARRIOR_GRECO_ROMAN", "ART_DEF_UNIT_WARRIOR_MIDDLE_EAST", "ART_DEF_UNIT_WARRIOR_SOUTH_AMERICA"],
+      "layers": {
+        "paint": ["WARRIOR_TATTOOS", "WARRIOR_CAMOUFLAGE"],
+        "weapon": ["WARRIOR_SHIELD", "WARRIOR_CLUB", "WARRIOR_SPIKES"],
+        "healer": ["WARRIOR_HEALER"],
+        "legendary": ["WARRIOR_LEGENDARY"]
+      },
+      "families": [
+        {"first": 0, "vary": "paint"},
+        {"first": 3, "vary": "paint", "weapon": "WARRIOR_SHIELD", "animation": "Art/Units/Swordsman/WarriorShield.kfm"},
+        {"first": 6, "vary": "paint", "healer": "WARRIOR_HEALER"},
+        {"first": 9, "vary": "paint", "weapon": "WARRIOR_SHIELD", "healer": "WARRIOR_HEALER", "animation": "Art/Units/Swordsman/WarriorShield.kfm"},
+        {"first": 12, "vary": "paint", "weapon": "WARRIOR_CLUB", "animation": "Art/Units/Axeman/WarriorAxeman.kfm"},
+        {"first": 15, "vary": "paint", "weapon": "WARRIOR_CLUB", "healer": "WARRIOR_HEALER", "animation": "Art/Units/Axeman/WarriorAxeman.kfm"},
+        {"first": 18, "vary": "paint", "weapon": "WARRIOR_SPIKES", "animation": "Art/Units/Axeman/WarriorAxeman.kfm"},
+        {"first": 21, "vary": "paint", "weapon": "WARRIOR_SPIKES", "healer": "WARRIOR_HEALER", "animation": "Art/Units/Axeman/WarriorAxeman.kfm"},
+        {"first": 24, "vary": "paint", "legendary": "WARRIOR_LEGENDARY"},
+        {"first": 27, "vary": "paint", "legendary": "WARRIOR_LEGENDARY", "weapon": "WARRIOR_SHIELD", "animation": "Art/Units/Swordsman/WarriorShield.kfm"},
+        {"first": 30, "vary": "paint", "legendary": "WARRIOR_LEGENDARY", "healer": "WARRIOR_HEALER"},
+        {"first": 33, "vary": "paint", "legendary": "WARRIOR_LEGENDARY", "weapon": "WARRIOR_SHIELD", "healer": "WARRIOR_HEALER", "animation": "Art/Units/Swordsman/WarriorShield.kfm"},
+        {"first": 36, "vary": "paint", "legendary": "WARRIOR_LEGENDARY", "weapon": "WARRIOR_CLUB", "animation": "Art/Units/Axeman/WarriorAxeman.kfm"},
+        {"first": 39, "vary": "paint", "legendary": "WARRIOR_LEGENDARY", "weapon": "WARRIOR_CLUB", "healer": "WARRIOR_HEALER", "animation": "Art/Units/Axeman/WarriorAxeman.kfm"},
+        {"first": 42, "vary": "paint", "legendary": "WARRIOR_LEGENDARY", "weapon": "WARRIOR_SPIKES", "animation": "Art/Units/Axeman/WarriorAxeman.kfm"},
+        {"first": 45, "vary": "paint", "legendary": "WARRIOR_LEGENDARY", "weapon": "WARRIOR_SPIKES", "healer": "WARRIOR_HEALER", "animation": "Art/Units/Axeman/WarriorAxeman.kfm"}
+      ]
+    }
+  },
+  "UNIT_SCOUT": {
+    "promotions": {
+      "SCOUT_TRAILS": {"title": ["Trail Reading", "Lecture des pistes", "Fährtenlesen", "Lettura delle tracce", "Lectura de rastros"], "ai": 10, "button": "PROMOTION_GUERILLA1", "stats": {"iVisibilityChange": 1}},
+      "SCOUT_RIDGES": {"title": ["High Passes", "Cols élevés", "Passkundig", "Valichi montani", "Pasos de montaña"], "ai": 12, "button": "PROMOTION_GUERILLA2", "stats": {"bHillsDoubleMove": 1}, "requires": "SCOUT_TRAILS"},
+      "SCOUT_CACHES": {"title": ["Supply Caches", "Caches de vivres", "Proviantverstecke", "Scorte nascoste", "Depósitos de víveres"], "ai": 10, "button": "PROMOTION_WOODSMAN1", "stats": {"iNeutralHealChange": 5}},
+      "SCOUT_HIDE": {"title": ["Hidden Camps", "Camps dissimulés", "Getarnte Rastplätze", "Accampamenti nascosti", "Campamentos ocultos"], "ai": 12, "button": "PROMOTION_WOODSMAN2", "battle": {"cover": 1, "armor": 1}, "requires": "SCOUT_CACHES"},
+      "SCOUT_PATROL": {"title": ["Long Patrol", "Patrouille lointaine", "Fernspäher", "Pattuglia a lungo raggio", "Patrulla de largo alcance"], "ai": 16, "button": "PROMOTION_SENTRY", "battle": {"cover": 1}, "stats": {"iEnemyHealChange": 5}, "required_count": 1, "from": ["SCOUT_PACEMAKERS", "SCOUT_AMBUSH"]},
+      "SCOUT_PACEMAKERS": {"title": ["Forced March", "Marche forcée", "Eilmarsch", "Marcia forzata", "Marcha forzada"], "ai": 14, "button": "PROMOTION_GUERILLA3", "stats": {"iMovesChange": 1}, "requires": "SCOUT_RIDGES"},
+      "SCOUT_AMBUSH": {"title": ["Ambush Sense", "Instinct du guet-apens", "Gespür für Hinterhalte", "Fiuto per le imboscate", "Instinto para las emboscadas"], "ai": 14, "button": "PROMOTION_WOODSMAN3", "battle": {"attack": 1}, "stats": {"iFriendlyHealChange": 5}, "requires": "SCOUT_HIDE"}
+    }
+  },
+  "UNIT_EXPLORER": {
+    "promotions": {
+      "EXPLORER_SURVEY": {"title": ["Land Survey", "Reconnaissance du terrain", "Geländekunde", "Ricognizione del terreno", "Reconocimiento del terreno"], "ai": 10, "button": "PROMOTION_GUERILLA1", "stats": {"iVisibilityChange": 1}},
+      "EXPLORER_EXPEDITION": {"title": ["Expedition Pace", "Rythme d’expédition", "Marschreserve", "Ritmo di spedizione", "Ritmo de expedición"], "ai": 12, "button": "PROMOTION_GUERILLA2", "stats": {"iMovesChange": 1}, "requires": "EXPLORER_SURVEY"},
+      "EXPLORER_LANDMARKS": {"title": ["Safe Routes", "Itinéraires sûrs", "Sichere Wege", "Itinerari sicuri", "Rutas seguras"], "ai": 10, "button": "PROMOTION_WOODSMAN1", "battle": {"armor": 1}},
+      "EXPLORER_WATCH": {"title": ["Camp Watch", "Garde du camp", "Lagerwache", "Guardia al campo", "Guardia del campamento"], "ai": 12, "button": "PROMOTION_WOODSMAN2", "battle": {"cover": 1}, "requires": "EXPLORER_LANDMARKS"},
+      "EXPLORER_RESUPPLY": {"title": ["Expedition Leader", "Chef d’expédition", "Expeditionsführer", "Capospedizione", "Jefe de expedición"], "ai": 16, "button": "PROMOTION_COMBAT3", "battle": {"cover": 1}, "stats": {"iSameTileHealChange": 5}, "required_count": 2, "from": ["EXPLORER_EXPEDITION", "EXPLORER_WATCH", "EXPLORER_EXTRACTION"]},
+      "EXPLORER_ESCORT": {"title": ["Escort Drill", "Exercice d’escorte", "Geleitschutz", "Addestramento di scorta", "Ejercicios de escolta"], "ai": 10, "button": "PROMOTION_DRILL1", "battle": {"attack": 1}},
+      "EXPLORER_EXTRACTION": {"title": ["Fighting Evacuation", "Évacuation sous le feu", "Rückendeckung", "Evacuazione sotto il fuoco", "Evacuación bajo fuego"], "ai": 12, "button": "PROMOTION_DRILL2", "battle": {"penetration": 1}, "stats": {"iEnemyHealChange": 5}, "requires": "EXPLORER_ESCORT"}
+    }
+  },
+  "UNIT_ARCTIC_HUNTER": {
+    "promotions": {
+      "ARCTIC_HUNTER_TRACKS": {"title": ["Snow Tracking", "Pistage dans la neige", "Fährten im Schnee", "Tracce sulla neve", "Rastreo en la nieve"], "ai": 10, "button": "PROMOTION_GUERILLA1", "stats": {"iVisibilityChange": 1}},
+      "ARCTIC_HUNTER_SHELTER": {"title": ["Snow Shelters", "Abris de neige", "Schneelager", "Ripari di neve", "Refugios de nieve"], "ai": 12, "button": "PROMOTION_GUERILLA2", "stats": {"iNeutralHealChange": 5, "iEnemyHealChange": 5}, "requires": "ARCTIC_HUNTER_TRACKS"},
+      "ARCTIC_HUNTER_HUNT": {"title": ["Hunting Stance", "Posture de chasse", "Jagd aus der Deckung", "Postura di caccia", "Postura de caza"], "ai": 10, "button": "PROMOTION_DRILL1", "battle": {"cover": 1}},
+      "ARCTIC_HUNTER_AMBUSH": {"title": ["Silent Approach", "Approche silencieuse", "Anpirschen", "Avvicinamento silenzioso", "Avance silencioso"], "ai": 12, "button": "PROMOTION_DRILL2", "battle": {"accuracy": 1}, "requires": "ARCTIC_HUNTER_HUNT"},
+      "ARCTIC_HUNTER_TRAVERSE": {"title": ["Polar Veteran", "Vétéran polaire", "Polarerprobt", "Veterano polare", "Veterano polar"], "ai": 16, "button": "PROMOTION_COMBAT3", "battle": {"armor": 1}, "stats": {"iNeutralHealChange": 5}, "required_count": 1, "from": ["ARCTIC_HUNTER_ICE_ROUTES", "ARCTIC_HUNTER_KILL_SHOT"]},
+      "ARCTIC_HUNTER_ICE_ROUTES": {"title": ["Ice Routes", "Pistes de glace", "Wege übers Eis", "Percorsi sul ghiaccio", "Rutas de hielo"], "ai": 14, "button": "PROMOTION_GUERILLA3", "stats": {"iMoveDiscountChange": 1}, "requires": "ARCTIC_HUNTER_SHELTER"},
+      "ARCTIC_HUNTER_KILL_SHOT": {"title": ["Vital Shot", "Tir aux points vitaux", "Gezielter Schuss", "Tiro ai punti vitali", "Tiro a puntos vitales"], "ai": 14, "button": "PROMOTION_DRILL3", "battle": {"penetration": 1, "attack": 1}, "requires": "ARCTIC_HUNTER_AMBUSH"}
+    }
+  },
+  "UNIT_AXEMAN": {
+    "units": ["UNIT_SUMERIAN_VULTURE", "UNIT_NATIVE_AMERICA_DOG_SOLDIER"],
+    "promotions": {
+      "AXEMAN_HOOK": {"title": ["Shield Hook", "Crochetage du bouclier", "Schild aufreißen", "Aggancio dello scudo", "Enganche de escudos"], "ai": 10, "button": "PROMOTION_COMBAT1", "battle": {"penetration": 1}},
+      "AXEMAN_HEW": {"title": ["Overhead Hew", "Coup de haut", "Hieb von oben", "Fendente dall’alto", "Tajo descendente"], "ai": 12, "button": "PROMOTION_COMBAT2", "battle": {"attack": 1}, "requires": "AXEMAN_HOOK"},
+      "AXEMAN_GUARD": {"title": ["Haft Guard", "Garde au manche", "Abwehr mit dem Axtstiel", "Parata con il manico", "Parada con el astil"], "ai": 10, "button": "PROMOTION_DRILL1", "battle": {"armor": 1}},
+      "AXEMAN_RELIEF": {"title": ["Close Guard", "Garde rapprochée", "Enge Deckung", "Guardia stretta", "Guardia cerrada"], "ai": 12, "button": "PROMOTION_DRILL2", "battle": {"cover": 1}, "requires": "AXEMAN_GUARD"},
+      "AXEMAN_GRIPS": {"title": ["Dress Wounds", "Pansement des plaies", "Wundversorgung", "Medicazione delle ferite", "Cura de heridas"], "ai": 9, "button": "PROMOTION_MEDIC1", "stats": {"iFriendlyHealChange": 5, "iNeutralHealChange": 5}},
+      "AXEMAN_VETERAN": {"title": ["Veteran Axeman", "Combattant à la hache aguerri", "Erfahrener Axtkämpfer", "Combattente con ascia veterano", "Guerrero con hacha veterano"], "ai": 16, "button": "PROMOTION_COMBAT3", "battle": {"attack": 1, "armor": 1}, "required_count": 2, "from": ["AXEMAN_HEW", "AXEMAN_RELIEF", "AXEMAN_FIELD_CARE"]},
+      "AXEMAN_FIELD_CARE": {"title": ["Field Care", "Soins de campagne", "Feldpflege", "Cure sul campo", "Cuidados de campaña"], "ai": 11, "button": "PROMOTION_MEDIC2", "stats": {"iSameTileHealChange": 5}, "requires": "AXEMAN_GRIPS"}
+    }
+  },
+  "UNIT_ADENA_WOODLAND_WARRIOR": {
+    "units": ["UNIT_AZTEC_JAGUAR", "UNIT_INCAN_QUECHUA"],
+    "promotions": {
+      "ADENA_WOODLAND_WARRIOR_APPROACH": {"title": ["Stalking Approach", "Approche à couvert", "Anschleichen", "Avvicinamento furtivo", "Avance sigiloso"], "ai": 10, "button": "PROMOTION_WOODSMAN1", "battle": {"cover": 1}},
+      "ADENA_WOODLAND_WARRIOR_RAID": {"title": ["Forest Raid", "Raid forestier", "Überfall im Wald", "Incursione nei boschi", "Incursión en el bosque"], "ai": 12, "button": "PROMOTION_WOODSMAN2", "battle": {"woods_attack": 1}, "requires": "ADENA_WOODLAND_WARRIOR_APPROACH"},
+      "ADENA_WOODLAND_WARRIOR_PASSES": {"title": ["Ridge Paths", "Sentiers de crête", "Auf Höhenpfaden", "Sentieri di cresta", "Senderos de cresta"], "ai": 10, "button": "PROMOTION_GUERILLA1", "stats": {"bHillsDoubleMove": 1}},
+      "ADENA_WOODLAND_WARRIOR_FORAGE": {"title": ["Wild Forage", "Cueillette sauvage", "Leben aus dem Land", "Raccolta selvatica", "Recolección silvestre"], "ai": 12, "button": "PROMOTION_GUERILLA2", "stats": {"iNeutralHealChange": 5, "iEnemyHealChange": 5}, "requires": "ADENA_WOODLAND_WARRIOR_PASSES"},
+      "ADENA_WOODLAND_WARRIOR_WARPARTY": {"title": ["Woodland Veteran", "Vétéran des bois", "Walderprobt", "Veterano dei boschi", "Veterano del bosque"], "ai": 16, "button": "PROMOTION_COMBAT3", "battle": {"woods_attack": 1}, "stats": {"iPillageChange": 15}, "required_count": 1, "from": ["ADENA_WOODLAND_WARRIOR_AMBUSH", "ADENA_WOODLAND_WARRIOR_BACKTRAILS"]},
+      "ADENA_WOODLAND_WARRIOR_AMBUSH": {"title": ["Woodland Ambush", "Embuscade en forêt", "Waldhinterhalt", "Imboscata nel bosco", "Emboscada en el bosque"], "ai": 14, "button": "PROMOTION_WOODSMAN3", "battle": {"woods_attack": 1, "penetration": 1}, "requires": "ADENA_WOODLAND_WARRIOR_RAID"},
+      "ADENA_WOODLAND_WARRIOR_BACKTRAILS": {"title": ["Hidden Trails", "Sentiers cachés", "Verborgene Pfade", "Sentieri nascosti", "Senderos ocultos"], "ai": 14, "button": "PROMOTION_GUERILLA3", "stats": {"iMoveDiscountChange": 1}, "requires": "ADENA_WOODLAND_WARRIOR_FORAGE"}
+    }
+  },
+  "UNIT_LIGHT_SPEARMAN": {
+    "units": ["UNIT_ZULU_IMPI"],
+    "promotions": {
+      "LIGHT_SPEARMAN_SCREEN": {"title": ["Skirmish Screen", "Écran de tirailleurs", "Plänklerschirm", "Schermo di schermagliatori", "Pantalla de hostigadores"], "ai": 10, "button": "PROMOTION_DRILL1", "battle": {"cover": 1}},
+      "LIGHT_SPEARMAN_PROBE": {"title": ["Probing Thrusts", "Coups de sonde", "Schnelle Stöße", "Affondi di saggio", "Estocadas de tanteo"], "ai": 12, "button": "PROMOTION_DRILL2", "battle": {"attack": 1}, "requires": "LIGHT_SPEARMAN_SCREEN"},
+      "LIGHT_SPEARMAN_RUN": {"title": ["Counterguard", "Garde de riposte", "Abwehrhaltung", "Guardia di risposta", "Guardia de respuesta"], "ai": 10, "button": "PROMOTION_FLANKING1", "battle": {"armor": 1}},
+      "LIGHT_SPEARMAN_EYES": {"title": ["Countercharge", "Contre-charge", "Gegenstoß", "Controcarica", "Contraataque"], "ai": 12, "button": "PROMOTION_FLANKING2", "battle": {"mounted_attack": 1}, "requires": "LIGHT_SPEARMAN_RUN"},
+      "LIGHT_SPEARMAN_RELAYS": {"title": ["Veteran Skirmisher", "Tirailleur aguerri", "Erfahrener Plänkler", "Schermagliatore veterano", "Hostigador veterano"], "ai": 16, "button": "PROMOTION_COMBAT3", "battle": {"cover": 1}, "stats": {"iFriendlyHealChange": 5}, "required_count": 2, "from": ["LIGHT_SPEARMAN_PROBE", "LIGHT_SPEARMAN_EYES", "LIGHT_SPEARMAN_LOOKOUT"]},
+      "LIGHT_SPEARMAN_CROSS_COUNTRY": {"title": ["Cross-Country Running", "Course en terrain varié", "Geländelauf", "Corsa campestre", "Carrera campo a través"], "ai": 10, "button": "PROMOTION_GUERILLA1", "stats": {"iMoveDiscountChange": 1}},
+      "LIGHT_SPEARMAN_LOOKOUT": {"title": ["Advance Watch", "Guet avancé", "Auf Vorposten", "Vedetta avanzata", "Vigía de avanzada"], "ai": 12, "button": "PROMOTION_GUERILLA2", "stats": {"iVisibilityChange": 1}, "requires": "LIGHT_SPEARMAN_CROSS_COUNTRY"}
+    }
+  },
+  "UNIT_SPEARMAN": {
+    "units": ["UNIT_MAYA_HOLKAN", "UNIT_PERSIA_IMMORTAL", "UNIT_GREEK_PHALANX"],
+    "promotions": {
+      "SPEARMAN_BRACE": {"title": ["Grounded Spears", "Lances calées", "Speere gegen Reiter", "Lance puntate a terra", "Lanzas afianzadas"], "ai": 10, "button": "PROMOTION_DRILL1", "battle": {"mounted_attack": 2}},
+      "SPEARMAN_COUNTER": {"title": ["Counterthrust", "Contre-pointe", "Stoß in die Lücke", "Contrattacco di punta", "Contraestocada"], "ai": 12, "button": "PROMOTION_DRILL2", "battle": {"penetration": 1}, "requires": "SPEARMAN_BRACE"},
+      "SPEARMAN_GAPS": {"title": ["Closed Gaps", "Rangs resserrés", "Schild an Schild", "File serrate", "Filas cerradas"], "ai": 10, "button": "PROMOTION_CITY_GARRISON1", "battle": {"cover": 1}},
+      "SPEARMAN_GATES": {"title": ["Gate Watch", "Garde des portes", "Wache am Stadttor", "Guardia delle porte", "Guardia de las puertas"], "ai": 12, "button": "PROMOTION_CITY_GARRISON2", "battle": {"city_cover": 1}, "requires": "SPEARMAN_GAPS"},
+      "SPEARMAN_CARE": {"title": ["Steadfast Defense", "Défense tenace", "Standhafte Abwehr", "Difesa tenace", "Defensa firme"], "ai": 16, "button": "PROMOTION_COMBAT3", "battle": {"mounted_attack": 1, "cover": 1}, "required_count": 2, "from": ["SPEARMAN_COUNTER", "SPEARMAN_GATES", "SPEARMAN_CARE_FILES"]},
+      "SPEARMAN_DRESSING": {"title": ["Wound Dressing", "Pansement", "Wundverband", "Fasciatura", "Vendaje"], "ai": 9, "button": "PROMOTION_MEDIC1", "stats": {"iFriendlyHealChange": 5, "iNeutralHealChange": 5}},
+      "SPEARMAN_CARE_FILES": {"title": ["Care for the Ranks", "Soins dans les rangs", "Verwundete bergen", "Cura dei ranghi", "Auxilio en las filas"], "ai": 11, "button": "PROMOTION_MEDIC2", "stats": {"iSameTileHealChange": 5}, "requires": "SPEARMAN_DRESSING"}
+    }
+  },
+  "UNIT_SWORDSMAN": {
+    "units": ["UNIT_ROME_PRAETORIAN", "UNIT_CELTIC_GALLIC_WARRIOR"],
+    "promotions": {
+      "SWORDSMAN_LADDERS": {"title": ["Street Drill", "Exercice en rue", "Häuserkampf", "Addestramento in strada", "Ejercicio en calles"], "ai": 10, "button": "PROMOTION_CITY_RAIDER1", "battle": {"city_attack": 1}},
+      "SWORDSMAN_BREACH": {"title": ["Barricade Fighting", "Combat aux barricades", "Kampf an der Bresche", "Combattimento alle barricate", "Combate en barricadas"], "ai": 12, "button": "PROMOTION_CITY_RAIDER2", "battle": {"city_attack": 1, "cover": 1}, "requires": "SWORDSMAN_LADDERS"},
+      "SWORDSMAN_POINT": {"title": ["Point Control", "Travail de la pointe", "Spitzenführung", "Controllo della punta", "Control de la punta"], "ai": 10, "button": "PROMOTION_DRILL1", "battle": {"penetration": 1}},
+      "SWORDSMAN_RIPOSTE": {"title": ["Parry and Riposte", "Parade et riposte", "Parade und Gegenstoß", "Parata e risposta", "Parada y réplica"], "ai": 12, "button": "PROMOTION_DRILL2", "battle": {"attack": 1}, "requires": "SWORDSMAN_POINT"},
+      "SWORDSMAN_RATIONS": {"title": ["March Rations", "Rations de marche", "Marschverpflegung", "Razioni da marcia", "Raciones de marcha"], "ai": 9, "button": "PROMOTION_MEDIC1", "stats": {"iFriendlyHealChange": 5, "iNeutralHealChange": 5}},
+      "SWORDSMAN_RESERVE": {"title": ["Veteran Swordsman", "Épéiste aguerri", "Erfahrener Schwertkämpfer", "Spadaccino veterano", "Espadachín veterano"], "ai": 16, "button": "PROMOTION_COMBAT3", "battle": {"attack": 1}, "stats": {"iEnemyHealChange": 5}, "required_count": 2, "from": ["SWORDSMAN_BREACH", "SWORDSMAN_RIPOSTE", "SWORDSMAN_BIVOUAC"]},
+      "SWORDSMAN_BIVOUAC": {"title": ["Assault Bivouac", "Bivouac d’assaut", "Lager vor der Stadt", "Bivacco d’assalto", "Vivac de asalto"], "ai": 11, "button": "PROMOTION_MEDIC2", "stats": {"iEnemyHealChange": 5, "iSameTileHealChange": 5}, "requires": "SWORDSMAN_RATIONS"}
+    }
+  },
+  "UNIT_HEAVY_SWORDSMAN": {
+    "promotions": {
+      "HEAVY_SWORDSMAN_VISORS": {"title": ["Guarded Advance", "Avance à couvert", "Gedeckter Vormarsch", "Avanzata protetta", "Avance protegido"], "ai": 10, "button": "PROMOTION_CITY_GARRISON1", "battle": {"cover": 1}},
+      "HEAVY_SWORDSMAN_OVERLAP": {"title": ["Braced Guard", "Garde fermée", "Fester Stand", "Guardia serrata", "Guardia firme"], "ai": 12, "button": "PROMOTION_CITY_GARRISON2", "battle": {"armor": 1, "cover": 1}, "requires": "HEAVY_SWORDSMAN_VISORS"},
+      "HEAVY_SWORDSMAN_GRIP": {"title": ["Half-Sword Grip", "Demi-épée", "Halbschwert", "Mezza spada", "Media espada"], "ai": 10, "button": "PROMOTION_COMBAT1", "battle": {"penetration": 1}},
+      "HEAVY_SWORDSMAN_PRESS": {"title": ["Close Press", "Pression rapprochée", "Nahkampfdrill", "Pressione ravvicinata", "Presión a corta distancia"], "ai": 12, "button": "PROMOTION_COMBAT2", "battle": {"attack": 1}, "requires": "HEAVY_SWORDSMAN_GRIP"},
+      "HEAVY_SWORDSMAN_VANGUARD": {"title": ["Armoured Vanguard", "Avant-garde cuirassée", "Gepanzerte Vorhut", "Avanguardia corazzata", "Vanguardia acorazada"], "ai": 16, "button": "PROMOTION_DRILL4", "battle": {"armor": 1, "city_attack": 1}, "required_count": 1, "from": ["HEAVY_SWORDSMAN_BULWARK", "HEAVY_SWORDSMAN_GRAPPLE"]},
+      "HEAVY_SWORDSMAN_BULWARK": {"title": ["Hold the Breach", "Tenir la brèche", "Bresche halten", "Tenere la breccia", "Sostener la brecha"], "ai": 14, "button": "PROMOTION_CITY_GARRISON3", "battle": {"city_cover": 2}, "requires": "HEAVY_SWORDSMAN_OVERLAP"},
+      "HEAVY_SWORDSMAN_GRAPPLE": {"title": ["Grappling in Armour", "Lutte en armure", "Ringen in Rüstung", "Lotta in armatura", "Lucha con armadura"], "ai": 14, "button": "PROMOTION_COMBAT3", "battle": {"penetration": 2, "cover": -1}, "requires": "HEAVY_SWORDSMAN_PRESS"}
+    }
+  },
+  "UNIT_MACEMAN": {
+    "units": ["UNIT_JAPAN_SAMURAI", "UNIT_VIKING_BESERKER"],
+    "promotions": {
+      "MACEMAN_BREAKER": {"title": ["Armour Breaker", "Brise-armure", "Rüstung knacken", "Spaccacorazze", "Rompearmaduras"], "ai": 10, "button": "PROMOTION_COMBAT1", "battle": {"penetration": 1}},
+      "MACEMAN_FOLLOW": {"title": ["Follow-Through", "Prolongement du coup", "Durchgezogener Hieb", "Colpo passante", "Golpe de arrastre"], "ai": 12, "button": "PROMOTION_COMBAT2", "battle": {"attack": 1}, "requires": "MACEMAN_BREAKER"},
+      "MACEMAN_PUSH": {"title": ["Shock Files", "Files de choc", "Stoßtrupp", "File d’urto", "Filas de choque"], "ai": 10, "button": "PROMOTION_CITY_RAIDER1", "battle": {"city_attack": 1}},
+      "MACEMAN_STORM": {"title": ["Strongpoint Drill", "Combat aux points fortifiés", "Sturm auf Engstellen", "Combattimento ai capisaldi", "Combate en puntos fortificados"], "ai": 12, "button": "PROMOTION_CITY_RAIDER2", "battle": {"city_attack": 1}, "requires": "MACEMAN_PUSH"},
+      "MACEMAN_RALLY": {"title": ["Iron Resolve", "Volonté de fer", "Eiserner Wille", "Volontà di ferro", "Voluntad de hierro"], "ai": 16, "button": "PROMOTION_DRILL4", "battle": {"penetration": 1}, "stats": {"iNeutralHealChange": 5}, "required_count": 1, "from": ["MACEMAN_CRUSH", "MACEMAN_GATE"]},
+      "MACEMAN_CRUSH": {"title": ["Crushing Blow", "Coup écrasant", "Wuchtschlag", "Colpo devastante", "Golpe demoledor"], "ai": 14, "button": "PROMOTION_COMBAT3", "battle": {"attack": 2, "cover": -1}, "requires": "MACEMAN_FOLLOW"},
+      "MACEMAN_GATE": {"title": ["Gate Assault", "Assaut de la porte", "Torsturm", "Assalto alla porta", "Asalto a la puerta"], "ai": 14, "button": "PROMOTION_CITY_RAIDER3", "battle": {"city_attack": 1, "armor": 1}, "requires": "MACEMAN_STORM"}
+    }
+  },
+  "UNIT_PIKEMAN": {
+    "units": ["UNIT_HOLY_ROMAN_LANDSKNECHT", "UNIT_VIJ_UNIQUE"],
+    "promotions": {
+      "PIKEMAN_HEDGE": {"title": ["Pike Hedge", "Haie de piques", "Pikenwall", "Siepe di picche", "Erizo de picas"], "ai": 10, "button": "PROMOTION_DRILL1", "battle": {"mounted_attack": 2}},
+      "PIKEMAN_LOWER": {"title": ["Low Pike Guard", "Garde basse", "Piken senken", "Guardia bassa di picche", "Guardia baja de picas"], "ai": 12, "button": "PROMOTION_DRILL2", "battle": {"penetration": 1}, "requires": "PIKEMAN_HEDGE"},
+      "PIKEMAN_TURN": {"title": ["Wheel in Ranks", "Conversion en rangs", "Schwenk im Gleichschritt", "Rotazione in formazione", "Giro en formación"], "ai": 10, "button": "PROMOTION_GUERILLA1", "stats": {"iMoveDiscountChange": 1}},
+      "PIKEMAN_DISPERSE": {"title": ["Open Ranks", "Rangs ouverts", "Aufgelockerte Reihen", "File aperte", "Filas abiertas"], "ai": 12, "button": "PROMOTION_GUERILLA2", "battle": {"cover": 1}, "requires": "PIKEMAN_TURN"},
+      "PIKEMAN_RALLY": {"title": ["Pike Veteran", "Piquier aguerri", "Erfahrener Pikenier", "Picchiere veterano", "Piquero veterano"], "ai": 16, "button": "PROMOTION_COMBAT3", "battle": {"armor": 1}, "stats": {"iFriendlyHealChange": 5}, "required_count": 1, "from": ["PIKEMAN_CHECK", "PIKEMAN_REDEPLOY"]},
+      "PIKEMAN_CHECK": {"title": ["Check the Charge", "Briser la charge", "Reitersturm abfangen", "Arrestare la carica", "Frenar la carga"], "ai": 14, "button": "PROMOTION_DRILL3", "battle": {"mounted_attack": 1, "armor": 1}, "requires": "PIKEMAN_LOWER"},
+      "PIKEMAN_REDEPLOY": {"title": ["Relief in Rotation", "Relève par roulement", "Gestaffelte Ablösung", "Avvicendamento a turni", "Relevo escalonado"], "ai": 14, "button": "PROMOTION_GUERILLA3", "battle": {"cover": 1}, "stats": {"bAlwaysHeal": 1}, "requires": "PIKEMAN_DISPERSE"}
+    }
+  },
+  "UNIT_ARCHER": {
+    "units": ["UNIT_MALI_SKIRMISHER", "UNIT_BABYLON_BOWMAN"],
+    "promotions": {
+      "ARCHER_LOOSE": {"title": ["Quick Loose", "Tir rapide", "Schnelle Schussfolge", "Tiro rapido", "Disparo rápido"], "ai": 10, "button": "PROMOTION_DRILL1", "battle": {"attack": 1}},
+      "ARCHER_AIM": {"title": ["Aimed Volleys", "Salves ajustées", "Gezielte Salven", "Raffiche mirate", "Descargas precisas"], "ai": 12, "button": "PROMOTION_DRILL2", "battle": {"accuracy": 1}, "requires": "ARCHER_LOOSE"},
+      "ARCHER_HIDE": {"title": ["Concealed Stands", "Postes dissimulés", "Verdeckte Stellung", "Postazioni nascoste", "Puestos ocultos"], "ai": 10, "button": "PROMOTION_CITY_GARRISON1", "battle": {"cover": 1}},
+      "ARCHER_WATCH": {"title": ["Wall Watch", "Guet des remparts", "Wache auf der Mauer", "Guardia delle mura", "Guardia de muralla"], "ai": 12, "button": "PROMOTION_CITY_GARRISON2", "battle": {"city_cover": 1}, "requires": "ARCHER_HIDE"},
+      "ARCHER_SIGNALS": {"title": ["Veteran Bowman", "Archer aguerri", "Erfahrener Bogenschütze", "Arciere veterano", "Arquero veterano"], "ai": 16, "button": "PROMOTION_COMBAT3", "battle": {"accuracy": 1, "cover": 1}, "required_count": 2, "from": ["ARCHER_AIM", "ARCHER_WATCH", "ARCHER_RELIEF"]},
+      "ARCHER_DRESSING": {"title": ["Dress Arrow Wounds", "Soigner les blessures de flèche", "Pfeilwunden versorgen", "Curare le ferite da freccia", "Curar heridas de flecha"], "ai": 9, "button": "PROMOTION_MEDIC1", "stats": {"iFriendlyHealChange": 5, "iNeutralHealChange": 5}},
+      "ARCHER_RELIEF": {"title": ["Relief Watch", "Relève de garde", "Wachablösung", "Cambio della guardia", "Relevo de guardia"], "ai": 11, "button": "PROMOTION_MEDIC2", "stats": {"iSameTileHealChange": 5}, "requires": "ARCHER_DRESSING"}
+    }
+  },
+  "UNIT_LONGBOWMAN": {
+    "promotions": {
+      "LONGBOWMAN_FLIGHT": {"title": ["Flight Shooting", "Tir de distance", "Weitschuss", "Tiro di gittata", "Tiro de alcance"], "ai": 10, "button": "PROMOTION_DRILL1", "battle": {"reach": 1}},
+      "LONGBOWMAN_HEAVY": {"title": ["High Arc", "Tir en cloche", "Schuss im hohen Bogen", "Tiro a parabola alta", "Tiro en arco alto"], "ai": 12, "button": "PROMOTION_DRILL2", "battle": {"reach": 2, "attack": -1}, "requires": "LONGBOWMAN_FLIGHT"},
+      "LONGBOWMAN_STAKES": {"title": ["Sheltered Line", "Ligne abritée", "Gedeckte Schützenlinie", "Linea al riparo", "Línea a cubierto"], "ai": 10, "button": "PROMOTION_CITY_GARRISON1", "battle": {"cover": 1}},
+      "LONGBOWMAN_WALL": {"title": ["Wall Positions", "Postes de rempart", "Schützen auf der Mauer", "Postazioni sulle mura", "Posiciones en muralla"], "ai": 12, "button": "PROMOTION_CITY_GARRISON2", "battle": {"city_cover": 1}, "requires": "LONGBOWMAN_STAKES"},
+      "LONGBOWMAN_VOLLEY": {"title": ["Master Bowman", "Maître archer", "Erfahrener Langbogenschütze", "Maestro arciere", "Maestro arquero"], "ai": 16, "button": "PROMOTION_COMBAT3", "battle": {"penetration": 1, "cover": 1}, "required_count": 1, "from": ["LONGBOWMAN_DISTANT_VOLLEY", "LONGBOWMAN_WALL_FIRE"]},
+      "LONGBOWMAN_DISTANT_VOLLEY": {"title": ["Distant Harassment", "Harcèlement lointain", "Störfeuer auf Distanz", "Tiro di disturbo a distanza", "Hostigamiento a distancia"], "ai": 14, "button": "PROMOTION_DRILL3", "battle": {"reach": 1, "cover": 1}, "requires": "LONGBOWMAN_HEAVY"},
+      "LONGBOWMAN_WALL_FIRE": {"title": ["Close-Range Volley", "Salve à bout portant", "Salve aus kurzer Distanz", "Salva a bruciapelo", "Descarga a corta distancia"], "ai": 14, "button": "PROMOTION_CITY_GARRISON3", "battle": {"attack": 2, "reach": -1}, "requires": "LONGBOWMAN_WALL"}
+    }
+  },
+  "UNIT_CROSSBOWMAN": {
+    "units": ["UNIT_CHINA_CHOKONU", "UNIT_BEN_UNIQUE"],
+    "promotions": {
+      "CROSSBOWMAN_SPAN": {"title": ["Spanning Drill", "Exercice d’armement", "Rasch spannen", "Addestramento al caricamento", "Ejercicio de tensado"], "ai": 10, "button": "PROMOTION_DRILL1", "battle": {"attack": 1}},
+      "CROSSBOWMAN_ROTATE": {"title": ["Rotating Files", "Files alternées", "Schießen im Wechsel", "File alternate", "Filas alternas"], "ai": 12, "button": "PROMOTION_DRILL2", "battle": {"accuracy": 1}, "requires": "CROSSBOWMAN_SPAN"},
+      "CROSSBOWMAN_MANTLET": {"title": ["Mantlet Cover", "Abri de mantelet", "Hinter der Deckung", "Riparo dietro mantelletti", "Cobertura de mantelete"], "ai": 10, "button": "PROMOTION_CITY_GARRISON1", "battle": {"cover": 1}},
+      "CROSSBOWMAN_PARAPET": {"title": ["Parapet Posts", "Postes de parapet", "Schartenposten", "Postazioni al parapetto", "Puestos en parapeto"], "ai": 12, "button": "PROMOTION_CITY_GARRISON2", "battle": {"city_cover": 1}, "requires": "CROSSBOWMAN_MANTLET"},
+      "CROSSBOWMAN_TOOLS": {"title": ["Bowstring Care", "Entretien des cordes", "Sehnenpflege", "Cura delle corde", "Cuidado de las cuerdas"], "ai": 9, "button": "PROMOTION_MEDIC1", "stats": {"iFriendlyHealChange": 5, "iNeutralHealChange": 5}},
+      "CROSSBOWMAN_BOLTS": {"title": ["Veteran Crossbowman", "Arbalétrier aguerri", "Erfahrener Armbrustschütze", "Balestriere veterano", "Ballestero veterano"], "ai": 16, "button": "PROMOTION_COMBAT3", "battle": {"attack": 1, "cover": 1}, "required_count": 2, "from": ["CROSSBOWMAN_ROTATE", "CROSSBOWMAN_PARAPET", "CROSSBOWMAN_REPAIR"]},
+      "CROSSBOWMAN_REPAIR": {"title": ["Repairs under Fire", "Réparations sous le feu", "Instandsetzung unter Beschuss", "Riparazioni sotto il fuoco", "Reparaciones bajo fuego"], "ai": 11, "button": "PROMOTION_MEDIC2", "stats": {"bAlwaysHeal": 1}, "requires": "CROSSBOWMAN_TOOLS"}
+    }
+  },
+  "UNIT_MUSKETMAN": {
+    "units": ["UNIT_FRENCH_MUSKETEER", "UNIT_OTTOMAN_JANISSARY", "UNIT_ETHIOPIAN_OROMO_WARRIOR"],
+    "promotions": {
+      "MUSKETMAN_LOAD": {"title": ["Loading Drill", "Exercice de chargement", "Ladedrill", "Addestramento al caricamento", "Ejercicio de carga"], "ai": 10, "button": "PROMOTION_DRILL1", "battle": {"attack": 1}},
+      "MUSKETMAN_VOLLEY": {"title": ["Volley Rotation", "Rotation des salves", "Gliedweises Feuer", "Rotazione delle salve", "Rotación de descargas"], "ai": 12, "button": "PROMOTION_DRILL2", "battle": {"reach": 1}, "requires": "MUSKETMAN_LOAD"},
+      "MUSKETMAN_EARTH": {"title": ["Take Cover", "Mise à couvert", "Deckung im Gelände", "Ricerca di riparo", "Búsqueda de cobertura"], "ai": 10, "button": "PROMOTION_CITY_GARRISON1", "battle": {"cover": 1}},
+      "MUSKETMAN_GARRISON": {"title": ["Passage Guard", "Garde des passages", "Scharte halten", "Guardia dei passaggi", "Guardia de pasos"], "ai": 12, "button": "PROMOTION_CITY_GARRISON2", "battle": {"city_cover": 1}, "requires": "MUSKETMAN_EARTH"},
+      "MUSKETMAN_HEAVY": {"title": ["Veteran Musketeer", "Mousquetaire aguerri", "Erfahrener Musketier", "Moschettiere veterano", "Mosquetero veterano"], "ai": 16, "button": "PROMOTION_COMBAT3", "battle": {"attack": 1, "cover": 1}, "required_count": 1, "from": ["MUSKETMAN_POINT_BLANK", "MUSKETMAN_CROSSFIRE"]},
+      "MUSKETMAN_POINT_BLANK": {"title": ["Point-Blank Fire", "Tir à bout portant", "Feuer aus nächster Nähe", "Fuoco a bruciapelo", "Fuego a quemarropa"], "ai": 14, "button": "PROMOTION_DRILL3", "battle": {"penetration": 2, "reach": -1}, "requires": "MUSKETMAN_VOLLEY"},
+      "MUSKETMAN_CROSSFIRE": {"title": ["Defensive Crossfire", "Tirs croisés défensifs", "Kreuzfeuer aus der Deckung", "Fuoco incrociato difensivo", "Fuego cruzado defensivo"], "ai": 14, "button": "PROMOTION_CITY_GARRISON3", "battle": {"city_cover": 1, "penetration": 1}, "requires": "MUSKETMAN_GARRISON"}
+    }
+  },
+  "UNIT_CHARIOT": {
+    "units": ["UNIT_EGYPT_WARCHARIOT"],
+    "promotions": {
+      "CHARIOT_TURN": {"title": ["Tight Turns", "Virages serrés", "Scharfe Wendung", "Curve strette", "Giros cerrados"], "ai": 10, "button": "PROMOTION_FLANKING1", "battle": {"cover": 1}},
+      "CHARIOT_ESCAPE": {"title": ["Breakaway Drill", "Exercice de décrochage", "Aus dem Gefecht lösen", "Addestramento al disimpegno", "Ejercicio de ruptura de contacto"], "ai": 12, "button": "PROMOTION_FLANKING2", "battle": {"cover": 1, "penetration": 1}, "requires": "CHARIOT_TURN"},
+      "CHARIOT_SCYTHE": {"title": ["Chariot Guard", "Garde du char", "Deckung auf dem Wagen", "Guardia del carro", "Guardia del carro"], "ai": 10, "button": "PROMOTION_COMBAT1", "battle": {"armor": 1}},
+      "CHARIOT_DRIVERS": {"title": ["Crew Coordination", "Coordination de l’équipage", "Eingespielte Besatzung", "Intesa dell’equipaggio", "Coordinación de la tripulación"], "ai": 12, "button": "PROMOTION_COMBAT2", "battle": {"attack": 1}, "requires": "CHARIOT_SCYTHE"},
+      "CHARIOT_PACE": {"title": ["Veteran Charioteer", "Conducteur de char aguerri", "Erfahrener Wagenlenker", "Auriga veterano", "Auriga veterano"], "ai": 16, "button": "PROMOTION_DRILL4", "battle": {"attack": 1, "cover": 1}, "required_count": 2, "from": ["CHARIOT_ESCAPE", "CHARIOT_DRIVERS", "CHARIOT_RELAY"]},
+      "CHARIOT_TRACKS": {"title": ["Track Selection", "Choix des pistes", "Die richtige Spur", "Scelta delle piste", "Elección de la senda"], "ai": 10, "button": "PROMOTION_GUERILLA1", "stats": {"iMoveDiscountChange": 1}},
+      "CHARIOT_RELAY": {"title": ["Relay Driving", "Conduite en relais", "Fahrerwechsel", "Guida a turni", "Relevo de aurigas"], "ai": 12, "button": "PROMOTION_GUERILLA2", "stats": {"iMovesChange": 1}, "requires": "CHARIOT_TRACKS"}
+    }
+  },
+  "UNIT_LIGHT_CAVALRY": {
+    "promotions": {
+      "LIGHT_CAVALRY_SCOUTS": {"title": ["Loose Formation", "Formation dispersée", "Lockere Reiterordnung", "Formazione dispersa", "Formación dispersa"], "ai": 10, "button": "PROMOTION_FLANKING1", "battle": {"cover": 1}},
+      "LIGHT_CAVALRY_LOOP": {"title": ["Wide Circuit", "Large détour", "Weiter Bogen", "Circuito ampio", "Rodeo amplio"], "ai": 12, "button": "PROMOTION_FLANKING2", "battle": {"flank": 1}, "requires": "LIGHT_CAVALRY_SCOUTS"},
+      "LIGHT_CAVALRY_RAID": {"title": ["Raiding Charge", "Charge de raid", "Überfall im Galopp", "Carica d’incursione", "Carga de incursión"], "ai": 10, "button": "PROMOTION_COMBAT1", "battle": {"attack": 1}},
+      "LIGHT_CAVALRY_DISENGAGE": {"title": ["Overrun the Rearguard", "Bousculer l’arrière-garde", "Nachhut überrennen", "Travolgere la retroguardia", "Arrollar a la retaguardia"], "ai": 12, "button": "PROMOTION_COMBAT2", "battle": {"penetration": 1, "cover": -1}, "requires": "LIGHT_CAVALRY_RAID"},
+      "LIGHT_CAVALRY_REMOUNTS": {"title": ["Veteran Outrider", "Cavalier d’avant-garde aguerri", "Erfahrener Vorausreiter", "Cavaliere d’avanguardia veterano", "Explorador montado veterano"], "ai": 16, "button": "PROMOTION_DRILL4", "battle": {"cover": 1}, "stats": {"iPillageChange": 15}, "required_count": 2, "from": ["LIGHT_CAVALRY_LOOP", "LIGHT_CAVALRY_DISENGAGE", "LIGHT_CAVALRY_FORAGE"]},
+      "LIGHT_CAVALRY_LOOKOUT": {"title": ["Outriders", "Cavaliers d’avant-garde", "Vorausreiter", "Cavalieri d’avanguardia", "Exploradores montados"], "ai": 10, "button": "PROMOTION_GUERILLA1", "stats": {"iVisibilityChange": 1}},
+      "LIGHT_CAVALRY_FORAGE": {"title": ["Forage on the Move", "Fourrage en marche", "Futtersuche unterwegs", "Foraggiamento in marcia", "Forrajeo en marcha"], "ai": 12, "button": "PROMOTION_GUERILLA2", "stats": {"iNeutralHealChange": 5, "iEnemyHealChange": 5}, "requires": "LIGHT_CAVALRY_LOOKOUT"}
+    }
+  },
+  "UNIT_HORSE_ARCHER": {
+    "units": ["UNIT_CARTHAGE_NUMIDIAN_CAVALRY", "UNIT_ARABIA_CAMELARCHER"],
+    "promotions": {
+      "HORSE_ARCHER_PARTHIAN": {"title": ["Turning Shot", "Tir retourné", "Schuss aus der Wendung", "Tiro in torsione", "Disparo en giro"], "ai": 10, "button": "PROMOTION_DRILL1", "battle": {"accuracy": 1}},
+      "HORSE_ARCHER_STING": {"title": ["Close Harassment", "Harcèlement rapproché", "Nadelstiche", "Molestia ravvicinata", "Hostigamiento cercano"], "ai": 12, "button": "PROMOTION_DRILL2", "battle": {"attack": 1}, "requires": "HORSE_ARCHER_PARTHIAN"},
+      "HORSE_ARCHER_SPREAD": {"title": ["Scattered Riders", "Cavaliers dispersés", "Aufgelockerte Reiter", "Cavalieri dispersi", "Jinetes dispersos"], "ai": 10, "button": "PROMOTION_GUERILLA1", "battle": {"cover": 1}},
+      "HORSE_ARCHER_LURE": {"title": ["Feigned Retreat", "Retraite feinte", "Scheinrückzug", "Finta ritirata", "Retirada fingida"], "ai": 12, "button": "PROMOTION_GUERILLA2", "battle": {"open_accuracy": 1}, "requires": "HORSE_ARCHER_SPREAD"},
+      "HORSE_ARCHER_CIRCLING": {"title": ["Veteran Horse Archer", "Archer monté aguerri", "Erfahrener Reiterbogenschütze", "Arciere a cavallo veterano", "Arquero a caballo veterano"], "ai": 16, "button": "PROMOTION_COMBAT3", "battle": {"attack": 1, "cover": 1}, "required_count": 1, "from": ["HORSE_ARCHER_CLOSE_SHOT", "HORSE_ARCHER_LOOSE_ORDER"]},
+      "HORSE_ARCHER_CLOSE_SHOT": {"title": ["Close Saddle Shot", "Tir rapproché en selle", "Schuss aus dem Nahbereich", "Tiro ravvicinato in sella", "Tiro cercano desde la silla"], "ai": 14, "button": "PROMOTION_DRILL3", "battle": {"attack": 1, "penetration": 1}, "requires": "HORSE_ARCHER_STING"},
+      "HORSE_ARCHER_LOOSE_ORDER": {"title": ["Dispersed Retreat", "Repli dispersé", "Rückzug in lockerer Ordnung", "Ritirata dispersa", "Retirada dispersa"], "ai": 14, "button": "PROMOTION_GUERILLA3", "battle": {"cover": 1, "open_accuracy": 1}, "requires": "HORSE_ARCHER_LURE"}
+    }
+  },
+  "UNIT_MONGOL_KESHIK": {
+    "promotions": {
+      "MONGOL_KESHIK_SADDLE": {"title": ["Steppe Horsemanship", "Équitation des steppes", "Steppenreitkunst", "Equitazione della steppa", "Equitación de la estepa"], "ai": 10, "button": "PROMOTION_DRILL1", "battle": {"open_accuracy": 1}},
+      "MONGOL_KESHIK_CIRCLE": {"title": ["Encircling Fire", "Tir d’encerclement", "Beschuss aus dem Kreis", "Tiro d’accerchiamento", "Fuego envolvente"], "ai": 12, "button": "PROMOTION_DRILL2", "battle": {"attack": 1}, "requires": "MONGOL_KESHIK_SADDLE"},
+      "MONGOL_KESHIK_RELAYS": {"title": ["Relay Mounts", "Chevaux de relais", "Pferdewechsel", "Cavalli di ricambio", "Caballos de relevo"], "ai": 10, "button": "PROMOTION_GUERILLA1", "stats": {"iEnemyHealChange": 5, "iNeutralHealChange": 5}},
+      "MONGOL_KESHIK_SCATTER": {"title": ["Dispersed Riders", "Cavaliers dispersés", "Ausgeschwärmte Reiter", "Cavalieri dispersi", "Jinetes dispersos"], "ai": 12, "button": "PROMOTION_GUERILLA2", "stats": {"iVisibilityChange": 1}, "requires": "MONGOL_KESHIK_RELAYS"},
+      "MONGOL_KESHIK_STORM": {"title": ["Steppe Veteran", "Vétéran des steppes", "Steppenerprobt", "Veterano delle steppe", "Veterano de la estepa"], "ai": 16, "button": "PROMOTION_COMBAT3", "battle": {"open_accuracy": 1}, "stats": {"iEnemyHealChange": 5}, "required_count": 1, "from": ["MONGOL_KESHIK_DISTANCE", "MONGOL_KESHIK_REMOUNT"]},
+      "MONGOL_KESHIK_DISTANCE": {"title": ["Arrow Storm", "Tempête de flèches", "Pfeilhagel", "Tempesta di frecce", "Tormenta de flechas"], "ai": 14, "button": "PROMOTION_DRILL3", "battle": {"reach": 1, "attack": 1}, "requires": "MONGOL_KESHIK_CIRCLE"},
+      "MONGOL_KESHIK_REMOUNT": {"title": ["Saddle Endurance", "Endurance en selle", "Ausdauer im Sattel", "Resistenza in sella", "Resistencia en la silla"], "ai": 14, "button": "PROMOTION_GUERILLA3", "battle": {"cover": 1}, "stats": {"iMovesChange": 1}, "requires": "MONGOL_KESHIK_SCATTER"}
+    }
+  },
+  "UNIT_KNIGHT": {
+    "units": ["UNIT_BYZANTINE_CATAPHRACT", "UNIT_DEL_UNIQUE"],
+    "promotions": {
+      "KNIGHT_LANCES": {"title": ["Couched Lances", "Lances couchées", "Eingelegte Lanzen", "Lance in resta", "Lanzas en ristre"], "ai": 10, "button": "PROMOTION_COMBAT1", "battle": {"attack": 1}},
+      "KNIGHT_WEDGE": {"title": ["Wedge Charge", "Charge en coin", "Angriff im Keil", "Carica a cuneo", "Carga en cuña"], "ai": 12, "button": "PROMOTION_COMBAT2", "battle": {"penetration": 2, "cover": -1}, "requires": "KNIGHT_LANCES"},
+      "KNIGHT_WHEEL": {"title": ["Squadron Wheel", "Conversion d’escadron", "Schwenk im Verband", "Rotazione di squadrone", "Giro de escuadrón"], "ai": 10, "button": "PROMOTION_FLANKING1", "battle": {"flank": 1}},
+      "KNIGHT_REFORM": {"title": ["Rally and Reform", "Ralliement et regroupement", "Sammeln nach dem Angriff", "Raccolta e riordino", "Reagrupamiento y formación"], "ai": 12, "button": "PROMOTION_FLANKING2", "battle": {"cover": 1}, "requires": "KNIGHT_WHEEL"},
+      "KNIGHT_VETERANS": {"title": ["Veteran Retinue", "Suite de vétérans", "Erfahrenes Gefolge", "Seguito di veterani", "Séquito veterano"], "ai": 9, "button": "PROMOTION_MEDIC1", "stats": {"iFriendlyHealChange": 5, "iNeutralHealChange": 5}},
+      "KNIGHT_BANNER": {"title": ["Veteran Knight", "Chevalier aguerri", "Erfahrener Ritter", "Cavaliere veterano", "Caballero veterano"], "ai": 16, "button": "PROMOTION_DRILL4", "battle": {"attack": 1, "cover": 1}, "required_count": 2, "from": ["KNIGHT_WEDGE", "KNIGHT_REFORM", "KNIGHT_SQUIRES"]},
+      "KNIGHT_SQUIRES": {"title": ["Squires’ Care", "Soins des écuyers", "Pflege durch Knappen", "Cure degli scudieri", "Cuidados de los escuderos"], "ai": 11, "button": "PROMOTION_MEDIC2", "stats": {"iNeutralHealChange": 5, "iEnemyHealChange": 5}, "requires": "KNIGHT_VETERANS"}
+    }
+  },
+  "UNIT_WAR_ELEPHANT": {
+    "units": ["UNIT_GAN_UNIQUE"],
+    "promotions": {
+      "WAR_ELEPHANT_HANDLER": {"title": ["Steady Handling", "Conduite maîtrisée", "Ruhige Führung", "Conduzione controllata", "Manejo firme"], "ai": 10, "button": "PROMOTION_DRILL1", "battle": {"cover": 1}},
+      "WAR_ELEPHANT_GUARD": {"title": ["Steady under Fire", "Sang-froid sous le feu", "Standfest unter Beschuss", "Calma sotto il fuoco", "Temple bajo fuego"], "ai": 12, "button": "PROMOTION_DRILL2", "battle": {"armor": 1}, "requires": "WAR_ELEPHANT_HANDLER"},
+      "WAR_ELEPHANT_DRIVE": {"title": ["Herd Charge", "Charge du troupeau", "Angriff im Lauf", "Carica del branco", "Carga de manada"], "ai": 10, "button": "PROMOTION_COMBAT1", "battle": {"attack": 1}},
+      "WAR_ELEPHANT_TUSK": {"title": ["Tusk Fighting", "Combat aux défenses", "Kampf mit Stoßzähnen", "Combattimento con le zanne", "Combate con colmillos"], "ai": 12, "button": "PROMOTION_COMBAT2", "battle": {"penetration": 2, "cover": -1}, "requires": "WAR_ELEPHANT_DRIVE"},
+      "WAR_ELEPHANT_TEND": {"title": ["Veteran Elephant Crew", "Équipage d’éléphant aguerri", "Erfahrene Elefantenführer", "Equipaggio d’elefante veterano", "Dotación de elefante veterana"], "ai": 16, "button": "PROMOTION_COMBAT3", "battle": {"attack": 1}, "stats": {"iFriendlyHealChange": 5}, "required_count": 2, "from": ["WAR_ELEPHANT_GUARD", "WAR_ELEPHANT_TUSK", "WAR_ELEPHANT_HANDLERS"]},
+      "WAR_ELEPHANT_TENDING": {"title": ["Elephant Care", "Soins aux éléphants", "Elefantenpflege", "Cura degli elefanti", "Cuidado de elefantes"], "ai": 9, "button": "PROMOTION_MEDIC1", "stats": {"iFriendlyHealChange": 5, "iNeutralHealChange": 5}},
+      "WAR_ELEPHANT_HANDLERS": {"title": ["Field Handlers", "Cornacs de campagne", "Tierpflege im Feld", "Cornac sul campo", "Mahouts de campaña"], "ai": 11, "button": "PROMOTION_MEDIC2", "stats": {"iEnemyHealChange": 5, "bAlwaysHeal": 1}, "requires": "WAR_ELEPHANT_TENDING"}
+    }
+  },
+  "UNIT_KHMER_BALLISTA_ELEPHANT": {
+    "promotions": {
+      "KHMER_BALLISTA_ELEPHANT_HARNESS": {"title": ["Steady Harness", "Harnais stabilisé", "Ruhige Schussplattform", "Finimenti stabili", "Arnés estabilizado"], "ai": 10, "button": "PROMOTION_DRILL1", "battle": {"accuracy": 1}},
+      "KHMER_BALLISTA_ELEPHANT_ELEVATION": {"title": ["Elevated Fire", "Tir surélevé", "Schuss aus der Höhe", "Tiro da posizione elevata", "Tiro elevado"], "ai": 12, "button": "PROMOTION_DRILL2", "battle": {"reach": 1}, "requires": "KHMER_BALLISTA_ELEPHANT_HARNESS"},
+      "KHMER_BALLISTA_ELEPHANT_PAD": {"title": ["Crew Protection", "Protection de l’équipage", "Deckung auf dem Elefanten", "Protezione dell’equipaggio", "Protección de la dotación"], "ai": 10, "button": "PROMOTION_WOODSMAN1", "battle": {"armor": 1}},
+      "KHMER_BALLISTA_ELEPHANT_SCREEN": {"title": ["Howdah Screen", "Écran du howdah", "Gedeckte Besatzung", "Schermo dell’howdah", "Pantalla del howdah"], "ai": 12, "button": "PROMOTION_WOODSMAN2", "battle": {"cover": 1}, "requires": "KHMER_BALLISTA_ELEPHANT_PAD"},
+      "KHMER_BALLISTA_ELEPHANT_BOLTS": {"title": ["Veteran Ballista Crew", "Équipage de baliste aguerri", "Erfahrene Ballistenbesatzung", "Equipaggio di balista veterano", "Dotación de ballesta veterana"], "ai": 16, "button": "PROMOTION_COMBAT3", "battle": {"attack": 1, "cover": 1}, "required_count": 1, "from": ["KHMER_BALLISTA_ELEPHANT_TARGET", "KHMER_BALLISTA_ELEPHANT_CARE"]},
+      "KHMER_BALLISTA_ELEPHANT_TARGET": {"title": ["Armour Pick", "Visée des points faibles", "Schwachstellen anvisieren", "Mira ai punti deboli", "Apuntar a puntos débiles"], "ai": 14, "button": "PROMOTION_DRILL3", "battle": {"penetration": 1, "accuracy": 1}, "requires": "KHMER_BALLISTA_ELEPHANT_ELEVATION"},
+      "KHMER_BALLISTA_ELEPHANT_CARE": {"title": ["Crew and Mount Care", "Soins aux hommes et à la monture", "Pflege von Tier und Besatzung", "Cura di equipaggio e cavalcatura", "Cuidados de la montura y la dotación"], "ai": 14, "button": "PROMOTION_WOODSMAN3", "stats": {"iNeutralHealChange": 5, "iEnemyHealChange": 5, "bAlwaysHeal": 1}, "requires": "KHMER_BALLISTA_ELEPHANT_SCREEN"}
+    }
+  },
+  "UNIT_CATAPULT": {
+    "promotions": {
+      "CATAPULT_LOAD": {"title": ["Loading Teams", "Équipes de chargement", "Rasch nachladen", "Squadre di caricamento", "Equipos de carga"], "ai": 10, "button": "PROMOTION_DRILL1", "battle": {"attack": 1}},
+      "CATAPULT_AMMO": {"title": ["Heavy Cast", "Jet puissant", "Wuchtwurf", "Lancio potente", "Tiro contundente"], "ai": 12, "button": "PROMOTION_DRILL2", "battle": {"attack": 1, "penetration": 1}, "requires": "CATAPULT_LOAD"},
+      "CATAPULT_SCREENS": {"title": ["Aim for the Ramparts", "Visée des remparts", "Schuss auf die Zinnen", "Mira ai bastioni", "Puntería a las almenas"], "ai": 10, "button": "PROMOTION_CITY_RAIDER1", "battle": {"city_attack": 1}},
+      "CATAPULT_SPARES": {"title": ["Breach Spotting", "Repérage des brèches", "Breschen ausmachen", "Individuazione delle brecce", "Localización de brechas"], "ai": 12, "button": "PROMOTION_CITY_RAIDER2", "battle": {"city_attack": 1, "cover": 1}, "requires": "CATAPULT_SCREENS"},
+      "CATAPULT_HAUL": {"title": ["Veteran Catapult Crew", "Servants de catapulte aguerris", "Erfahrene Katapultbesatzung", "Serventi di catapulta veterani", "Dotación de catapulta veterana"], "ai": 16, "button": "PROMOTION_COMBAT3", "battle": {"attack": 1}, "stats": {"iFriendlyHealChange": 5}, "required_count": 2, "from": ["CATAPULT_AMMO", "CATAPULT_SPARES", "CATAPULT_RECOVER"]},
+      "CATAPULT_SERVICE": {"title": ["Daily Maintenance", "Entretien quotidien", "Tägliche Wartung", "Manutenzione quotidiana", "Mantenimiento diario"], "ai": 9, "button": "PROMOTION_MEDIC1", "stats": {"iNeutralHealChange": 5, "iFriendlyHealChange": 5}},
+      "CATAPULT_RECOVER": {"title": ["Recover Damaged Engines", "Récupération des engins endommagés", "Beschädigte Geräte bergen", "Recupero delle macchine danneggiate", "Recuperación de máquinas dañadas"], "ai": 11, "button": "PROMOTION_MEDIC2", "stats": {"bAlwaysHeal": 1, "iEnemyHealChange": 5}, "requires": "CATAPULT_SERVICE"}
+    }
+  },
+  "UNIT_KOREAN_HWACHA": {
+    "promotions": {
+      "KOREAN_HWACHA_AIM": {"title": ["Ignition Timing", "Synchronisation de l’allumage", "Zündung abstimmen", "Coordinamento dell’innesco", "Sincronización del encendido"], "ai": 10, "button": "PROMOTION_DRILL1", "battle": {"accuracy": 1}},
+      "KOREAN_HWACHA_RACK": {"title": ["Rapid Rack Loading", "Chargement rapide des râteliers", "Rasch nachladen", "Caricamento rapido delle rastrelliere", "Carga rápida de bastidores"], "ai": 12, "button": "PROMOTION_DRILL2", "battle": {"attack": 1}, "requires": "KOREAN_HWACHA_AIM"},
+      "KOREAN_HWACHA_SCREEN": {"title": ["Covered Firing Position", "Position de tir couverte", "Gedeckte Feuerstellung", "Postazione di tiro coperta", "Posición de tiro cubierta"], "ai": 10, "button": "PROMOTION_WOODSMAN1", "battle": {"cover": 1}},
+      "KOREAN_HWACHA_FIELD": {"title": ["Field Repairs", "Réparations de campagne", "Reparatur im Feld", "Riparazioni sul campo", "Reparaciones de campaña"], "ai": 12, "button": "PROMOTION_WOODSMAN2", "stats": {"iFriendlyHealChange": 5, "iNeutralHealChange": 5, "iEnemyHealChange": 5}, "requires": "KOREAN_HWACHA_SCREEN"},
+      "KOREAN_HWACHA_VOLLEY": {"title": ["Veteran Rocket Crew", "Servants de roquettes aguerris", "Erfahrene Raketenbesatzung", "Serventi di razzi veterani", "Dotación de cohetes veterana"], "ai": 16, "button": "PROMOTION_COMBAT3", "battle": {"accuracy": 1, "cover": 1}, "required_count": 1, "from": ["KOREAN_HWACHA_FUSE_TIMING", "KOREAN_HWACHA_PACK_UP"]},
+      "KOREAN_HWACHA_FUSE_TIMING": {"title": ["Timed Release", "Départ au bon moment", "Abschuss im richtigen Moment", "Lancio al momento giusto", "Lanzamiento en el momento justo"], "ai": 14, "button": "PROMOTION_DRILL3", "battle": {"reach": 1, "attack": 1}, "requires": "KOREAN_HWACHA_RACK"},
+      "KOREAN_HWACHA_PACK_UP": {"title": ["Rapid Redeployment", "Redéploiement rapide", "Rascher Stellungswechsel", "Riposizionamento rapido", "Redespliegue rápido"], "ai": 14, "button": "PROMOTION_WOODSMAN3", "battle": {"cover": 1}, "stats": {"iMoveDiscountChange": 1}, "requires": "KOREAN_HWACHA_FIELD"}
+    }
+  },
+  "UNIT_TREBUCHET": {
+    "promotions": {
+      "TREBUCHET_SLED": {"title": ["Sled Teams", "Équipes de traîneau", "Marsch mit Zugmannschaft", "Squadre con slitte", "Equipos de trineo"], "ai": 10, "button": "PROMOTION_GUERILLA1", "stats": {"iMoveDiscountChange": 1}},
+      "TREBUCHET_ENGINEERS": {"title": ["Sheltered Setup", "Montage à couvert", "Aufbau in Deckung", "Montaggio al riparo", "Montaje a cubierto"], "ai": 12, "button": "PROMOTION_GUERILLA2", "battle": {"cover": 1}, "requires": "TREBUCHET_SLED"},
+      "TREBUCHET_STONE": {"title": ["Power Cast", "Jet de force", "Wurf mit Wucht", "Lancio di potenza", "Lanzamiento potente"], "ai": 10, "button": "PROMOTION_DRILL1", "battle": {"attack": 1}},
+      "TREBUCHET_WEIGHTS": {"title": ["Field Targeting", "Visée en rase campagne", "Ziel im Feld", "Puntamento in campo aperto", "Puntería en campo abierto"], "ai": 12, "button": "PROMOTION_DRILL2", "battle": {"reach": 1, "penetration": 1}, "requires": "TREBUCHET_STONE"},
+      "TREBUCHET_RIGGING": {"title": ["Engine Maintenance", "Entretien de l’engin", "Wartung am Gerät", "Manutenzione della macchina", "Mantenimiento de la máquina"], "ai": 9, "button": "PROMOTION_MEDIC1", "stats": {"iNeutralHealChange": 5, "iFriendlyHealChange": 5}},
+      "TREBUCHET_PAVISE": {"title": ["Veteran Trebuchet Crew", "Servants de trébuchet aguerris", "Erfahrene Tribokbesatzung", "Serventi di trabucco veterani", "Dotación de trabuquete veterana"], "ai": 16, "button": "PROMOTION_COMBAT3", "battle": {"attack": 1, "cover": 1}, "required_count": 2, "from": ["TREBUCHET_ENGINEERS", "TREBUCHET_WEIGHTS", "TREBUCHET_ENGINE_REPAIR"]},
+      "TREBUCHET_ENGINE_REPAIR": {"title": ["Field Repairs", "Réparations de campagne", "Reparatur im Feld", "Riparazioni sul campo", "Reparaciones de campaña"], "ai": 11, "button": "PROMOTION_MEDIC2", "stats": {"bAlwaysHeal": 1, "iEnemyHealChange": 5}, "requires": "TREBUCHET_RIGGING"}
+    }
+  },
+  "UNIT_CANNON": {
+    "promotions": {
+      "CANNON_SHOT": {"title": ["Hard Targets", "Cibles dures", "Schuss auf harte Ziele", "Bersagli duri", "Blancos resistentes"], "ai": 10, "button": "PROMOTION_DRILL1", "battle": {"penetration": 1}},
+      "CANNON_LOAD": {"title": ["Gun Drill", "Exercice de pièce", "Geschützdrill", "Addestramento al pezzo", "Ejercicio de pieza"], "ai": 12, "button": "PROMOTION_DRILL2", "battle": {"attack": 1}, "requires": "CANNON_SHOT"},
+      "CANNON_EARTH": {"title": ["Sheltered Gun Position", "Position de tir abritée", "Gedeckte Geschützstellung", "Postazione protetta", "Posición de tiro protegida"], "ai": 10, "button": "PROMOTION_GUERILLA1", "battle": {"cover": 1}},
+      "CANNON_LIMBER": {"title": ["Limber Teams", "Équipes d’avant-train", "Rasch aufprotzen", "Squadre da traino", "Equipos de cureña"], "ai": 12, "button": "PROMOTION_GUERILLA2", "stats": {"iMoveDiscountChange": 1}, "requires": "CANNON_EARTH"},
+      "CANNON_SPARES": {"title": ["Veteran Gun Crew", "Servants de canon aguerris", "Erfahrene Geschützbesatzung", "Serventi di cannone veterani", "Dotación de cañón veterana"], "ai": 16, "button": "PROMOTION_COMBAT3", "battle": {"attack": 1, "cover": 1}, "required_count": 1, "from": ["CANNON_CLOSE_BATTERY", "CANNON_BATTERY_CARE"]},
+      "CANNON_CLOSE_BATTERY": {"title": ["Close Battery", "Batterie de proximité", "Feuer auf kurze Distanz", "Batteria ravvicinata", "Batería a corta distancia"], "ai": 14, "button": "PROMOTION_DRILL3", "battle": {"attack": 1, "penetration": 1}, "requires": "CANNON_LOAD"},
+      "CANNON_BATTERY_CARE": {"title": ["Keep the Gun Crewed", "Maintenir la pièce en service", "Geschütz einsatzbereit halten", "Tenere il pezzo in servizio", "Mantener la pieza en servicio"], "ai": 14, "button": "PROMOTION_GUERILLA3", "stats": {"iNeutralHealChange": 5, "iEnemyHealChange": 5, "bAlwaysHeal": 1}, "requires": "CANNON_LIMBER"}
+    }
+  },
+  "UNIT_GALLEY": {
+    "units": ["UNIT_CHO_UNIQUE"],
+    "promotions": {
+      "GALLEY_COAST": {"title": ["Coastal Evasion", "Esquive côtière", "Ausweichen in Küstennähe", "Evasione costiera", "Evasión costera"], "ai": 10, "button": "PROMOTION_FLANKING1", "stats": {"iWithdrawalChange": 10}},
+      "GALLEY_STROKE": {"title": ["Quick Turn", "Virage rapide", "Schnelles Wendemanöver", "Virata rapida", "Viraje rápido"], "ai": 12, "button": "PROMOTION_FLANKING2", "stats": {"iWithdrawalChange": 10}, "requires": "GALLEY_COAST"},
+      "GALLEY_STOW": {"title": ["Deck Guard", "Garde du pont", "Wache an Deck", "Guardia di coperta", "Guardia de cubierta"], "ai": 10, "button": "PROMOTION_COMBAT1", "stats": {"iCombatPercent": 10}},
+      "GALLEY_PATCH": {"title": ["Repel Boarders", "Repousser l’abordage", "Enterangriff abwehren", "Respingere l’abbordaggio", "Repeler el abordaje"], "ai": 12, "button": "PROMOTION_COMBAT2", "stats": {"iChanceFirstStrikesChange": 1}, "requires": "GALLEY_STOW"},
+      "GALLEY_RUN": {"title": ["Veteran Galley Crew", "Équipage de galère aguerri", "Erfahrene Galeerenbesatzung", "Equipaggio di galea veterano", "Tripulación de galera veterana"], "ai": 16, "button": "PROMOTION_COMBAT3", "stats": {"iCombatPercent": 5, "iFriendlyHealChange": 5, "iNeutralHealChange": 5}, "required_count": 2, "from": ["GALLEY_STROKE", "GALLEY_PATCH", "GALLEY_CARGO"]},
+      "GALLEY_COASTAL_PILOTS": {"title": ["Coastal Pilots", "Pilotes côtiers", "Küstenlotsen", "Piloti costieri", "Prácticos costeros"], "ai": 10, "button": "PROMOTION_NAVIGATION1", "stats": {"iVisibilityChange": 1}},
+      "GALLEY_CARGO": {"title": ["Cargo Stowage", "Arrimage de la cargaison", "Ladung stauen", "Stivaggio del carico", "Estiba de la carga"], "ai": 12, "button": "PROMOTION_NAVIGATION2", "stats": {"iCargoChange": 1}, "requires": "GALLEY_COASTAL_PILOTS"}
+    }
+  },
+  "UNIT_TRIREME": {
+    "units": ["UNIT_WAR_GALLEY"],
+    "promotions": {
+      "TRIREME_STROKE": {"title": ["Prow Timing", "Synchronisation de l’éperonnage", "Den Rammstoß abpassen", "Tempo dello speronamento", "Compás de la embestida"], "ai": 10, "button": "PROMOTION_DRILL1", "stats": {"iChanceFirstStrikesChange": 1}},
+      "TRIREME_REVERSE": {"title": ["Strike First", "Frapper le premier", "Den ersten Stoß setzen", "Colpire per primi", "Golpear primero"], "ai": 12, "button": "PROMOTION_DRILL2", "stats": {"iFirstStrikesChange": 1}, "requires": "TRIREME_STROKE"},
+      "TRIREME_WATCH": {"title": ["Prow Watch", "Guet de proue", "Ausguck am Bug", "Vedetta di prua", "Vigía de proa"], "ai": 10, "button": "PROMOTION_GUERILLA1", "stats": {"iVisibilityChange": 1}},
+      "TRIREME_REPAIR": {"title": ["Carpenter’s Watch", "Quart des charpentiers", "Schiffszimmerleute auf Wache", "Turno dei carpentieri", "Guardia de carpinteros"], "ai": 12, "button": "PROMOTION_GUERILLA2", "stats": {"iFriendlyHealChange": 5, "iNeutralHealChange": 5, "iEnemyHealChange": 5}, "requires": "TRIREME_WATCH"},
+      "TRIREME_SKIRMISH": {"title": ["Veteran Trireme Crew", "Équipage de trière aguerri", "Erfahrene Triremenbesatzung", "Equipaggio di trireme veterano", "Tripulación de trirreme veterana"], "ai": 16, "button": "PROMOTION_COMBAT3", "stats": {"iWithdrawalChange": 10, "iFriendlyHealChange": 5}, "required_count": 1, "from": ["TRIREME_BREAKAWAY", "TRIREME_RHYTHM"]},
+      "TRIREME_BREAKAWAY": {"title": ["Reverse Stroke", "Nage arrière", "Rückwärts rudern", "Voga all’indietro", "Remada inversa"], "ai": 14, "button": "PROMOTION_DRILL3", "stats": {"iWithdrawalChange": 15}, "requires": "TRIREME_REVERSE"},
+      "TRIREME_RHYTHM": {"title": ["Battle Stroke", "Cadence de combat", "Gefechtstakt am Ruder", "Voga da battaglia", "Remada de combate"], "ai": 14, "button": "PROMOTION_GUERILLA3", "stats": {"iMovesChange": 1}, "requires": "TRIREME_REPAIR"}
+    }
+  },
+  "UNIT_COG": {
+    "promotions": {
+      "COG_LASH": {"title": ["Cargo Lashings", "Saisines de cargaison", "Ladung festzurren", "Legature del carico", "Trincas de carga"], "ai": 9, "button": "PROMOTION_MEDIC1", "stats": {"iFriendlyHealChange": 5, "iNeutralHealChange": 5}},
+      "COG_COMPACT": {"title": ["Hold Stowage", "Arrimage en cale", "Stauraum ausnutzen", "Stivaggio in stiva", "Estiba en bodega"], "ai": 11, "button": "PROMOTION_MEDIC2", "stats": {"iFriendlyHealChange": 5, "iNeutralHealChange": 5, "iCargoChange": 1}, "requires": "COG_LASH"},
+      "COG_ESCORT": {"title": ["Convoy Watch", "Guet de convoi", "Geleitschutz", "Vedetta di convoglio", "Vigía de convoy"], "ai": 10, "button": "PROMOTION_COMBAT1", "stats": {"iCombatPercent": 10}},
+      "COG_DECK": {"title": ["Deck Guard", "Garde du pont", "Deckwache", "Guardia di coperta", "Guardia de cubierta"], "ai": 12, "button": "PROMOTION_COMBAT2", "stats": {"iChanceFirstStrikesChange": 1}, "requires": "COG_ESCORT"},
+      "COG_SAILS": {"title": ["Veteran Cog Crew", "Équipage de cogue aguerri", "Erfahrene Koggenbesatzung", "Equipaggio di cocca veterano", "Tripulación de coca veterana"], "ai": 16, "button": "PROMOTION_DRILL4", "stats": {"iWithdrawalChange": 10, "iFriendlyHealChange": 5}, "required_count": 1, "from": ["COG_PUMP", "COG_BOARDERS"]},
+      "COG_PUMP": {"title": ["Keep the Pumps Going", "Tenir les pompes en marche", "Lenzen auf Fahrt", "Tenere attive le pompe", "Mantener el achique"], "ai": 13, "button": "PROMOTION_MEDIC3", "stats": {"bAlwaysHeal": 1}, "requires": "COG_COMPACT"},
+      "COG_BOARDERS": {"title": ["Hold the Deck", "Tenir le pont", "Deck behaupten", "Tenere il ponte", "Mantener la cubierta"], "ai": 14, "button": "PROMOTION_COMBAT3", "stats": {"iCombatPercent": 5, "iFirstStrikesChange": 1}, "requires": "COG_DECK"}
+    }
+  },
+  "UNIT_CARAVEL": {
+    "units": ["UNIT_PORTUGAL_CARRACK"],
+    "promotions": {
+      "CARAVEL_SAILS": {"title": ["Slip Pursuit", "Semer les poursuivants", "Verfolger abschütteln", "Seminare gli inseguitori", "Eludir la persecución"], "ai": 10, "button": "PROMOTION_FLANKING1", "stats": {"iWithdrawalChange": 10}},
+      "CARAVEL_LOOKOUT": {"title": ["Tack under Fire", "Virer sous le feu", "Wenden unter Beschuss", "Virare sotto il fuoco", "Virar bajo fuego"], "ai": 12, "button": "PROMOTION_FLANKING2", "stats": {"iWithdrawalChange": 10}, "requires": "CARAVEL_SAILS"},
+      "CARAVEL_GEAR": {"title": ["Boarding Watch", "Veille anti-abordage", "Bereit zum Entern", "Turno d’abbordaggio", "Guardia de abordaje"], "ai": 10, "button": "PROMOTION_COMBAT1", "stats": {"iChanceFirstStrikesChange": 1}},
+      "CARAVEL_HOLD": {"title": ["Armed Watch", "Garde armée", "Bewaffnete Wache", "Guardia armata", "Guardia armada"], "ai": 12, "button": "PROMOTION_COMBAT2", "stats": {"iCombatPercent": 10}, "requires": "CARAVEL_GEAR"},
+      "CARAVEL_SEA": {"title": ["Blue-Water Seamanship", "Navigation hauturière aguerrie", "Auf Hochsee bewährt", "Marineria d’altura", "Pericia de altura"], "ai": 16, "button": "PROMOTION_COMBAT3", "stats": {"iMovesChange": 1, "iNeutralHealChange": 5}, "required_count": 2, "from": ["CARAVEL_LOOKOUT", "CARAVEL_HOLD", "CARAVEL_STOW"]},
+      "CARAVEL_MASTHEAD": {"title": ["Masthead Watch", "Guet en tête de mât", "Ausguck im Mastkorb", "Vedetta in testa d’albero", "Vigía en el palo mayor"], "ai": 10, "button": "PROMOTION_NAVIGATION1", "stats": {"iVisibilityChange": 1}},
+      "CARAVEL_STOW": {"title": ["Expedition Stowage", "Arrimage d’expédition", "Proviant verstauen", "Stivaggio da spedizione", "Estiba de expedición"], "ai": 12, "button": "PROMOTION_NAVIGATION2", "stats": {"iCargoChange": 1}, "requires": "CARAVEL_MASTHEAD"}
+    }
+  }
+}

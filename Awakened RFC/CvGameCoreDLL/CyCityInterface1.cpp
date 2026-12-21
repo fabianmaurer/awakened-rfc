@@ -334,6 +334,7 @@ void CyCityPythonInterface1(python::class_<CyCity>& x)
 
 		.def("getBaseYieldRateModifier", &CyCity::getBaseYieldRateModifier)
 		.def("getYieldRate", &CyCity::getYieldRate, "int (int /*YieldTypes*/) - total value of YieldType")
+		.def("getProductionYieldTimes100", &CyCity::getProductionYieldTimes100, "int () - production yield in hundredths")
 		.def("getYieldRateModifier", &CyCity::getYieldRateModifier, "int (int /*YieldTypes*/) - yield rate modifier for YieldType")
 		.def("getTradeYield", &CyCity::getTradeYield, "int (int /*YieldTypes*/) - trade adjustment to YieldType")
 		.def("totalTradeModifier", &CyCity::totalTradeModifier, "int () - total trade adjustment")

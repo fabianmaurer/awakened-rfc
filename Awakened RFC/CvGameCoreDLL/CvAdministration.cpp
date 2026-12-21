@@ -33,7 +33,7 @@ namespace
     }
     int cityEffort100(int population, int travel, int modifier)
     {
-        return roundedAdministration100((__int64)population * (10000 + 5 * travel) *
+        return roundedAdministration100((__int64)population * (10000 + 10 * travel) *
             std::max(0, 100 + modifier), 10000, 10);
     }
     unsigned int networkRevision = 1;

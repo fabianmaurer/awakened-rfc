@@ -214,6 +214,7 @@ void CyInfoPythonInterface2()
 		.def("getRoute", &CvBuildInfo::getRoute, "int ()")
 		.def("getEntityEvent", &CvBuildInfo::getEntityEvent, "int ()")
 		.def("getMissionType", &CvBuildInfo::getMissionType, "int ()")
+		.def("isAllowedForCivilization", &CvBuildInfo::isAllowedForCivilization, "bool (int iCivilization)")
 
 		.def("isKill", &CvBuildInfo::isKill, "bool ()")
 

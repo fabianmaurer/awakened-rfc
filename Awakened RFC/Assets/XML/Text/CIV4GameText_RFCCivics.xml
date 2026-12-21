@@ -841,4 +841,76 @@
     <Italian>[ICON_BULLET]Consente di sacrificare popolazione per accelerare le unit&#224;.</Italian>
     <Spanish>[ICON_BULLET]Permite sacrificar poblaci&#243;n para acelerar unidades.</Spanish>
   </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_RFCMP_CIVIC_THRONE_OF_TINTIR</Tag>
+    <English>Throne of Tintir</English>
+    <French>Tr&#244;ne de Tintir</French>
+    <German>Thron von Tintir</German>
+    <Italian>Trono di Tintir</Italian>
+    <Spanish>Trono de Tintir</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_RFCMP_CIVIC_THRONE_OF_TINTIR_HELP</Tag>
+    <English>[ICON_BULLET]The capital converts 20% of its [ICON_COMMERCE] into [ICON_PRODUCTION].</English>
+    <French>[ICON_BULLET]La capitale convertit 20 % de son [ICON_COMMERCE] en [ICON_PRODUCTION].</French>
+    <German>[ICON_BULLET]Die Hauptstadt wandelt 20% ihres [ICON_COMMERCE] in [ICON_PRODUCTION] um.</German>
+    <Italian>[ICON_BULLET]La capitale converte il 20% del suo [ICON_COMMERCE] in [ICON_PRODUCTION].</Italian>
+    <Spanish>[ICON_BULLET]La capital convierte el 20% de su [ICON_COMMERCE] en [ICON_PRODUCTION].</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_RFCMP_CIVIC_THRONE_OF_TINTIR_PEDIA</Tag>
+    <English>Tintir was an ancient name for Babylon. This government draws its strength from the capital. Available to Babylonia in the 3000 BC scenario.</English>
+    <French>Tintir &#233;tait un ancien nom de Babylone. Ce gouvernement tire sa force de la capitale. Disponible pour Babylone dans le sc&#233;nario de 3000 av. J.-C.</French>
+    <German>Tintir war ein alter Name Babylons. Diese Regierung sch&#246;pft ihre St&#228;rke aus der Hauptstadt. Verf&#252;gbar f&#252;r Babylonien im Szenario 3000 v. Chr.</German>
+    <Italian>Tintir era un antico nome di Babilonia. Questo governo trae la sua forza dalla capitale. Disponibile per Babilonia nello scenario del 3000 a.C.</Italian>
+    <Spanish>Tintir era un antiguo nombre de Babilonia. Este gobierno obtiene su fuerza de la capital. Disponible para Babilonia en el escenario del 3000 a. C.</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_RFCMP_CIVIC_SETTLEMENT_COUNCILS</Tag>
+    <English>Settlement Councils</English>
+    <French>Conseils locaux</French>
+    <German>Siedlungsr&#228;te</German>
+    <Italian>Consigli locali</Italian>
+    <Spanish>Consejos locales</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_RFCMP_CIVIC_SETTLEMENT_COUNCILS_HELP</Tag>
+    <English>[ICON_BULLET]+10% commerce in each city connected to the capital</English>
+    <French>[ICON_BULLET]+10% de commerce dans chaque ville reli&#233;e &#224; la capitale</French>
+    <German>[ICON_BULLET]+10% Kommerz in jeder Stadt mit Verbindung zur Hauptstadt</German>
+    <Italian>[ICON_BULLET]+10% commercio in ogni citt&#224; collegata alla capitale</Italian>
+    <Spanish>[ICON_BULLET]+10% de comercio en cada ciudad conectada con la capital</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_RFCMP_CIVIC_SETTLEMENT_COUNCILS_PEDIA</Tag>
+    <English>Local councils represent early Harappan communities and their ties to one another. Available to Harappa in the 3000 BC scenario.</English>
+    <French>Les conseils locaux repr&#233;sentent les premi&#232;res communaut&#233;s harapp&#233;ennes et leurs liens. Disponible pour Harappa dans le sc&#233;nario de 3000 av. J.-C.</French>
+    <German>Siedlungsr&#228;te stehen f&#252;r die fr&#252;hen Gemeinschaften Harappas und ihre Verbindungen. Verf&#252;gbar f&#252;r Harappa im Szenario 3000 v. Chr.</German>
+    <Italian>I consigli locali rappresentano le prime comunit&#224; harappane e i loro legami. Disponibile per Harappa nello scenario del 3000 a.C.</Italian>
+    <Spanish>Los consejos locales representan a las primeras comunidades de Harappa y sus v&#237;nculos. Disponible para Harappa en el escenario del 3000 a. C.</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_RFCMP_TINTIR_LEVY</Tag>
+    <English>The palace levy converts %s1_Amount [ICON_COMMERCE] into [ICON_PRODUCTION].</English>
+    <French>Le pr&#233;l&#232;vement du palais convertit %s1_Amount [ICON_COMMERCE] en [ICON_PRODUCTION].</French>
+    <German>Die Palastabgabe wandelt %s1_Amount [ICON_COMMERCE] in [ICON_PRODUCTION] um.</German>
+    <Italian>Il prelievo del palazzo converte %s1_Amount [ICON_COMMERCE] in [ICON_PRODUCTION].</Italian>
+    <Spanish>El tributo al palacio convierte %s1_Amount [ICON_COMMERCE] en [ICON_PRODUCTION].</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_RFCMP_TINTIR_BANKED</Tag>
+    <English>%s1_Amount [ICON_PRODUCTION] carried over from the palace levy.</English>
+    <French>%s1_Amount [ICON_PRODUCTION] report&#233;s du pr&#233;l&#232;vement du palais.</French>
+    <German>%s1_Amount [ICON_PRODUCTION] aus der Palastabgabe &#252;bertragen.</German>
+    <Italian>%s1_Amount [ICON_PRODUCTION] accumulati dal prelievo del palazzo.</Italian>
+    <Spanish>%s1_Amount [ICON_PRODUCTION] acumulados del tributo al palacio.</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_RFCMP_TINTIR_SLIDER</Tag>
+    <English>%d1_Percent%% of %s2_Total [ICON_COMMERCE] yields %s3_Result %F4_Symbol.</English>
+    <French>%d1_Percent%% de %s2_Total [ICON_COMMERCE] donnent %s3_Result %F4_Symbol.</French>
+    <German>%d1_Percent%% von %s2_Total [ICON_COMMERCE] ergeben %s3_Result %F4_Symbol.</German>
+    <Italian>Il %d1_Percent%% di %s2_Total [ICON_COMMERCE] rende %s3_Result %F4_Symbol.</Italian>
+    <Spanish>El %d1_Percent%% de %s2_Total [ICON_COMMERCE] genera %s3_Result %F4_Symbol.</Spanish>
+  </TEXT>
 </Civ4GameText>

@@ -3439,8 +3439,7 @@ class RiseAndFall:
                         team = gc.getTeam(gc.getPlayer(iCiv).getTeam())
                         for tech in (con.iAgriculture, con.iTheWheel, con.iHunting, con.iArchery,
                                      con.iMining, con.iBronzeWorking, con.iAnimalHusbandry,
-                                     con.iHorsebackRiding, con.iPottery, con.iWriting,
-                                     gc.getInfoTypeForString("TECH_MILITIA")):
+                                     con.iHorsebackRiding, con.iPottery, con.iWriting):
                                 team.setHasTech(tech, True, iCiv, False, False)
 
                 #popup = Popup.PyPopup()

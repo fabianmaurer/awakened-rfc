@@ -1725,9 +1725,9 @@
     <Define><DefineName>RFCMP_ARABIAN_JIHAD_MESSAGE_RADIUS</DefineName><iDefineIntVal>16</iDefineIntVal></Define>
     <Define><DefineName>RFCMP_ISLAM_HOLY_CITY_CONQUEST_TURNS</DefineName><iDefineIntVal>20</iDefineIntVal></Define>
     <Define><DefineName>RFCMP_ISLAM_SUPPRESSION_LONGBOWMEN</DefineName><iDefineIntVal>2</iDefineIntVal></Define>
-    <Define><DefineName>RFCMP_ISLAM_SUPPRESSION_SWORDSMEN</DefineName><iDefineIntVal>3</iDefineIntVal></Define>
+    <Define><DefineName>RFCMP_ISLAM_SUPPRESSION_AXEMEN</DefineName><iDefineIntVal>3</iDefineIntVal></Define>
     <Define><DefineName>RFCMP_ISLAM_SUPPRESSION_CAMEL_ARCHERS</DefineName><iDefineIntVal>3</iDefineIntVal></Define>
-    <Define><DefineName>RFCMP_ISLAM_SUPPRESSION_CATAPULTS</DefineName><iDefineIntVal>2</iDefineIntVal></Define>
+    <Define><DefineName>RFCMP_ISLAM_SUPPRESSION_LIGHT_SPEARMEN</DefineName><iDefineIntVal>2</iDefineIntVal></Define>
     <Define><DefineName>RFCMP_TRADE_RELIGION_OWNER_CULTURE_START_PERCENT</DefineName><iDefineIntVal>75</iDefineIntVal></Define>
     <Define><DefineName>RFCMP_TRADE_RELIGION_HOLY_CITY_PENALTY_PERCENT</DefineName><iDefineIntVal>3</iDefineIntVal></Define>
     <!-- Food is redistributed along actual trade routes, not created. -->
@@ -1794,7 +1794,9 @@
 	<Define><DefineName>ARFC_ADMIN_BUILDING_VERSAILLES</DefineName><iDefineIntVal>15</iDefineIntVal></Define>
 
 	<!-- Civilization-specific civic capacity values replace their generic civic value. -->
-	<Define><DefineName>ARFC_ADMIN_PHARAONISM</DefineName><iDefineIntVal>0</iDefineIntVal></Define>
+	<Define><DefineName>ARFC_ADMIN_PHARAONISM</DefineName><iDefineIntVal>-10</iDefineIntVal></Define>
+	<Define><DefineName>ARFC_ADMIN_CIVIC_THRONE_OF_TINTIR</DefineName><iDefineIntVal>-20</iDefineIntVal></Define>
+	<Define><DefineName>ARFC_ADMIN_CIVIC_SETTLEMENT_COUNCILS</DefineName><iDefineIntVal>-25</iDefineIntVal></Define>
 	<Define><DefineName>ARFC_ADMIN_DIVINE_KINGSHIP</DefineName><iDefineIntVal>0</iDefineIntVal></Define>
 	<Define><DefineName>ARFC_ADMIN_HORDE</DefineName><iDefineIntVal>-10</iDefineIntVal></Define>
 	<Define><DefineName>ARFC_ADMIN_LINK_TURNS</DefineName><iDefineIntVal>10</iDefineIntVal></Define>

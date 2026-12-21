@@ -8262,8 +8262,8 @@ void CvPlayer::resolveIslamFounding(int iDecision, bool bJoin)
             }
     if (pSpawn != NULL)
     {
-        const char* aszUnits[] = { "UNIT_LONGBOWMAN", "UNIT_SWORDSMAN", "UNIT_ARABIA_CAMELARCHER", "UNIT_CATAPULT" };
-        const char* aszCounts[] = { "RFCMP_ISLAM_SUPPRESSION_LONGBOWMEN", "RFCMP_ISLAM_SUPPRESSION_SWORDSMEN", "RFCMP_ISLAM_SUPPRESSION_CAMEL_ARCHERS", "RFCMP_ISLAM_SUPPRESSION_CATAPULTS" };
+        const char* aszUnits[] = { "UNIT_LONGBOWMAN", "UNIT_AXEMAN", "UNIT_ARABIA_CAMELARCHER", "UNIT_LIGHT_SPEARMAN" };
+        const char* aszCounts[] = { "RFCMP_ISLAM_SUPPRESSION_LONGBOWMEN", "RFCMP_ISLAM_SUPPRESSION_AXEMEN", "RFCMP_ISLAM_SUPPRESSION_CAMEL_ARCHERS", "RFCMP_ISLAM_SUPPRESSION_LIGHT_SPEARMEN" };
         for (int i = 0; i < 4; ++i)
             for (int j = 0; j < std::max(0, GC.getDefineINT(aszCounts[i])); ++j)
             {
@@ -8655,6 +8655,23 @@ void CvPlayer::convertIslamicCity(CvCity* pCity, bool bRecruit, int iRecruitPopu
 
 bool CvPlayer::canDoCivics(CivicTypes eCivic) const
 {
+	static const CivicTypes eTribal = (CivicTypes)GC.getInfoTypeForString("CIVIC_TRIBAL_SYSTEM");
+	static const CivicTypes eTintir = (CivicTypes)GC.getInfoTypeForString("CIVIC_THRONE_OF_TINTIR");
+	static const CivicTypes eCouncils = (CivicTypes)GC.getInfoTypeForString("CIVIC_SETTLEMENT_COUNCILS");
+	if (eCivic == eTribal || eCivic == eTintir || eCivic == eCouncils)
+	{
+		CivicTypes eStartingGovernment = eTribal;
+		if (GC.getGameINLINE().getStartTurn() == 0)
+		{
+			if (getCivilizationType() == GC.getInfoTypeForString("CIVILIZATION_BABYLONIA"))
+				eStartingGovernment = eTintir;
+			else if (getCivilizationType() == GC.getInfoTypeForString("CIVILIZATION_HARAPPA"))
+				eStartingGovernment = eCouncils;
+		}
+		if (eCivic != eStartingGovernment)
+			return false;
+	}
+
 	if (GC.getGameINLINE().isPapalState(getID()))
 	{
 		if (eCivic == GC.getInfoTypeForString("CIVIC_STATE_ATHEISM")) return false;
@@ -11184,6 +11201,8 @@ void CvPlayer::setCapitalCity(CvCity* pNewCapitalCity)
 
 		updateMaintenance();
 		updateExtraSpecialistYield(); // Royal capital commerce follows the palace.
+		if (isCivic((CivicTypes)GC.getInfoTypeForString("CIVIC_SETTLEMENT_COUNCILS")))
+			updateCommerce();
 		updateTradeRoutes();
 
 		if (pOldCapitalCity != NULL)
@@ -13807,6 +13826,11 @@ void CvPlayer::setCivics(CivicOptionTypes eIndex, CivicTypes eNewValue)
 		{
 			processCivics(getCivics(eIndex), 1);
 		}
+
+		const CivicTypes eTintir = (CivicTypes)GC.getInfoTypeForString("CIVIC_THRONE_OF_TINTIR");
+		const CivicTypes eCouncils = (CivicTypes)GC.getInfoTypeForString("CIVIC_SETTLEMENT_COUNCILS");
+		if (eOldCivic == eTintir || eNewValue == eTintir || eOldCivic == eCouncils || eNewValue == eCouncils)
+			updateCommerce();
 
 		// Abolition gives each armed slave one synchronized chance to join the army.
 		if (eOldCivic == (CivicTypes)GC.getInfoTypeForString("CIVIC_SLAVERY"))

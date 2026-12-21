@@ -304,4 +304,12 @@
     <Italian>Riordino dei ranghi</Italian>
     <Spanish>Reorganizaci&#243;n de las filas</Spanish>
   </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_LAND_BATTLE_PURSUIT</Tag>
+    <English>Pursuit</English>
+    <French>Poursuite</French>
+    <German>Verfolgung</German>
+    <Italian>Inseguimento</Italian>
+    <Spanish>Persecuci&#243;n</Spanish>
+  </TEXT>
 </Civ4GameText>

@@ -373,10 +373,11 @@ def place_resources(plots, origins, axis, data_dir, profile='Earth160x88', atlas
     reserved, additions, catalog, omitted, relief_edits = set(), [], [], [], []
     settlements = set(settlements)
     homeland_rice = {'Red River': (163, 60), 'Yunnan': (160, 66)}
-    tibetan_bonuses = (('WHEAT', 'Yarlung valley grain', (154, 69)),
-                       ('SHEEP', 'Lhasa upland flocks', (156, 70)),
-                       ('HORSE', 'Lhasa upland horses', (156, 71)))
-    homeland_sites = set(homeland_rice.values()) | {pos for _, _, pos in tibetan_bonuses} if review else set()
+    homeland_bonuses = (('WHEAT', 'Yarlung valley grain', (154, 69)),
+                        ('SHEEP', 'Lhasa upland flocks', (156, 70)),
+                        ('HORSE', 'Lhasa upland horses', (156, 71)),
+                        ('SHEEP', 'Fars foothill flocks', (132, 63)))
+    homeland_sites = set(homeland_rice.values()) | {pos for _, _, pos in homeland_bonuses} if review else set()
     crete_land = {pos for pos, origin in origins.items()
                   if origin in ((68, 39), (69, 39)) and 'PlotType=3' not in plots[pos]} if review else set()
     width = max(x for x, y in plots) + 1
@@ -587,9 +588,9 @@ def place_resources(plots, origins, axis, data_dir, profile='Earth160x88', atlas
             reserved.add(pos)
             catalog[catalog.index(entry)] = ('RICE', -3000, label, pos)
         # The atlas has no barley bonus. Wheat represents the Yarlung grain crop.
-        for bonus, label, pos in tibetan_bonuses:
+        for bonus, label, pos in homeland_bonuses:
             if pos in reserved or pos in settlements or pos not in accessible_land:
-                raise ValueError('Invalid Tibetan homeland resource: ' + label)
+                raise ValueError('Invalid homeland resource: ' + label)
             plots[pos].append('BonusType=BONUS_' + bonus)
             reserved.add(pos)
             catalog.append((bonus, -3000, label, pos))

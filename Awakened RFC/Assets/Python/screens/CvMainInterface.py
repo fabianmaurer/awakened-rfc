@@ -105,7 +105,6 @@ g_iNumRightBonus = 0
 g_szTimeText = ""
 g_iTimeTextCounter = 0
 
-g_pSelectedUnit = 0
 
 
 
@@ -1279,7 +1278,6 @@ class CvMainInterface:
 	
 		global SELECTION_BUTTON_COLUMNS
 		global MAX_SELECTION_BUTTONS
-		global g_pSelectedUnit
 
 		screen = CyGInterfaceScreen( "MainInterface", CvScreenEnums.MAIN_INTERFACE )
 		
@@ -1446,7 +1444,6 @@ class CvMainInterface:
 				screen.setStyle( szButtonID, szStyle )
 				screen.hide( szButtonID )
 				
-				g_pSelectedUnit = 0
 				screen.setState( "AutomateCitizens", pHeadSelectedCity.isCitizensAutomated() )
 				screen.setState( "AutomateProduction", pHeadSelectedCity.isProductionAutomated() )
 				
@@ -1579,9 +1576,7 @@ class CvMainInterface:
 
 			if (CyInterface().getInterfaceMode() == InterfaceModeTypes.INTERFACEMODE_SELECTION):
 			
-				if ( pHeadSelectedUnit.getOwner() == gc.getGame().getActivePlayer() and g_pSelectedUnit != pHeadSelectedUnit ):
-				
-					g_pSelectedUnit = pHeadSelectedUnit
+				if pHeadSelectedUnit.getOwner() == gc.getGame().getActivePlayer():
 					
 					iCount = 0
 
@@ -2165,7 +2160,12 @@ class CvMainInterface:
 					screen.show( "ProductionText" )
 				
 				if (pHeadSelectedCity.isProductionProcess()):
-					szBuffer = u"%d%c" %(pHeadSelectedCity.getYieldRate(YieldTypes.YIELD_PRODUCTION), gc.getYieldInfo(YieldTypes.YIELD_PRODUCTION).getChar())
+					production100 = pHeadSelectedCity.getProductionYieldTimes100()
+					productionSymbol = gc.getYieldInfo(YieldTypes.YIELD_PRODUCTION).getChar()
+					if production100 % 100:
+						szBuffer = u"%d.%02d%c" % (production100 // 100, production100 % 100, productionSymbol)
+					else:
+						szBuffer = u"%d%c" % (production100 // 100, productionSymbol)
 				elif (pHeadSelectedCity.isFoodProduction() and (iProductionDiffJustFood > 0)):
 					szBuffer = u"%d%c + %d%c" %(iProductionDiffJustFood, gc.getYieldInfo(YieldTypes.YIELD_FOOD).getChar(), iProductionDiffNoFood, gc.getYieldInfo(YieldTypes.YIELD_PRODUCTION).getChar())
 				else:
@@ -2785,16 +2785,12 @@ class CvMainInterface:
 					
 					profile = gc.getGame().getLandCombatUnitProfile(pHeadSelectedUnit)
 					if profile:
-						attack, armour, penetration, accuracy, cover, reach, ranged = profile
-						reachKey = "TXT_KEY_LAND_BATTLE_STAT_FLANKING_REACH"
+						attack, armour, _, _, _, reach, ranged = profile
+						szLeftBuffer = localText.getText("TXT_KEY_LAND_BATTLE_STAT_ATTACK", (attack,))
+						if armour > 0:
+							szLeftBuffer += u"  " + localText.getText("TXT_KEY_LAND_BATTLE_STAT_ARMOUR", (armour,))
 						if ranged:
-							reachKey = "TXT_KEY_LAND_BATTLE_STAT_RANGED_REACH"
-						szLeftBuffer = u"  ".join([localText.getText(key, (value,)) for key, value in
-							(("TXT_KEY_LAND_BATTLE_STAT_ATTACK", attack), ("TXT_KEY_LAND_BATTLE_STAT_ARMOUR", armour),
-							("TXT_KEY_LAND_BATTLE_STAT_PENETRATION", penetration)) if value])
-						szRightBuffer = u"  ".join([localText.getText(key, (value,)) for key, value in
-							((reachKey, reach), ("TXT_KEY_LAND_BATTLE_STAT_ACCURACY", accuracy),
-							("TXT_KEY_LAND_BATTLE_STAT_COVER", cover)) if value or key == reachKey])
+							szRightBuffer = localText.getText("TXT_KEY_LAND_BATTLE_STAT_RANGED_REACH", (reach,))
 					elif (pHeadSelectedUnit.getDomainType() == DomainTypes.DOMAIN_AIR):
 						if (pHeadSelectedUnit.airBaseCombatStr() > 0):
 							szLeftBuffer = localText.getText("INTERFACE_PANE_AIR_STRENGTH", ())
@@ -3059,8 +3055,7 @@ class CvMainInterface:
                                                                                                                 szBuffer = szBuffer + szTempBuffer
                                                                                                 #Rhye - start plague
                                                                                                 if (utils.getPlagueCountdown(ePlayer) > 0):
-                                                                                                        szTempBuffer = unichr(CyGame().getSymbolID(FontSymbols.POWER_CHAR) + 6)
-                                                                                                        szBuffer = szBuffer + szTempBuffer
+                                                                                                        szBuffer += u" (" + localText.getText("TXT_KEY_CONCEPT_PLAGUE", ()) + u")"
                                                                                                 #Rhye - end
                                                                                         
                                                                                         
@@ -3083,50 +3078,24 @@ class CvMainInterface:
                                                                                                 szTempBuffer = " [" + localText.getText("TXT_KEY_MAIN_MENU_PLAYER", ()) + "]"
                                                                                                 szBuffer = szBuffer + szTempBuffer
                                                                                         else:
-                                                                                                #Rhye - start stability
-                                                                                                if (gc.getPlayer(ePlayer).isAlive()):
-                                                                                                        if (ePlayer < con.iNumMajorPlayers): #in case byzantium is major
+                                                                                                if gc.getPlayer(ePlayer).isAlive():
+                                                                                                        if ePlayer < con.iNumMajorPlayers:
                                                                                                                 iStability = utils.getStability(ePlayer)
-                                                                                                                if (iStability < -40):
-                                                                                                                        #szTempBuffer = localText.getText("TXT_KEY_STABILITY_COLLAPSING", ())
-                                                                                                                        szTempBuffer = unichr(CyGame().getSymbolID(FontSymbols.POWER_CHAR) + 3)
-                                                                                                                        #if (gc.getPlayer(ePlayer).isHuman()):
-                                                                                                                        #        szTempBuffer = szTempBuffer + " (" + localText.getText("TXT_KEY_STABILITY_COLLAPSING", ()) + ")"
-                                                                                                                elif (iStability >= -40 and iStability < -20):
-                                                                                                                        #szTempBuffer = localText.getText("TXT_KEY_STABILITY_UNSTABLE", ())
-                                                                                                                        szTempBuffer = unichr(CyGame().getSymbolID(FontSymbols.POWER_CHAR) + 3)
-                                                                                                                        #if (gc.getPlayer(ePlayer).isHuman()):
-                                                                                                                        #        szTempBuffer = szTempBuffer + " (" + localText.getText("TXT_KEY_STABILITY_UNSTABLE", ()) + ")"
-                                                                                                                elif (iStability >= -20 and iStability < 0):
-                                                                                                                        #szTempBuffer = localText.getText("TXT_KEY_STABILITY_SHAKY", ())
-                                                                                                                        szTempBuffer = unichr(CyGame().getSymbolID(FontSymbols.POWER_CHAR) + 4)
-                                                                                                                        #if (gc.getPlayer(ePlayer).isHuman()):
-                                                                                                                        #        szTempBuffer = szTempBuffer + " (" + localText.getText("TXT_KEY_STABILITY_SHAKY", ()) + ")"
-                                                                                                                elif (iStability >= 0 and iStability < 20):
-                                                                                                                        #szTempBuffer = localText.getText("TXT_KEY_STABILITY_STABLE", ())
-                                                                                                                        szTempBuffer = unichr(CyGame().getSymbolID(FontSymbols.POWER_CHAR) + 4)
-                                                                                                                        #if (gc.getPlayer(ePlayer).isHuman()):
-                                                                                                                        #        szTempBuffer = szTempBuffer + " (" + localText.getText("TXT_KEY_STABILITY_STABLE", ()) + ")"
-                                                                                                                elif (iStability >= 20 and iStability < 40):
-                                                                                                                        #szTempBuffer = localText.getText("TXT_KEY_STABILITY_SOLID", ())
-                                                                                                                        szTempBuffer = unichr(CyGame().getSymbolID(FontSymbols.POWER_CHAR) + 5)
-                                                                                                                        #if (gc.getPlayer(ePlayer).isHuman()):
-                                                                                                                        #        szTempBuffer = szTempBuffer + " (" + localText.getText("TXT_KEY_STABILITY_SOLID", ()) + ")"
-                                                                                                                elif (iStability >= 40):
-                                                                                                                        #szTempBuffer = localText.getText("TXT_KEY_STABILITY_VERYSOLID", ())
-                                                                                                                        szTempBuffer = unichr(CyGame().getSymbolID(FontSymbols.POWER_CHAR) + 5)
-                                                                                                                        #if (gc.getPlayer(ePlayer).isHuman()):
-                                                                                                                        #        szTempBuffer = szTempBuffer + " (" + localText.getText("TXT_KEY_STABILITY_VERYSOLID", ()) + ")"
-                                                                                                                szBuffer = szBuffer + " - " + szTempBuffer
+                                                                                                                # The three stability glyphs follow the six land combat glyphs.
+                                                                                                                if iStability < -20:
+                                                                                                                        iSymbolOffset = 7
+                                                                                                                elif iStability < 20:
+                                                                                                                        iSymbolOffset = 8
+                                                                                                                else:
+                                                                                                                        iSymbolOffset = 9
+                                                                                                                szBuffer += u" - " + unichr(CyGame().getSymbolID(FontSymbols.POWER_CHAR) + iSymbolOffset)
                                                                                                         elif gc.getGame().isPapalState(ePlayer):
                                                                                                                 # Papal survival follows its current seat, including refuge cities.
                                                                                                                 pRome = gc.getPlayer(ePlayer).getCapitalCity()
-                                                                                                                bHoldsRome = not pRome.isNone() and pRome.getOwner() == ePlayer
-                                                                                                                iSymbol = CyGame().getSymbolID(FontSymbols.POWER_CHAR) + 3
-                                                                                                                if bHoldsRome:
-                                                                                                                        iSymbol += 2
-                                                                                                                szBuffer += " - " + unichr(iSymbol)
-                                                                                                #Rhye - end stability
+                                                                                                                iSymbolOffset = 7
+                                                                                                                if not pRome.isNone() and pRome.getOwner() == ePlayer:
+                                                                                                                        iSymbolOffset = 9
+                                                                                                                szBuffer += u" - " + unichr(CyGame().getSymbolID(FontSymbols.POWER_CHAR) + iSymbolOffset)
 
                                                                                 else:
                                                                                         #RFCMP
@@ -3785,9 +3754,9 @@ class CvMainInterface:
 		x = screen.getXResolution() / 2
 		width = 390
 		self.drawLandBattleStrength(screen, "LandBattleBar", "LandBattleArmies", x, 85, width, attacker, defender, share)
-		suffix = ("INITIAL", "FIRE", "SHOCK", "ATTACK_WINS", "DEFENSE_WINS", "DISENGAGE", "REBALANCE", "APPROACH")[phase]
+		suffix = ("INITIAL", "FIRE", "SHOCK", "ATTACK_WINS", "DEFENSE_WINS", "DISENGAGE", "REBALANCE", "APPROACH", "PURSUIT")[phase]
 		phaseText = localText.getText("TXT_KEY_LAND_BATTLE_" + suffix, ())
-		if phase in (1, 2, 7):
+		if phase in (1, 2, 7, 8):
 			phaseText = localText.getText("TXT_KEY_LAND_BATTLE_PLAYBACK_PHASE",
 				(phaseText, roundNumber, attackerLoss, defenderLoss))
 		screen.setLabel("LandBattlePhase", "Background", u"<font=2>" + phaseText + u"</font>", CvUtil.FONT_CENTER_JUSTIFY,
@@ -3831,7 +3800,7 @@ class CvMainInterface:
 		self.landBattlePlaybackFrame = frame
 		game.lookAtLandBattle(newPlot, plot != newPlot, phase)
 		self.drawLandBattlePlaybackFrame(screen, frame)
-		if phase in (1, 2, 7) and not nativeStep:
+		if phase in (1, 2, 7, 8) and not nativeStep:
 			game.playLandBattleStrikes(newPlot, phase, frame[9])
 		self.landBattleStepStart = time.time()
 		self.landBattleNextPhase = self.landBattleStepStart + 1.0

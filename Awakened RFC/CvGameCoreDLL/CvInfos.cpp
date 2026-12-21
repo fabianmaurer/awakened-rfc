@@ -11135,6 +11135,14 @@ int CvBuildInfo::getMissionType() const
 	return m_iMissionType;
 }
 
+bool CvBuildInfo::isAllowedForCivilization(int iCivilization) const
+{
+	if (strcmp(getType(), "BUILD_HUNTING_GROUNDS") != 0 && strcmp(getType(), "BUILD_DEEP_ARCHIVE") != 0)
+		return true;
+
+	return iCivilization == GC.getInfoTypeForString("CIVILIZATION_ESKIMO");
+}
+
 void CvBuildInfo::setMissionType(int iNewType)
 {
 	m_iMissionType = iNewType;

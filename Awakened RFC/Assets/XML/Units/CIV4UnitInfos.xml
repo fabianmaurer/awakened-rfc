@@ -7000,7 +7000,7 @@
 			<DefaultUnitAI>UNITAI_COUNTER</DefaultUnitAI>
 			<Invisible>NONE</Invisible>
 			<SeeInvisible>NONE</SeeInvisible>
-			<Description>TXT_KEY_UNIT_SPEARMAN</Description>
+			<Description>TXT_KEY_UNIT_ARMORED_SPEARMAN</Description>
 			<Civilopedia>TXT_KEY_UNIT_SPEARMAN_PEDIA</Civilopedia>
 			<Strategy>TXT_KEY_UNIT_SPEARMAN_STRATEGY</Strategy>
 			<Advisor>ADVISOR_MILITARY</Advisor>
@@ -7076,7 +7076,7 @@
 			<PrereqReligion>NONE</PrereqReligion>
 			<PrereqCorporation>NONE</PrereqCorporation>
 			<PrereqBuilding>NONE</PrereqBuilding>
-			<PrereqTech>TECH_HUNTING</PrereqTech>
+			<PrereqTech>TECH_BRONZE_WORKING</PrereqTech>
 			<TechTypes />
 			<BonusType>NONE</BonusType>
 			<PrereqBonuses>
@@ -27879,7 +27879,7 @@
 			<PrereqReligion>NONE</PrereqReligion>
 			<PrereqCorporation>NONE</PrereqCorporation>
 			<PrereqBuilding>NONE</PrereqBuilding>
-			<PrereqTech>TECH_MILITIA</PrereqTech>
+			<PrereqTech>TECH_HUNTING</PrereqTech>
 			<TechTypes />
 			<BonusType>NONE</BonusType>
 			<PrereqBonuses></PrereqBonuses>

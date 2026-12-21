@@ -24,7 +24,7 @@ Verfassung, Radio und Computer je **+20**. Bereits beim Start bekannte
 Technologien zählen mit. Rom erhält durch Imperium Romanum **+35 Basiskapazität**.
 Die Prozentmodifikatoren von Staatsformen und Wundern wirken auf diese Basis.
 
-Eine Stadt benötigt `Bevölkerung × (1 + 0,05 × Reisezeit) × (1 + lokale Modifikatoren)`.
+Eine Stadt benötigt `Bevölkerung × (1 + 0,10 × Reisezeit) × (1 + lokale Modifikatoren)`.
 Stadtaufwand wird nach allen Modifikatoren auf eine Nachkommastelle aufgerundet, die nationale Kapazität auf ganze Punkte. Der nationale Aufwand ist die Summe der gerundeten Stadtkosten.
 
 Reisezeiten berücksichtigen Bruchteile von Runden. Landwege rechnen mit zwei
@@ -81,17 +81,15 @@ Bibliothek geben je +10% nationale Kapazität, Versailles +15%. Die Kapazitätsb
 
 | Kategorie | Kapazität |
 | --- | --- |
-| Regierung | Stammessystem −40%; Monarchie, Republik, Diktatur und Demokratie 0%. |
+| Regierung | Stammessystem −40%, Thron von Tintir −20%, Siedlungsräte −25%; Monarchie, Republik, Diktatur und Demokratie 0%. |
 | Legitimation | Despotismus −10%, Theokratie +10%, Plutokratie −10%, Nationalismus 0%, Rechtsstaat +20%. |
 | Wirtschaft | Selbstversorgung 0%, Sklaverei −10%, Leibeigenschaft +10%, Planwirtschaft −20%, Marktwirtschaft 0%. |
 | Militär | Kriegergesellschaft −10%, Seekriegsführung 0%, Heeresfolge +10%, Berufsarmee +10%, Wehrpflicht −10%. |
 | Religion | Alle 0%; Religion verändert stattdessen den lokalen Aufwand. |
 
 Die besonderen Varianten ersetzen den jeweiligen Standardwert:
-**Pharaonentum, Gottkönigtum und Römische Legionen 0%**, **Römische Republik +40%**,
-**Horde −10%**. Ihre bisherigen Sonderboni bleiben aktiv. Die organisierten
-ägyptischen und römischen Institutionen übernehmen damit keinen pauschalen
-Verwaltungsmalus ihrer allgemeinen Ausgangs-Civic. Frühe und späte Kombinationen
+**Pharaonentum −10%**, **Gottkönigtum und Römische Legionen 0%**,
+**Römische Republik +40%**, **Horde −10%**. Frühe und späte Kombinationen
 können denselben Kapazitätsbonus erreichen; Fortschritt entsteht über die Zeitalterbasis.
 
 Staatsreligion senkt den lokalen Aufwand um 5%; jede fremde Religion erhöht ihn
@@ -189,9 +187,9 @@ unverändert.
 
 Um **500 n. Chr.** erscheint einmalig ein barbarisches Huna-Heer an der
 punjabischen Grenze östlich der Berge: **sieben berittene Bogenschützen, drei
-Schwertkämpfer und zwei Speerkämpfer** (12 Einheiten). Indien erhält drei Runden zuvor (um 450 n.
+Schwertkämpfer und zwei leichte Speerkämpfer** (12 Einheiten). Indien erhält drei Runden zuvor (um 450 n.
 Chr.) eine Warnung. Drei Reiter sollen plündern; die übrigen Reiter und die
-Schwertkämpfer sollen mit Unterstützung der Speerkämpfer Städte angreifen.
+Schwertkämpfer sollen mit Unterstützung der leichten Speerkämpfer Städte angreifen.
 Die Angriffstruppen wählen auch nach einer Eroberung weitere erreichbare indische
 Städte als Ziele. Sie rücken in Gruppen ab drei Einheiten vor, lassen einen
 Stadtverteidiger zurück und behalten ihre normalen Heilungs- und Angriffschancenprüfungen.
@@ -582,11 +580,19 @@ gelten je passendem Gebäude beziehungsweise bearbeiteter Verbesserung.
 
 ### Regierung
 
+Im XL-Szenario 3000 v. Chr. beginnt Babylonien mit **Thron von Tintir**.
+Die Hauptstadt wandelt 20% ihres Kommerzes vor der Aufteilung durch die Regler
+in Produktion um. Bruchteile an Produktion werden in die nächste Runde
+übertragen. Der Unterhalt ist niedrig und die Verwaltungskapazität sinkt um 20%. Harappa beginnt mit **Siedlungsräten**.
+Jede mit der Hauptstadt verbundene Stadt einschließlich der Hauptstadt selbst
+erhält +10% Kommerz. Die Staatsform kostet keinen Unterhalt und senkt die
+Verwaltungskapazität um 25%.
+
 Für Ägypten heißt das Stammessystem in jeder Epoche **Pharaonentum** und
 Despotismus **Gottkönigtum**. Pharaonentum gibt +1 Produktion durch Bauernhöfe
-und je Sklavenspezialist bei mittlerem Staatsform-Unterhalt. Es ersetzt die
-Einheitenproduktion, den Forschungsabzug und den Verwaltungsmalus des
-Stammessystems. Unter Gottkönigtum gibt jeder zugewiesene Priester in einer Stadt
+und je Sklavenspezialist bei mittlerem Unterhalt und −10% Verwaltungskapazität.
+Es ersetzt den Einheitenproduktionsbonus, den Forschungsabzug und den
+Kapazitätsmodifikator des Stammessystems. Unter Gottkönigtum gibt jeder zugewiesene Priester in einer Stadt
 mit ägyptischem Obelisken +1 Zufriedenheit, höchstens +2 pro Stadt. Dies ersetzt
 die Zufriedenheit durch Palast und Monument. Obelisken veralten unter dieser
 Staatsform nicht: Alle Effekte bleiben nach Kalender wirksam und sie bleiben
@@ -693,7 +699,7 @@ Wird der Islam erstmals in **einer beliebigen arabischen Stadt** gegründet, sch
 
 KI-Gründer schließen sich ohne Staatsreligion mit **85%**, mit einer anderen Staatsreligion mit **25%** und als bereits islamisches Land mit **100%** Wahrscheinlichkeit an. Menschliche Gründer außerhalb Arabiens erhalten eine nur auf ihrem Client angezeigte Entscheidung mit synchronisierten Auswirkungen.
 
-Unterdrückung vertreibt den Islam aus den Städten des Gründerlandes und erzeugt nahe der heiligen Stadt ein Barbarenheer aus **10 Einheiten: 2 Langbogenschützen, 3 Schwertkämpfern, 3 Kamelbogenschützen und 2 Katapulten**. Das Heer kann in dieser Runde nicht ziehen. Stattdessen übernimmt Arabien die islamische Sache und bekehrt seine Städte; jede neu bekehrte Stadt gibt **nach ihrer Bevölkerung skalierte Truppenpakete (siehe unten)**. Das gilt auch für spätere Gründungsübertritte während der Mobilisierung. Hat Arabien noch keine Stadt, wartet die Mobilisierung bis zur ersten Stadt. Arabien muss die heilige Stadt des Islam **innerhalb von 20 Runden ab Mobilisierung militärisch erobern**. Erst diese Eroberung aktiviert das vollständige Ereignis für dessen normale Dauer. Bei Fristablauf bleiben Städte, Staatsformen, Religion und Truppen erhalten, das vollständige Ereignis entfällt jedoch. Während der Mobilisierung erklärt Arabien dem aktuellen nichtislamischen Besitzer der heiligen Stadt automatisch den totalen Krieg. Befristete Friedensverträge werden übergangen; dauerhafter Frieden und Vasallenbindungen bleiben erhalten. Der Besitzer wird jede Runde neu geprüft, auch bei Wechseln vor Arabiens Erscheinen. Ist ein anderes Land als Besitzer der heiligen Stadt islamisch, erhält es stattdessen das vollständige Ereignis und Arabiens Mobilisierung endet. Die KI priorisiert die heilige Stadt, solange deren Besitzer mit Arabien im Krieg liegt. Kriege gegen alle bekannten nichtislamischen Länder und Friedenssperren des vollständigen Ereignisses gelten noch nicht.
+Unterdrückung vertreibt den Islam aus den Städten des Gründerlandes und erzeugt nahe der heiligen Stadt ein Barbarenheer aus **10 Einheiten: 2 Langbogenschützen, 3 Axtkämpfern, 3 Kamelbogenschützen und 2 leichten Speerkämpfern**. Das Heer kann in dieser Runde nicht ziehen. Stattdessen übernimmt Arabien die islamische Sache und bekehrt seine Städte; jede neu bekehrte Stadt gibt **nach ihrer Bevölkerung skalierte Truppenpakete (siehe unten)**. Das gilt auch für spätere Gründungsübertritte während der Mobilisierung. Hat Arabien noch keine Stadt, wartet die Mobilisierung bis zur ersten Stadt. Arabien muss die heilige Stadt des Islam **innerhalb von 20 Runden ab Mobilisierung militärisch erobern**. Erst diese Eroberung aktiviert das vollständige Ereignis für dessen normale Dauer. Bei Fristablauf bleiben Städte, Staatsformen, Religion und Truppen erhalten, das vollständige Ereignis entfällt jedoch. Während der Mobilisierung erklärt Arabien dem aktuellen nichtislamischen Besitzer der heiligen Stadt automatisch den totalen Krieg. Befristete Friedensverträge werden übergangen; dauerhafter Frieden und Vasallenbindungen bleiben erhalten. Der Besitzer wird jede Runde neu geprüft, auch bei Wechseln vor Arabiens Erscheinen. Ist ein anderes Land als Besitzer der heiligen Stadt islamisch, erhält es stattdessen das vollständige Ereignis und Arabiens Mobilisierung endet. Die KI priorisiert die heilige Stadt, solange deren Besitzer mit Arabien im Krieg liegt. Kriege gegen alle bekannten nichtislamischen Länder und Friedenssperren des vollständigen Ereignisses gelten noch nicht.
 
 Das Ereignis dauert **300 Kalenderjahre plus 10 Runden**. Beim Start wird die Kalenderdauer in eine Endrunde umgerechnet; anschließend werden die zusätzlichen Runden angehängt (normalerweise 620 bis 1020 n. Chr., 40 Runden). Währenddessen gilt:
 

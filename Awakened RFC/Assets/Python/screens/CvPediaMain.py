@@ -438,7 +438,7 @@ class CvPediaMain( CvPediaScreen.CvPediaScreen ):
 	def placeCivics(self):
 
 		import CivicNames
-		tList = [(CivicNames.description(i), i) for i in range(gc.getNumCivicInfos())]
+		tList = [(CivicNames.description(i), i) for i in CivicNames.listedCivics()]
 		tList.sort()
 		self.displayTopics(tList, WidgetTypes.WIDGET_PEDIA_JUMP_TO_CIVIC, gc.getCivicInfo)
 

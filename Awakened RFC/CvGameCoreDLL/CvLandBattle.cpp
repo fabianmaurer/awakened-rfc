@@ -14,13 +14,20 @@
 
 namespace
 {
-	enum { ATTACK = 0, DEFENSE = 1, MAX_MORALE = 100 };
+	enum { ATTACK = 0, DEFENSE = 1, MAX_MORALE = 100, BARBARIAN_ENTRY_MORALE_PERCENT = 90, ROUNDS_PER_TURN = 3 };
+	const double MORALE_DAMAGE_MULTIPLIER = 1.70;
 	typedef std::pair<int, int> UnitKey;
 	typedef std::vector<CvUnit*> Units;
 
 	UnitKey unitKey(const IDInfo& kUnit)
 	{
 		return UnitKey(kUnit.eOwner, kUnit.iID);
+	}
+
+	int entryMorale(const CvUnit& kUnit)
+	{
+		const int iHP = kUnit.currHitPoints();
+		return kUnit.isBarbarian() ? std::max(1, iHP * BARBARIAN_ENTRY_MORALE_PERCENT / 100) : iHP;
 	}
 
 	int plotIndex(const CvPlot& kPlot)
@@ -125,8 +132,8 @@ namespace
 			{ "UNIT_SCOUT",                         { 1, 0,  0,  0, 0, 1, MELEE_WEAPON } },
 			{ "UNIT_EXPLORER",                      { 4, 0,  0,  0, 0, 1, MELEE_WEAPON } },
 			{ "UNIT_ARCTIC_HUNTER",                 { 4, 0,  0,  0, 0, 0, BOW_WEAPON } },
-			{ "UNIT_WARRIOR",                       { 3, 0,  0,  0, 0, 1, MELEE_WEAPON } },
-			{ "UNIT_ADENA_WOODLAND_WARRIOR",         { 3, 0,  0,  0, 1, 1, MELEE_WEAPON } },
+			{ "UNIT_WARRIOR",                       { 2, 0,  0,  0, 0, 1, MELEE_WEAPON } },
+			{ "UNIT_ADENA_WOODLAND_WARRIOR",         { 2, 0,  0,  0, 1, 1, MELEE_WEAPON } },
 
 			{ "UNIT_AXEMAN",                        { 5, 0,  1,  0, 0, 1, MELEE_WEAPON } },
 			{ "UNIT_INCAN_QUECHUA",                 { 6, 0,  0,  0, 0, 1, MELEE_WEAPON } },
@@ -150,7 +157,7 @@ namespace
 			{ "UNIT_JAPAN_SAMURAI",                 { 7, 2,  0,  0, 0, 1, MELEE_WEAPON } },
 			{ "UNIT_VIKING_BESERKER",                { 8, 0,  2,  0, 0, 1, MELEE_WEAPON } },
 
-			{ "UNIT_ARCHER",                        { 4, 0,  0,  0, 0, 0, BOW_WEAPON } },
+			{ "UNIT_ARCHER",                        { 3, 0,  0,  0, 0, 0, BOW_WEAPON } },
 			{ "UNIT_MALI_SKIRMISHER",                { 4, 0,  0,  1, 1, 1, BOW_WEAPON } },
 			{ "UNIT_BABYLON_BOWMAN",                { 4, 0,  0,  1, 0, 0, BOW_WEAPON } },
 			{ "UNIT_LONGBOWMAN",                    { 4, 0,  1,  0, 0, 1, BOW_WEAPON } },
@@ -235,7 +242,11 @@ namespace
         TRAINING_BASIC, TRAINING_CHARGE, TRAINING_SHIELDS, TRAINING_FLANK, TRAINING_RANGE,
         TRAINING_MARKSMAN, TRAINING_ENTRENCH, TRAINING_KESHIK, TRAINING_BOMBARD,
         TRAINING_RECOVERY, TRAINING_GUNNERY, TRAINING_NAVIGATION, TRAINING_LOOKOUT,
-        TRAINING_FLIGHT_RANGE, TRAINING_EVASION, NUM_TRAINING_EFFECTS
+        TRAINING_FLIGHT_RANGE, TRAINING_EVASION,
+#define UNIT_TRAINING_ENUM
+#include "UnitPromotionPaths.inc"
+#undef UNIT_TRAINING_ENUM
+        NUM_TRAINING_EFFECTS
     };
 
     struct TrainingPromotion
@@ -243,6 +254,8 @@ namespace
         const char* type;
         const char* help;
         int aiValue;
+        const char* unit;
+        bool appendStockHelp;
     };
 
     const TrainingPromotion trainingPromotions[] = {
@@ -260,19 +273,84 @@ namespace
         { "PROMOTION_TRAINING_NAVIGATION", NULL, 0 },
         { "PROMOTION_TRAINING_LOOKOUT", NULL, 0 },
         { "PROMOTION_TRAINING_FLIGHT_RANGE", NULL, 0 },
-        { "PROMOTION_TRAINING_EVASION", NULL, 0 }
+        { "PROMOTION_TRAINING_EVASION", NULL, 0 },
+#define UNIT_TRAINING_METADATA
+#include "UnitPromotionPaths.inc"
+#undef UNIT_TRAINING_METADATA
+    };
+
+    struct TrainingRequirements
+    {
+        int minimum;
+        std::vector<TrainingEffect> options, exclusions;
+        bool showCount;
+        TrainingRequirements() : minimum(0), showCount(false) {}
+    };
+
+    struct TrainingModelSet
+    {
+        std::vector<std::vector<TrainingEffect> > layers;
+        std::map<int, TrainingModelVariant> variants;
+
+        void addVariant(int iKey, int iVariant, const char* szSuffix, const char* szAnimation)
+        {
+            const TrainingModelVariant kVariant = { iVariant, szSuffix, szAnimation };
+            variants.insert(std::make_pair(iKey, kVariant));
+        }
     };
 
     struct TrainingRegistry
     {
         PromotionTypes ids[NUM_TRAINING_EFFECTS];
+        UnitTypes owners[NUM_TRAINING_EFFECTS];
+        TrainingRequirements requirements[NUM_TRAINING_EFFECTS];
         std::vector<int> effects;
-        TrainingRegistry() : effects(GC.getNumPromotionInfos(), -1)
+        std::vector<UnitTypes> trees;
+        typedef std::pair<PromotionTypes, LandCombatProfile> ProfileBonus;
+        std::vector<std::vector<ProfileBonus> > profileBonuses;
+        std::vector<const char*> plotAttackHelp;
+        std::vector<PromotionTypes> cityAttack, hillsAttack;
+        std::vector<std::vector<PromotionTypes> > terrainAttack, featureAttack;
+        std::map<UnitTypes, TrainingModelSet> models;
+
+        TrainingRegistry() : effects(GC.getNumPromotionInfos(), -1), trees(GC.getNumUnitInfos(), NO_UNIT),
+            profileBonuses(GC.getNumUnitInfos()), plotAttackHelp(GC.getNumPromotionInfos()),
+            terrainAttack(GC.getNumTerrainInfos()), featureAttack(GC.getNumFeatureInfos())
         {
             for (int i = 0; i < NUM_TRAINING_EFFECTS; ++i)
             {
                 ids[i] = (PromotionTypes)GC.getInfoTypeForString(trainingPromotions[i].type);
                 if (ids[i] != NO_PROMOTION) effects[ids[i]] = i;
+                const char* szUnit = trainingPromotions[i].unit;
+                owners[i] = szUnit == NULL ? NO_UNIT : (UnitTypes)GC.getInfoTypeForString(szUnit);
+                if (owners[i] != NO_UNIT) trees[owners[i]] = owners[i];
+            }
+#include "UnitPromotionPaths.inc"
+        }
+
+        void addProfileBonus(TrainingEffect eEffect, int iAttack, int iArmor, int iPenetration,
+            int iAccuracy, int iCover, int iReach, int iCityCover, int iWoodsAttack, int iOpenAccuracy, int iMountedAttack,
+            int iCityAttack)
+        {
+            const LandCombatProfile kBonus = { iAttack, iArmor, iPenetration, iAccuracy, iCover, iReach, MELEE_WEAPON,
+                iCityCover, iWoodsAttack, iOpenAccuracy, iMountedAttack, iCityAttack };
+            if (ids[eEffect] != NO_PROMOTION && owners[eEffect] != NO_UNIT)
+                profileBonuses[owners[eEffect]].push_back(std::make_pair(ids[eEffect], kBonus));
+        }
+
+        void addPlotAttack(const char* szPromotion, const char* szPlot, const char* szHelp)
+        {
+            const PromotionTypes ePromotion = (PromotionTypes)GC.getInfoTypeForString(szPromotion);
+            if (ePromotion == NO_PROMOTION) return;
+            plotAttackHelp[ePromotion] = szHelp;
+            if (strcmp(szPlot, "CITY") == 0) cityAttack.push_back(ePromotion);
+            else if (strcmp(szPlot, "HILLS") == 0) hillsAttack.push_back(ePromotion);
+            else
+            {
+                const int iPlotType = GC.getInfoTypeForString(szPlot);
+                if (iPlotType < 0) return;
+                if (strncmp(szPlot, "TERRAIN_", 8) == 0) terrainAttack[iPlotType].push_back(ePromotion);
+                else featureAttack[iPlotType].push_back(ePromotion);
             }
         }
     };
@@ -305,12 +383,37 @@ namespace
 		const LandCombatProfile* pProfile = findLandCombatProfile(kUnit.getUnitType());
 		const LandCombatProfile kFallback = { std::max(1, kUnit.baseCombatStr()), 0, 0, 0, 0, 1, MELEE_WEAPON };
 		LandCombatProfile kProfile = pProfile == NULL ? kFallback : *pProfile;
-		kProfile.armor += masteryBonus(kUnit, UnitMastery::MASTERY_BATTLE_ARMOR) + hasTraining(kUnit, TRAINING_SHIELDS);
-		kProfile.penetration += masteryBonus(kUnit, UnitMastery::MASTERY_BATTLE_PENETRATION);
+		kProfile.attack += hasTraining(kUnit, WARRIOR_LEGENDARY);
+		kProfile.armor += masteryBonus(kUnit, UnitMastery::MASTERY_BATTLE_ARMOR) +
+			hasTraining(kUnit, TRAINING_SHIELDS) + hasTraining(kUnit, WARRIOR_SHIELD);
+		kProfile.penetration += masteryBonus(kUnit, UnitMastery::MASTERY_BATTLE_PENETRATION) + hasTraining(kUnit, WARRIOR_SPIKES);
 		kProfile.accuracy += masteryBonus(kUnit, UnitMastery::MASTERY_BATTLE_ACCURACY) + hasTraining(kUnit, TRAINING_MARKSMAN);
-		kProfile.cover += masteryBonus(kUnit, UnitMastery::MASTERY_BATTLE_COVER);
+		kProfile.cover += masteryBonus(kUnit, UnitMastery::MASTERY_BATTLE_COVER) +
+			hasTraining(kUnit, WARRIOR_CAMOUFLAGE) + hasTraining(kUnit, WARRIOR_LEGENDARY);
 		kProfile.reach += masteryBonus(kUnit, UnitMastery::MASTERY_BATTLE_REACH) +
 			hasTraining(kUnit, TRAINING_FLANK) + hasTraining(kUnit, TRAINING_RANGE);
+		const TrainingRegistry& kTraining = trainingRegistry();
+		const UnitTypes eTree = kTraining.trees[kUnit.getUnitType()];
+		if (eTree != NO_UNIT)
+		{
+			const std::vector<TrainingRegistry::ProfileBonus>& aBonuses = kTraining.profileBonuses[eTree];
+			for (size_t i = 0; i < aBonuses.size(); ++i)
+			{
+				if (!kUnit.isHasPromotion(aBonuses[i].first)) continue;
+				const LandCombatProfile& kBonus = aBonuses[i].second;
+				kProfile.attack += kBonus.attack;
+				kProfile.armor += kBonus.armor;
+				kProfile.penetration += kBonus.penetration;
+				kProfile.accuracy += kBonus.accuracy;
+				kProfile.cover += kBonus.cover;
+				kProfile.reach += kBonus.reach;
+				kProfile.cityCover += kBonus.cityCover;
+				kProfile.woodsAttack += kBonus.woodsAttack;
+				kProfile.openAccuracy += kBonus.openAccuracy;
+				kProfile.mountedAttack += kBonus.mountedAttack;
+				kProfile.cityAttack += kBonus.cityAttack;
+			}
+		}
 		return kProfile;
 	}
 
@@ -862,13 +965,36 @@ namespace
 		return iDefense >= 40 ? 2 : (iDefense > 0 ? 1 : 0);
 	}
 
+	int plotAttack(const CvUnit& kUnit, const CvPlot& kPlot, int iCityAttack)
+	{
+		const TrainingRegistry& kTraining = trainingRegistry();
+		const std::vector<PromotionTypes>* aBonuses[] = {
+			kPlot.isCity() ? &kTraining.cityAttack : NULL,
+			kPlot.isHills() ? &kTraining.hillsAttack : NULL,
+			kPlot.getTerrainType() != NO_TERRAIN ? &kTraining.terrainAttack[kPlot.getTerrainType()] : NULL,
+			kPlot.getFeatureType() != NO_FEATURE ? &kTraining.featureAttack[kPlot.getFeatureType()] : NULL
+		};
+		int iBonus = kPlot.isCity() ? iCityAttack : 0;
+		for (size_t i = 0; i < sizeof(aBonuses) / sizeof(aBonuses[0]); ++i)
+		{
+			if (aBonuses[i] == NULL) continue;
+			for (size_t j = 0; j < aBonuses[i]->size(); ++j)
+				iBonus += kUnit.isHasPromotion((*aBonuses[i])[j]);
+		}
+		return iBonus;
+	}
+
 	double damage(const CvUnit& kSource, const CvUnit& kTarget, const CvPlot& kPlot, bool bAttacker,
 		bool bRanged, int iCover, double fShare = 1.0, int iPercent = 100)
 	{
 		LandCombatProfile kSourceStats = combatProfile(kSource);
-		const LandCombatProfile kTargetStats = combatProfile(kTarget);
+		LandCombatProfile kTargetStats = combatProfile(kTarget);
 		const int iRole = rowRole(kSource);
+		if (!bRanged && kSourceStats.woodsAttack && isWooded(kPlot)) kSourceStats.attack += kSourceStats.woodsAttack;
+		if (bRanged && kSourceStats.openAccuracy && openMountedGround(kPlot)) kSourceStats.accuracy += kSourceStats.openAccuracy;
 		if (!bRanged && hasTraining(kSource, TRAINING_CHARGE)) ++kSourceStats.attack;
+		if (!bRanged && hasTraining(kSource, WARRIOR_CLUB) && !isWooded(kPlot)) ++kSourceStats.attack;
+		if (bRanged && hasTraining(kTarget, WARRIOR_DEFLECTION)) ++kTargetStats.armor;
 		if (bRanged && hasTraining(kSource, TRAINING_KESHIK) && openMountedGround(kPlot)) ++kSourceStats.accuracy;
 		if (!bRanged && iRole != 0 && kSourceStats.weapon != VEHICLE_WEAPON)
 		{
@@ -885,8 +1011,10 @@ namespace
 				kSource.getUnitClassType() == iPikeman)) ||
 			(kSource.getUnitType() == iPhalanx && kTarget.getUnitClassType() == iChariot)))
 			kSourceStats.attack *= 2;
+		if (!bRanged && kSourceStats.mountedAttack && isCavalry(kTarget)) kSourceStats.attack += kSourceStats.mountedAttack;
 		const int iBonus = kSource.getExtraCombatPercent() + (kPlot.isCity() && bAttacker ? kSource.cityAttackModifier() : 0);
-		const double fAttack = kSourceStats.attack * std::max(0, 100 + iBonus) * iPercent / 10000.0;
+		const int iPlotAttack = plotAttack(kSource, kPlot, kSourceStats.cityAttack);
+		const double fAttack = (kSourceStats.attack * std::max(0, 100 + iBonus) + 100 * iPlotAttack) * iPercent / 10000.0;
 		const int iArmorBonus = kPlot.isCity() && bAttacker ? kTarget.cityDefenseModifier() : 0;
 		const double fArmor = kTargetStats.armor * std::max(0, 100 + iArmorBonus) / 100.0;
 		const int iNet = kSourceStats.accuracy - iCover;
@@ -948,6 +1076,7 @@ namespace
 		const LandBattleUnit& kMember = *kMembers.find(unitKey(kTarget.unit->getIDInfo()))->second;
 		const LandCombatProfile kProfile = combatProfile(*kTarget.unit);
 		int iCover = kProfile.cover + (kPlot.getFeatureType() == iForest ? 1 : 0);
+		if (bDefending && kPlot.isCity()) iCover += kProfile.cityCover;
 		if (isMountedBow(*kTarget.unit) && openMountedGround(kPlot) && !kMember.pinned) ++iCover;
 		if (bDefending && kProfile.weapon != MELEE_WEAPON) iCover += cityCover(kPlot) + kMember.fortifyCover;
 		if (bDefending && kMember.fortifyCover > 0 && hasTraining(*kTarget.unit, TRAINING_ENTRENCH)) ++iCover;
@@ -1199,11 +1328,52 @@ namespace
 		}
 	}
 
+	void planPursuit(const BattleSlots aSlots[2], const BattleMembers aMembers[2], const CvPlot& kPlot,
+		int iWinner, BattleStrikes& kStrikes)
+	{
+		const BattleSlots& kOwn = aSlots[iWinner];
+		const BattleSlots& kEnemy = aSlots[1 - iWinner];
+		std::vector<int> aExpected(kEnemy.size(), 0);
+		const bool bAttacker = iWinner == ATTACK;
+		for (size_t i = 0; i < kOwn.size(); ++i)
+		{
+			const BattleSlot& kSource = kOwn[i];
+			const CvUnit& kUnit = *kSource.unit;
+			if (!ready(kSource, aMembers[iWinner])) continue;
+			const bool bRanged = rowRole(kUnit) == 1;
+			if (!bRanged && (!isMeleeCavalry(kUnit) || (bAttacker && kPlot.isCity()))) continue;
+			if (bRanged && aMembers[iWinner].find(unitKey(kUnit.getIDInfo()))->second->pinned) continue;
+
+			const int iReach = flankingRating(kUnit, kPlot);
+			int iTarget = -1, iBest = 0;
+			for (size_t j = 0; j < kEnemy.size(); ++j)
+			{
+				const BattleSlot& kTarget = kEnemy[j];
+				if (!combatant(kTarget.unit) || kTarget.unit->currHitPoints() <= aExpected[j]) continue;
+				const int iLaneGap = abs(kSource.lane - kTarget.lane);
+				if (bRanged ? !canReachByFire(kUnit, kPlot, iReach, kSource.row, kTarget.row, iLaneGap, 1) :
+					1 + iLaneGap + kTarget.row > iReach) continue;
+				const int iCover = bRanged ? shotCover(kTarget, bAttacker, kPlot, aMembers[1 - iWinner]) : 0;
+				const int iHit = (int)(damage(kUnit, *kTarget.unit, kPlot, bAttacker, bRanged, iCover, 0.5) + 0.5);
+				const int iEffective = std::min(iHit, kTarget.unit->currHitPoints() - aExpected[j]);
+				if (iEffective > iBest)
+				{
+					iTarget = (int)j;
+					iBest = iEffective;
+				}
+			}
+			if (iTarget < 0) continue;
+			aExpected[iTarget] += iBest;
+			kStrikes.push_back(BattleStrike(iWinner, (int)i, iTarget, iBest));
+		}
+	}
+
 	void applyBattlePhase(const BattleSlots aSlots[2], const BattleMembers aMembers[2], const BattleStrikes& kStrikes,
-		CvPlot& kPlot, int aiLosses[2], std::vector<IDInfo>& kDead, bool bAnimateLater, std::vector<LandBattleDamage>& kDamage)
+		CvPlot& kPlot, int aiLosses[2], std::vector<IDInfo>& kDead, bool bAnimateLater, std::vector<LandBattleDamage>& kDamage,
+		bool bPursuit = false)
 	{
 		std::vector<std::vector<int> > aHits[2];
-		std::vector<int> aTotals[2], aHP[2], aCredit[2];
+		std::vector<int> aTotals[2], aHP[2], aCredit[2], aMoraleAttackPercent[2];
 		std::vector<double> aMorale[2], aRecovery[2];
 		for (int iSide = 0; iSide < 2; ++iSide)
 		{
@@ -1214,7 +1384,13 @@ namespace
 			aMorale[iSide].assign(n, 0);
 			aRecovery[iSide].assign(n, 0);
 			aiLosses[iSide] = 0;
-			for (size_t i = 0; i < n; ++i) aHP[iSide].push_back(aSlots[iSide][i].unit->currHitPoints());
+			for (size_t i = 0; i < n; ++i)
+			{
+				const CvUnit& kUnit = *aSlots[iSide][i].unit;
+				aHP[iSide].push_back(kUnit.currHitPoints());
+				aMoraleAttackPercent[iSide].push_back(100 + 50 * hasTraining(kUnit, WARRIOR_TATTOOS) +
+					25 * hasTraining(kUnit, WARRIOR_LEGENDARY));
+			}
 		}
 		for (size_t i = 0; i < kStrikes.size(); ++i)
 		{
@@ -1235,7 +1411,8 @@ namespace
 					const double fHit = aHits[iEnemy][j][i] * std::min(1.0, (double)aHP[iSide][i] / iTotal);
 					const double fReturn = aHits[iSide][i][j] * std::min(1.0,
 						(double)aHP[iEnemy][j] / std::max(1, aTotals[iEnemy][j]));
-					aMorale[iSide][i] += 1.35 * std::max(0.0, fHit - 0.5 * fReturn);
+					aMorale[iSide][i] += MORALE_DAMAGE_MULTIPLIER * std::max(0.0, fHit - 0.5 * fReturn) *
+						aMoraleAttackPercent[iEnemy][j] / 100;
 					if (fHit > fStrongest) { fStrongest = fHit; aCredit[iSide][i] = (int)j; }
 				}
 				if (iTotal >= aHP[iSide][i] && aCredit[iSide][i] >= 0)
@@ -1248,12 +1425,12 @@ namespace
 			{
 				const BattleSlot& kSlot = aSlots[iSide][i];
 				LandBattleUnit& kMember = *aMembers[iSide].find(unitKey(kSlot.unit->getIDInfo()))->second;
-				if (kMember.morale <= 0 || aHP[iSide][i] <= 0) continue;
+				if (aHP[iSide][i] <= 0 || (!bPursuit && kMember.morale <= 0)) continue;
 				double fDelta = aRecovery[iSide][i] - aMorale[iSide][i];
 				for (size_t j = 0; j < aSlots[iSide].size(); ++j)
 					if (abs(kSlot.row - aSlots[iSide][j].row) + abs(kSlot.lane - aSlots[iSide][j].lane) == 1)
 						fDelta += 0.15 * (aRecovery[iSide][j] - aMorale[iSide][j]);
-				kMember.morale = range((int)floor(kMember.morale + fDelta + 0.5), 0, MAX_MORALE);
+				if (!bPursuit) kMember.morale = range((int)floor(kMember.morale + fDelta + 0.5), 0, MAX_MORALE);
 				const int iDamage = std::min(aHP[iSide][i], aTotals[iSide][i]);
 				if (!iDamage) continue;
 				const int iCredit = aCredit[iSide][i];
@@ -1297,7 +1474,7 @@ namespace
 	}
 
 	enum { BATTLE_CONTINUES, BATTLE_WITHDRAWAL, BATTLE_ROUT, BATTLE_DESTROYED };
-	enum { PLAY_INITIAL, PLAY_FIRE, PLAY_SHOCK, PLAY_ATTACK_WINS, PLAY_DEFENSE_WINS, PLAY_DISENGAGE, PLAY_REBALANCE, PLAY_APPROACH };
+	enum { PLAY_INITIAL, PLAY_FIRE, PLAY_SHOCK, PLAY_ATTACK_WINS, PLAY_DEFENSE_WINS, PLAY_DISENGAGE, PLAY_REBALANCE, PLAY_APPROACH, PLAY_PURSUIT };
 
 	bool checkBattleRetreat(const LandBattle& kBattle, bool bCity, bool bShock, int aiRetreat[2])
 	{
@@ -1388,14 +1565,13 @@ namespace
 		return pFallback;
 	}
 
-	void retreat(const Units& kLosers, const CvPlot& kPlot, PlayerTypes eWinner, bool bRout, const std::set<UnitKey>& kBroken)
+	void retreat(const Units& kLosers, const CvPlot& kPlot, PlayerTypes eWinner, bool bRout)
 	{
 		if (bRout)
 		{
 			for (size_t i = 0; i < kLosers.size(); ++i)
 			{
 				CvUnit& kUnit = *kLosers[i];
-				const bool bBroken = kBroken.find(unitKey(kUnit.getIDInfo())) != kBroken.end();
 				std::vector<CvPlot*> aSafe;
 				for (int n = 0; n < NUM_DIRECTION_TYPES; ++n)
 				{
@@ -1403,21 +1579,16 @@ namespace
 					if (pNext != NULL && pNext != &kPlot && safeRetreatTile(Units(1, &kUnit), *pNext))
 						aSafe.push_back(pNext);
 				}
-				if (GC.getGameINLINE().getSorenRandNum(100, "Land battle rout loss") < (bBroken ? 25 : 5))
-					kUnit.kill(false, eWinner);
+				CvPlot* pDestination = aSafe.empty() ? findRetreat(Units(1, &kUnit), *kUnit.plot(), kPlot) :
+					aSafe[GC.getGameINLINE().getSorenRandNum((int)aSafe.size(), "Land battle rout direction")];
+				if (pDestination == NULL) kUnit.kill(false, eWinner);
 				else
 				{
-					CvPlot* pDestination = aSafe.empty() ? findRetreat(Units(1, &kUnit), *kUnit.plot(), kPlot) :
-						aSafe[GC.getGameINLINE().getSorenRandNum((int)aSafe.size(), "Land battle rout direction")];
-					if (pDestination == NULL) kUnit.kill(false, eWinner);
-					else
-					{
-						kUnit.getGroup()->clearMissionQueue();
-						kUnit.setImmobileTimer(std::max(2, kUnit.getImmobileTimer()));
-						kUnit.finishMoves();
-						if (kUnit.plot() != pDestination)
-							kUnit.setXY(pDestination->getX_INLINE(), pDestination->getY_INLINE(), true, true);
-					}
+					kUnit.getGroup()->clearMissionQueue();
+					kUnit.setImmobileTimer(std::max(2, kUnit.getImmobileTimer()));
+					kUnit.finishMoves();
+					if (kUnit.plot() != pDestination)
+						kUnit.setXY(pDestination->getX_INLINE(), pDestination->getY_INLINE(), true, true);
 				}
 			}
 			return;
@@ -1561,7 +1732,11 @@ namespace
 bool canTrainPromotion(PromotionTypes ePromotion, UnitTypes eUnit)
 {
     const int iEffect = trainingEffect(ePromotion);
-    if (iEffect < 0) return false;
+    if (iEffect < 0 || eUnit == NO_UNIT) return false;
+    if (trainingPromotions[iEffect].unit != NULL)
+        return trainingRegistry().owners[iEffect] != NO_UNIT &&
+            trainingRegistry().owners[iEffect] == trainingRegistry().trees[eUnit];
+    if (usesUnitTrainingTree(eUnit)) return false;
     const CvUnitInfo& kUnit = GC.getUnitInfo(eUnit);
     if (iEffect == TRAINING_BASIC) return kUnit.getCombat() > 0 || kUnit.getAirCombat() > 0;
 
@@ -1597,17 +1772,105 @@ bool canTrainPromotion(PromotionTypes ePromotion, UnitTypes eUnit)
     return false;
 }
 
+bool usesUnitTrainingTree(UnitTypes eUnit)
+{
+    return eUnit != NO_UNIT && trainingRegistry().trees[eUnit] != NO_UNIT;
+}
+
+bool isUnitTrainingPromotion(PromotionTypes ePromotion)
+{
+    const int iEffect = trainingEffect(ePromotion);
+    return iEffect >= 0 && trainingPromotions[iEffect].unit != NULL;
+}
+
+bool meetsTrainingRequirements(const CvUnit& kUnit, PromotionTypes ePromotion)
+{
+    const int iEffect = trainingEffect(ePromotion);
+    if (iEffect < 0 || trainingPromotions[iEffect].unit == NULL) return true;
+    const TrainingRequirements& kRules = trainingRegistry().requirements[iEffect];
+    for (size_t i = 0; i < kRules.exclusions.size(); ++i)
+        if (hasTraining(kUnit, kRules.exclusions[i])) return false;
+    int iOwned = 0;
+    for (size_t i = 0; i < kRules.options.size(); ++i)
+        iOwned += hasTraining(kUnit, kRules.options[i]);
+    return iOwned >= kRules.minimum;
+}
+
+const TrainingModelVariant* trainingModelVariant(const CvUnit& kUnit)
+{
+    if (!usesUnitTrainingTree(kUnit.getUnitType())) return NULL;
+    const std::map<UnitTypes, TrainingModelSet>& kSets = trainingRegistry().models;
+    const std::map<UnitTypes, TrainingModelSet>::const_iterator it = kSets.find(kUnit.getUnitType());
+    if (it == kSets.end()) return NULL;
+    const TrainingModelSet& kModels = it->second;
+    int iKey = 0;
+    for (size_t i = 0; i < kModels.layers.size(); ++i)
+    {
+        const std::vector<TrainingEffect>& kLayer = kModels.layers[i];
+        // Later choices in a layer take priority over their lower tiers.
+        int iChoice = (int)kLayer.size();
+        while (iChoice > 0 && !hasTraining(kUnit, kLayer[iChoice - 1])) --iChoice;
+        iKey = iKey * ((int)kLayer.size() + 1) + iChoice;
+    }
+    const std::map<int, TrainingModelVariant>::const_iterator variant = kModels.variants.find(iKey);
+    return variant == kModels.variants.end() ? NULL : &variant->second;
+}
+
 int trainingPromotionValue(PromotionTypes ePromotion)
 {
     const int iEffect = trainingEffect(ePromotion);
     return iEffect < 0 ? 0 : std::max(1, trainingPromotions[iEffect].aiValue);
 }
 
-CvWString trainingPromotionHelp(PromotionTypes ePromotion)
+CvWString trainingPromotionHelp(PromotionTypes ePromotion, bool& bReplaceStockHelp)
 {
     const int iEffect = trainingEffect(ePromotion);
     if (iEffect < 0 || trainingPromotions[iEffect].help == NULL) return CvWString();
+    bReplaceStockHelp = !trainingPromotions[iEffect].appendStockHelp;
     return gDLL->getText(trainingPromotions[iEffect].help);
+}
+
+CvWString trainingPromotionCountedPrerequisites(PromotionTypes ePromotion)
+{
+    const int iEffect = trainingEffect(ePromotion);
+    if (iEffect < 0) return CvWString();
+    const TrainingRegistry& kTraining = trainingRegistry();
+    const TrainingRequirements& kRules = kTraining.requirements[iEffect];
+    if (!kRules.showCount) return CvWString();
+
+    CvWString szOptions;
+    for (size_t i = 0; i < kRules.options.size(); ++i)
+    {
+        const PromotionTypes eOption = kTraining.ids[kRules.options[i]];
+        if (eOption == NO_PROMOTION) continue;
+        if (!szOptions.empty()) szOptions += L", ";
+        szOptions += GC.getPromotionInfo(eOption).getDescription();
+    }
+    return gDLL->getText("TXT_KEY_PROMOTION_TRAINING_REQUIRES_COUNT", kRules.minimum, szOptions.GetCString());
+}
+
+CvWString trainingPromotionExclusion(PromotionTypes ePromotion)
+{
+    const int iEffect = trainingEffect(ePromotion);
+    if (iEffect < 0) return CvWString();
+    const TrainingRegistry& kTraining = trainingRegistry();
+    const std::vector<TrainingEffect>& aExcluded = kTraining.requirements[iEffect].exclusions;
+    CvWString szExclusions;
+    for (size_t i = 0; i < aExcluded.size(); ++i)
+    {
+        const PromotionTypes eExcluded = kTraining.ids[aExcluded[i]];
+        if (eExcluded == NO_PROMOTION) continue;
+        if (!szExclusions.empty()) szExclusions += L", ";
+        szExclusions += GC.getPromotionInfo(eExcluded).getDescription();
+    }
+    return szExclusions.empty() ? szExclusions :
+        gDLL->getText("TXT_KEY_PROMOTION_TRAINING_EXCLUDES", szExclusions.GetCString());
+}
+
+CvWString plotAttackPromotionHelp(PromotionTypes ePromotion)
+{
+    const char* szHelp = trainingRegistry().plotAttackHelp[ePromotion];
+    return szHelp == NULL ? CvWString() : gDLL->getText(szHelp);
 }
 
 LandCombatProfile getLandCombatProfile(const CvUnit& kUnit)
@@ -2044,9 +2307,10 @@ void CvGame::addLandBattleUnit(LandBattleSide& kSide, const CvUnit& kUnit, int i
 	for (size_t i = 0; i < kSide.units.size(); ++i)
 		if (unitKey(kSide.units[i].unit) == unitKey(kID)) return;
 
+	const int iMorale = entryMorale(kUnit);
 	LandBattleUnit kMember = { kID, false, -1, bFortifiedArcher,
 		kUnit.getFortifyTurns() >= 5 ? 2 : (kUnit.getFortifyTurns() >= 3 ? 1 : 0),
-		kUnit.currHitPoints(), kUnit.currHitPoints(), false };
+		iMorale, iMorale, false };
 	kSide.units.push_back(kMember);
 }
 
@@ -2236,7 +2500,9 @@ int CvGame::landBattleEstimate(const CvSelectionGroup& kGroup, const CvPlot& kPl
 			const CvUnit& kUnit = *aDefenders[i];
 			if (isFootArcher(kUnit) && kUnit.isFortifyable() && kUnit.getFortifyTurns() > 0)
 			{
-				const LandBattleUnit kMember = { kUnit.getIDInfo(), false, -1, true, kUnit.getFortifyTurns() >= 5 ? 2 : (kUnit.getFortifyTurns() >= 3 ? 1 : 0), kUnit.currHitPoints(), kUnit.currHitPoints(), false };
+				const int iMorale = entryMorale(kUnit);
+				const LandBattleUnit kMember = { kUnit.getIDInfo(), false, -1, true,
+					kUnit.getFortifyTurns() >= 5 ? 2 : (kUnit.getFortifyTurns() >= 3 ? 1 : 0), iMorale, iMorale, false };
 				kInitialDefense.units.push_back(kMember);
 			}
 		}
@@ -2415,6 +2681,11 @@ void CvGame::updateLandBattlePresentation()
 
 	restoreLandBattlePoses(m_landBattlePresentationFrame);
 	m_bLandBattlePresentationUnread = false;
+	while (!m_landBattlePlayback.empty() && m_landBattlePlayback.front().phase == PLAY_REBALANCE)
+	{
+		stageLandBattlePhase(m_landBattlePlayback.front());
+		m_landBattlePlayback.erase(m_landBattlePlayback.begin());
+	}
 	if (m_landBattlePlayback.empty())
 	{
 #if ARFC_ENABLE_REPORTING
@@ -2440,7 +2711,7 @@ void CvGame::updateLandBattlePresentation()
 				kPhase.losses[DEFENSE], (unsigned)m_landBattlePlayback.size());
 #endif
 		stageLandBattlePhase(kPhase);
-		if (kPhase.phase == PLAY_FIRE || kPhase.phase == PLAY_SHOCK || kPhase.phase == PLAY_APPROACH)
+		if (kPhase.phase == PLAY_FIRE || kPhase.phase == PLAY_SHOCK || kPhase.phase == PLAY_APPROACH || kPhase.phase == PLAY_PURSUIT)
 			playLandBattleStrikes(kPhase.plot, kPhase.phase, kPhase.attacks);
 	}
 #if ARFC_ENABLE_REPORTING
@@ -2489,6 +2760,7 @@ bool CvGame::takeLandBattlePhase(LandBattlePhase& kPhase, int iSkipPlot)
 			 (kPhase.player[DEFENSE] >= 0 && GET_PLAYER((PlayerTypes)kPhase.player[DEFENSE]).getTeam() == getActiveTeam())))
 		{
 			stageLandBattlePhase(kPhase);
+			if (kPhase.phase == PLAY_REBALANCE) continue;
 			m_landBattlePresentationFrame.plot = kPhase.plot;
 			m_landBattlePresentationFrame.hitPoints.swap(kPhase.hitPoints);
 			m_landBattlePresentationFrame.attacks = kPhase.attacks;
@@ -2576,7 +2848,7 @@ namespace
 float CvGame::playLandBattleStrikes(int iPlot, int iPhase, const std::vector<IDInfo>& kAttacks)
 {
 	const float fHold = 1.0f;
-	if (!GC.IsGraphicsInitialized() || iPlot < 0 || (iPhase != PLAY_APPROACH && iPhase != PLAY_FIRE && iPhase != PLAY_SHOCK)) return fHold;
+	if (!GC.IsGraphicsInitialized() || iPlot < 0 || (iPhase != PLAY_APPROACH && iPhase != PLAY_FIRE && iPhase != PLAY_SHOCK && iPhase != PLAY_PURSUIT)) return fHold;
 	CvPlot* pPlot = GC.getMapINLINE().plotByIndexINLINE(iPlot);
 	const TeamTypes eViewer = getActiveTeam();
 	if (pPlot == NULL || eViewer == NO_TEAM || !pPlot->isVisible(eViewer, false)) return fHold;
@@ -2668,14 +2940,15 @@ void CvGame::recordLandBattlePhase(const LandBattle& kBattle, int iPlot, int iPh
 	const std::vector<LandBattleDamage>& kDamage, int& iPlaybackSlice,
 	const std::map<UnitKey, LandBattleModel>* pFormation, const std::vector<IDInfo>* pMeleeClips)
 {
-	// Reserve one second per visible step, rounded up for the native turn clock.
-	if (iPlaybackSlice >= 0) iPlaybackSlice += battlePlaybackSlices(1000);
+	// Formation changes are staged between visible steps without holding playback.
+	if (iPlaybackSlice >= 0 && iPhase != PLAY_REBALANCE) iPlaybackSlice += battlePlaybackSlices(1000);
 	if (!GC.IsGraphicsInitialized() || isObserverAutoPlay() || getActiveTeam() == NO_TEAM ||
 		(getActiveTeam() != kBattle.sides[ATTACK].team && getActiveTeam() != kBattle.sides[DEFENSE].team)) return;
 	LandBattlePhase kFrame;
 	kFrame.plot = iPlot;
 	kFrame.phase = iPhase;
 	kFrame.round = iPhase == PLAY_FIRE || iPhase == PLAY_SHOCK || iPhase == PLAY_APPROACH ? kBattle.rounds + 1 : kBattle.rounds;
+	if (iPhase == PLAY_PURSUIT) kFrame.round = std::max(1, kFrame.round);
 	for (int iSide = 0; iSide < 2; ++iSide)
 	{
 		kFrame.player[iSide] = kBattle.sides[iSide].units.empty() ? NO_PLAYER : kBattle.sides[iSide].units.front().unit.eOwner;
@@ -2812,7 +3085,9 @@ bool CvGame::advanceLandBattles()
 			bool bInitial = true, bRebalance = false, bDeployOnFire = false;
 			recordCrusadeActivity(kBattle.sides[ATTACK].team, kBattle.sides[DEFENSE].team, &kPlot);
 
-			for (int iRound = 0; iRound <= 4 && !bEnded; ++iRound)
+			BattleSlots aSlots[2];
+			bool bStalemate = false;
+			for (int iRound = 0; iRound <= ROUNDS_PER_TURN && !bEnded; ++iRound)
 			{
 				Units aReady[2];
 				for (int iSide = 0; iSide < 2; ++iSide)
@@ -2826,7 +3101,8 @@ bool CvGame::advanceLandBattles()
 				Formation kAttack(aReady[ATTACK], iWidth, kWidth.attack, kPlot, &kBattle.sides[ATTACK]);
 				Formation kDefense(aReady[DEFENSE], iWidth, kWidth.defense, kPlot, &kBattle.sides[DEFENSE]);
 				deployAgainst(kAttack, kDefense);
-				BattleSlots aSlots[2] = { battleSlots(kAttack), battleSlots(kDefense) };
+				aSlots[ATTACK] = battleSlots(kAttack);
+				aSlots[DEFENSE] = battleSlots(kDefense);
 				for (int iSide = 0; iSide < 2; ++iSide)
 					battleStrengthSplit(aSlots[iSide], aUnits[iSide], &kBattle.sides[iSide], aiStrength[iSide]);
 				if (bInitial || bRebalance)
@@ -2840,7 +3116,7 @@ bool CvGame::advanceLandBattles()
 					bInitial = false;
 					bRebalance = false;
 				}
-				if (iRound == 4) break;
+				if (iRound == ROUNDS_PER_TURN) break;
 				for (int iSide = 0; iSide < 2; ++iSide)
 				{
 					for (size_t i = 0; i < kBattle.sides[iSide].units.size(); ++i)
@@ -2962,7 +3238,8 @@ bool CvGame::advanceLandBattles()
 				kBattle.quietRounds = iDamage == 0 ? kBattle.quietRounds + 1 : 0;
 				if (kBattle.quietRounds >= 2 || kBattle.rounds >= 100)
 				{
-					if (!bEnded) aiRetreat[ATTACK] = BATTLE_WITHDRAWAL;
+					bStalemate = !bEnded;
+					if (bStalemate) aiRetreat[ATTACK] = BATTLE_WITHDRAWAL;
 					bEnded = true;
 				}
 				bRebalance = !bEnded;
@@ -2975,6 +3252,28 @@ bool CvGame::advanceLandBattles()
 								kMember.morale = std::min((int)MAX_MORALE, kMember.morale + 5);
 						}
 			}
+			if (bEnded)
+			{
+				if (aiRetreat[ATTACK] && !aiRetreat[DEFENSE]) iWinner = DEFENSE;
+				if (aiRetreat[DEFENSE] && !aiRetreat[ATTACK]) iWinner = ATTACK;
+				if (iWinner >= 0 && !bStalemate &&
+					(aiRetreat[1 - iWinner] == BATTLE_WITHDRAWAL || aiRetreat[1 - iWinner] == BATTLE_ROUT))
+				{
+					BattleStrikes kPursuit;
+					planPursuit(aSlots, aMembers, kPlot, iWinner, kPursuit);
+					if (!kPursuit.empty())
+					{
+						const int aiBefore[2] = { aiStrength[ATTACK], aiStrength[DEFENSE] };
+						int aiLosses[2];
+						std::vector<LandBattleDamage> aDamage;
+						applyBattlePhase(aSlots, aMembers, kPursuit, kPlot, aiLosses, aDead, bAnimate, aDamage, true);
+						for (int iSide = 0; iSide < 2; ++iSide)
+							battleStrengthSplit(aSlots[iSide], aUnits[iSide], &kBattle.sides[iSide], aiStrength[iSide]);
+						recordLandBattlePhase(kBattle, iPlot, PLAY_PURSUIT, aiBefore, aiStrength, aiLosses,
+							strikingUnits(aSlots, kPursuit), aDamage, iPlaybackSlice);
+					}
+				}
+			}
 			m_bLandBattleModelsDirty = true;
 			for (int iSide = 0; iSide < 2; ++iSide)
 				for (Units::iterator unit = aUnits[iSide].begin(); unit != aUnits[iSide].end();)
@@ -2982,8 +3281,6 @@ bool CvGame::advanceLandBattles()
 					else ++unit;
 			if (bEnded)
 			{
-				if (aiRetreat[ATTACK] && !aiRetreat[DEFENSE]) iWinner = DEFENSE;
-				if (aiRetreat[DEFENSE] && !aiRetreat[ATTACK]) iWinner = ATTACK;
 				recordLandBattlePhase(kBattle, iPlot, iWinner == ATTACK ? PLAY_ATTACK_WINS :
 					(iWinner == DEFENSE ? PLAY_DEFENSE_WINS : PLAY_DISENGAGE), aiStrength, aiStrength, aiNoLosses, aNoAttacks, aNoDamage, iPlaybackSlice);
 			}
@@ -3053,11 +3350,6 @@ void CvGame::finishLandBattleTurn(const LandBattleTurnResult& kResult, bool bAni
 			CvUnit* pUnit = ::getUnit(kResult.survivors[iSide][i]);
 			if (combatant(pUnit)) aUnits[iSide].push_back(pUnit);
 		}
-	std::set<UnitKey> aBroken;
-	for (int iSide = 0; iSide < 2; ++iSide)
-		for (size_t i = 0; i < kBattle.sides[iSide].units.size(); ++i)
-			if (kBattle.sides[iSide].units[i].morale <= 0)
-				aBroken.insert(unitKey(kBattle.sides[iSide].units[i].unit));
 	std::vector<IDInfo> aWinners;
 	std::set<PlayerTypes> aPlayers[2];
 	if (iWinner >= 0)
@@ -3096,13 +3388,13 @@ void CvGame::finishLandBattleTurn(const LandBattleTurnResult& kResult, bool bAni
 	{
 		if (aiRetreat[ATTACK] || aiRetreat[DEFENSE])
 		{
-			retreat(aUnits[ATTACK], kPlot, NO_PLAYER, aiRetreat[ATTACK] == BATTLE_ROUT, aBroken);
-			retreat(aUnits[DEFENSE], kPlot, NO_PLAYER, aiRetreat[DEFENSE] == BATTLE_ROUT, aBroken);
+			retreat(aUnits[ATTACK], kPlot, NO_PLAYER, aiRetreat[ATTACK] == BATTLE_ROUT);
+			retreat(aUnits[DEFENSE], kPlot, NO_PLAYER, aiRetreat[DEFENSE] == BATTLE_ROUT);
 		}
 		return;
 	}
 	retreat(aUnits[1 - iWinner], kPlot, aWinners.empty() ? NO_PLAYER : aWinners.front().eOwner,
-		aiRetreat[1 - iWinner] == BATTLE_ROUT, aBroken);
+		aiRetreat[1 - iWinner] == BATTLE_ROUT);
 	if (iWinner == ATTACK)
 	{
 		// Let a unit that can capture take the city before the rest of the stack moves.

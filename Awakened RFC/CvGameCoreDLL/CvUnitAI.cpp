@@ -2660,6 +2660,8 @@ void CvUnitAI::AI_attackCityMove()
 	const bool bArabianJihad = GET_PLAYER(getOwnerINLINE()).AI_isArabianJihad();
 	const bool bHunaInvasion = isBarbarian() && getScriptData() == "RFCMP_HUNA_INVASION"
 		&& GET_PLAYER((PlayerTypes)INDIA).isAlive() && GET_PLAYER((PlayerTypes)INDIA).getNumCities() > 0;
+	const bool bBarbarianAssault = bHunaInvasion ||
+		(isBarbarian() && getScriptData() == "RFCMP_FRONTIER_ASSAULT");
 
 	bool bIgnoreFaster = false;
 	if (GET_PLAYER(getOwnerINLINE()).AI_isDoStrategy(AI_STRATEGY_FASTMOVERS))
@@ -2681,7 +2683,7 @@ void CvUnitAI::AI_attackCityMove()
     }
 
     AreaAITypes eAreaAIType = area()->getAreaAIType(getTeam());
-    bool bLandWar = bHunaInvasion || (!isBarbarian() && ((eAreaAIType == AREAAI_OFFENSIVE) || (eAreaAIType == AREAAI_DEFENSIVE) || (eAreaAIType == AREAAI_MASSING)));
+    bool bLandWar = bBarbarianAssault || (!isBarbarian() && ((eAreaAIType == AREAAI_OFFENSIVE) || (eAreaAIType == AREAAI_DEFENSIVE) || (eAreaAIType == AREAAI_MASSING)));
 
 	if (plot()->isCity())
 	{
@@ -2712,7 +2714,7 @@ void CvUnitAI::AI_attackCityMove()
 	}
 
 	// Keep a defender behind without turning the whole invasion into a garrison.
-	if ((!bHunaInvasion || plot()->plotCount(PUF_canDefend, -1, -1, getOwnerINLINE()) <= getGroup()->getNumUnits()) && AI_guardCity(false, false, 1))
+	if ((!bBarbarianAssault || plot()->plotCount(PUF_canDefend, -1, -1, getOwnerINLINE()) <= getGroup()->getNumUnits()) && AI_guardCity(false, false, 1))
 	{
         AI_recordObserverDecision(getJihadGroupCampaign() >= 0 ?
             "AI_attackCityMove:jihad_emergency_garrison" : "AI_attackCityMove:AI_guardCity(false, false, 1)");
@@ -2800,7 +2802,7 @@ void CvUnitAI::AI_attackCityMove()
 	}
 
 	bool bHuntBarbs = false;
-	if (!bHunaInvasion && area()->getCitiesPerPlayer(BARBARIAN_PLAYER) > 0)
+	if (!bBarbarianAssault && area()->getCitiesPerPlayer(BARBARIAN_PLAYER) > 0)
 	{
 		if ((area()->getAreaAIType(getTeam()) != AREAAI_OFFENSIVE) && (area()->getAreaAIType(getTeam()) != AREAAI_DEFENSIVE))
 		{
@@ -2843,7 +2845,7 @@ void CvUnitAI::AI_attackCityMove()
 	//Rhye - end
 	
 	// Smaller event armies advance instead of waiting for a large stack.
-	const int iRequiredStack = (bHuntBarbs || bHunaInvasion) ? 3 : AI_stackOfDoomExtra();
+	const int iRequiredStack = (bHuntBarbs || bBarbarianAssault) ? 3 : AI_stackOfDoomExtra();
 	bool bReadyToAttack = getGroup()->getNumUnits() >= (bArabianJihad ? std::min(4, iRequiredStack) : iRequiredStack);
 	if (GC.getGameINLINE().isObserverAutoPlay() && !g_observerPerformance &&
         (getOwnerINLINE() == ARABIA || GET_PLAYER(getOwnerINLINE()).isArabianJihadActive()))
@@ -2934,7 +2936,7 @@ void CvUnitAI::AI_attackCityMove()
 
 	if (!bReadyToAttack && !noDefensiveBonus())
 	{
-		if ((!bHunaInvasion || plot()->plotCount(PUF_canDefend, -1, -1, getOwnerINLINE()) <= getGroup()->getNumUnits()) && AI_guardCity(false, false))
+		if ((!bBarbarianAssault || plot()->plotCount(PUF_canDefend, -1, -1, getOwnerINLINE()) <= getGroup()->getNumUnits()) && AI_guardCity(false, false))
 		{
 			AI_recordObserverDecision("AI_attackCityMove:AI_guardCity(false, false)");
 			return;

@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Civ4GameText xmlns="http://www.firaxis.com">
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_WARRIOR_TATTOOS</Tag>
+    <English>Face Tattoos</English>
+    <French>Tatouages faciaux</French>
+    <German>Gesichtstattoos</German>
+    <Italian>Tatuaggi facciali</Italian>
+    <Spanish>Tatuajes faciales</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_WARRIOR_TATTOOS_HELP</Tag>
+    <English>+50% morale damage</English>
+    <French>+50 % de d&#233;g&#226;ts au moral</French>
+    <German>+50 % Moralschaden</German>
+    <Italian>+50% ai danni al morale</Italian>
+    <Spanish>+50 % de da&#241;o a la moral</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_WARRIOR_CAMOUFLAGE</Tag>
+    <English>Tribal Camouflage</English>
+    <French>Camouflage tribal</French>
+    <German>Stammestarnung</German>
+    <Italian>Mimetismo tribale</Italian>
+    <Spanish>Camuflaje tribal</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_WARRIOR_CAMOUFLAGE_HELP</Tag>
+    <English>+1 [ICON_COVER]</English>
+    <French>+1 [ICON_COVER]</French>
+    <German>+1 [ICON_COVER]</German>
+    <Italian>+1 [ICON_COVER]</Italian>
+    <Spanish>+1 [ICON_COVER]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_WARRIOR_HERBS</Tag>
+    <English>Herb Lore</English>
+    <French>Connaissance des plantes</French>
+    <German>Kr&#228;uterkunde</German>
+    <Italian>Conoscenza delle erbe</Italian>
+    <Spanish>Conocimiento de hierbas</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_WARRIOR_HERBS_HELP</Tag>
+    <English>+5 HP per turn while healing</English>
+    <French>+5 PV par tour pendant la gu&#233;rison</French>
+    <German>+5 TP pro Runde beim Heilen</German>
+    <Italian>+5 PF per turno durante la guarigione</Italian>
+    <Spanish>+5 PV por turno al curarse</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_WARRIOR_HEALER</Tag>
+    <English>Tribal Healer</English>
+    <French>Gu&#233;risseur tribal</French>
+    <German>Stammesheiler</German>
+    <Italian>Guaritore tribale</Italian>
+    <Spanish>Sanador tribal</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_WARRIOR_HEALER_HELP</Tag>
+    <English>Healing units on this tile recover +5 HP per turn.</English>
+    <French>Les unit&#233;s en gu&#233;rison sur cette case r&#233;cup&#232;rent 5 PV de plus par tour.</French>
+    <German>Einheiten auf diesem Feld erhalten beim Heilen 5 TP mehr pro Runde.</German>
+    <Italian>Le unit&#224; in cura su questa casella recuperano 5 PF in pi&#249; per turno.</Italian>
+    <Spanish>Las unidades de esta casilla recuperan 5 PV m&#225;s por turno al curarse.</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_WARRIOR_CLUB</Tag>
+    <English>Bigger Club</English>
+    <French>Massue lourde</French>
+    <German>Schwere Keule</German>
+    <Italian>Clava pesante</Italian>
+    <Spanish>Garrote pesado</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_WARRIOR_CLUB_HELP</Tag>
+    <English>+1 [ICON_STRENGTH] outside forests and jungles[NEWLINE]Incompatible with Simple Shield.</English>
+    <French>+1 [ICON_STRENGTH] hors des for&#234;ts et jungles[NEWLINE]Incompatible avec Bouclier simple.</French>
+    <German>+1 [ICON_STRENGTH] au&#223;erhalb von Wald und Dschungel[NEWLINE]Unvereinbar mit Einfacher Schild.</German>
+    <Italian>+1 [ICON_STRENGTH] fuori da foreste e giungle[NEWLINE]Incompatibile con Scudo semplice.</Italian>
+    <Spanish>+1 [ICON_STRENGTH] fuera de bosques y selvas[NEWLINE]Incompatible con Escudo sencillo.</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_WARRIOR_SPIKES</Tag>
+    <English>Spiked Club</English>
+    <French>Massue &#224; pointes</French>
+    <German>Stachelkeule</German>
+    <Italian>Clava chiodata</Italian>
+    <Spanish>Garrote con p&#250;as</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_WARRIOR_SPIKES_HELP</Tag>
+    <English>+1 [ICON_PENETRATION]</English>
+    <French>+1 [ICON_PENETRATION]</French>
+    <German>+1 [ICON_PENETRATION]</German>
+    <Italian>+1 [ICON_PENETRATION]</Italian>
+    <Spanish>+1 [ICON_PENETRATION]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_WARRIOR_SHIELD</Tag>
+    <English>Simple Shield</English>
+    <French>Bouclier simple</French>
+    <German>Einfacher Schild</German>
+    <Italian>Scudo semplice</Italian>
+    <Spanish>Escudo sencillo</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_WARRIOR_SHIELD_HELP</Tag>
+    <English>+1 [ICON_ARMOUR][NEWLINE]Incompatible with Bigger Club.</English>
+    <French>+1 [ICON_ARMOUR][NEWLINE]Incompatible avec Massue lourde.</French>
+    <German>+1 [ICON_ARMOUR][NEWLINE]Unvereinbar mit Schwere Keule.</German>
+    <Italian>+1 [ICON_ARMOUR][NEWLINE]Incompatibile con Clava pesante.</Italian>
+    <Spanish>+1 [ICON_ARMOUR][NEWLINE]Incompatible con Garrote pesado.</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_WARRIOR_DEFLECTION</Tag>
+    <English>Arrow Deflection</English>
+    <French>D&#233;viation des fl&#232;ches</French>
+    <German>Pfeilabwehr</German>
+    <Italian>Deviazione delle frecce</Italian>
+    <Spanish>Desv&#237;o de flechas</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_WARRIOR_DEFLECTION_HELP</Tag>
+    <English>+1 [ICON_ARMOUR] against ranged attacks</English>
+    <French>+1 [ICON_ARMOUR] contre les attaques &#224; distance</French>
+    <German>+1 [ICON_ARMOUR] gegen Fernangriffe</German>
+    <Italian>+1 [ICON_ARMOUR] contro gli attacchi a distanza</Italian>
+    <Spanish>+1 [ICON_ARMOUR] contra ataques a distancia</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_WARRIOR_LEGENDARY</Tag>
+    <English>Legendary Warrior</English>
+    <French>Guerrier l&#233;gendaire</French>
+    <German>Legend&#228;rer Krieger</German>
+    <Italian>Guerriero leggendario</Italian>
+    <Spanish>Guerrero legendario</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_WARRIOR_LEGENDARY_HELP</Tag>
+    <English>+1 [ICON_STRENGTH], +1 [ICON_COVER], +25% morale damage[NEWLINE]Requires two tier-2 Warrior promotions.</English>
+    <French>+1 [ICON_STRENGTH], +1 [ICON_COVER], +25 % de d&#233;g&#226;ts au moral[NEWLINE]Requiert deux promotions de guerrier de niveau 2.</French>
+    <German>+1 [ICON_STRENGTH], +1 [ICON_COVER], +25 % Moralschaden[NEWLINE]Erfordert zwei Kriegerbef&#246;rderungen der Stufe 2.</German>
+    <Italian>+1 [ICON_STRENGTH], +1 [ICON_COVER], +25% ai danni al morale[NEWLINE]Richiede due promozioni di livello 2 del guerriero.</Italian>
+    <Spanish>+1 [ICON_STRENGTH], +1 [ICON_COVER], +25 % de da&#241;o a la moral[NEWLINE]Requiere dos ascensos de guerrero de nivel 2.</Spanish>
+  </TEXT>
+</Civ4GameText>

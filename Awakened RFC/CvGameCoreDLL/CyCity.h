@@ -346,6 +346,7 @@ public:
 
 	int getBaseYieldRateModifier(int /*YieldTypes*/ eIndex, int iExtra);
 	int getYieldRate(int /*YieldTypes*/ eIndex);
+	int getProductionYieldTimes100();
 	int getYieldRateModifier(int /*YieldTypes*/ eIndex);
 	int getTradeYield(int /*YieldTypes*/ eIndex);
 	int totalTradeModifier();

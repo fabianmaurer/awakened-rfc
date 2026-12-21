@@ -1,4 +1,4 @@
-"""Build the land combat glyphs and crossed-swords map marker.
+"""Build the land combat glyphs, crossed-swords map marker, and shield button.
 
 Run with .venv-art/Scripts/python.exe.
 """
@@ -10,6 +10,7 @@ from PIL import Image, ImageDraw
 
 FONTS = Path(__file__).resolve().parents[1] / "Awakened RFC/Assets/res/Fonts"
 BATTLE_MARKER = FONTS.parents[1] / "Art/Interface/PlotPicker/BattleSwords.dds"
+DEFENSIVE_DRILL_BUTTON = FONTS.parents[1] / "Art/Interface/Buttons/Promotions/DefensiveDrill.dds"
 
 
 def gradient(icon, points, top, bottom):
@@ -196,3 +197,4 @@ if __name__ == "__main__":
     pack("GameFont.tga", 240, 20)
     pack("GameFont_75.tga", 192, 16)
     build_battle_marker()
+    armour(64).save(DEFENSIVE_DRILL_BUTTON, pixel_format="DXT5")

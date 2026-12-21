@@ -84,7 +84,7 @@ public:
 	void reset(int iID = 0, UnitTypes eUnit = NO_UNIT, PlayerTypes eOwner = NO_PLAYER, bool bConstructorCall = false);
 	void setupGraphical();
 
-	void convert(CvUnit* pUnit);																																	// Exposed to Python
+	void convert(CvUnit* pUnit, int iExperienceCap = -1);																																	// Exposed to Python
 	void kill(bool bDelay, PlayerTypes ePlayer = NO_PLAYER);														// Exposed to Python
 	void captureCombatSlave(const CvUnit& kDefender) const;
 
@@ -370,7 +370,7 @@ public:
 	bool isFortifyable() const;																							// Exposed to Python
 	int fortifyModifier() const;																						// Exposed to Python
 
-	int experienceNeeded() const;																						// Exposed to Python
+	int experienceNeeded(int iLevel = -1) const;																						// Exposed to Python
 	int attackXPValue() const;																												// Exposed to Python	
 	int defenseXPValue() const;																												// Exposed to Python	
 	int maxXPValue() const;																														// Exposed to Python	

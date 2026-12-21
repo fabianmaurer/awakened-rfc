@@ -18,11 +18,11 @@
   </TEXT>
   <TEXT>
     <Tag>TXT_KEY_PROMOTION_TRAINING_CHARGE_HELP</Tag>
-    <English>+1 melee attack</English>
-    <French>+1 melee attack</French>
-    <German>+1 melee attack</German>
-    <Italian>+1 melee attack</Italian>
-    <Spanish>+1 melee attack</Spanish>
+    <English>+1 [ICON_STRENGTH]</English>
+    <French>+1 [ICON_STRENGTH]</French>
+    <German>+1 [ICON_STRENGTH]</German>
+    <Italian>+1 [ICON_STRENGTH]</Italian>
+    <Spanish>+1 [ICON_STRENGTH]</Spanish>
   </TEXT>
   <TEXT>
     <Tag>TXT_KEY_PROMOTION_TRAINING_SHIELDS</Tag>
@@ -34,11 +34,11 @@
   </TEXT>
   <TEXT>
     <Tag>TXT_KEY_PROMOTION_TRAINING_SHIELDS_HELP</Tag>
-    <English>+1 armour</English>
-    <French>+1 armour</French>
-    <German>+1 armour</German>
-    <Italian>+1 armour</Italian>
-    <Spanish>+1 armour</Spanish>
+    <English>+1 [ICON_ARMOUR]</English>
+    <French>+1 [ICON_ARMOUR]</French>
+    <German>+1 [ICON_ARMOUR]</German>
+    <Italian>+1 [ICON_ARMOUR]</Italian>
+    <Spanish>+1 [ICON_ARMOUR]</Spanish>
   </TEXT>
   <TEXT>
     <Tag>TXT_KEY_PROMOTION_TRAINING_FLANK</Tag>

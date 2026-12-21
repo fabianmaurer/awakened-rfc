@@ -94079,6 +94079,7 @@ BeginPlot
 	x=132,y=63
 	TerrainType=TERRAIN_PLAINS
 	PlotType=2
+	BonusType=BONUS_SHEEP
 
 EndPlot
 BeginPlot

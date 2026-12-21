@@ -1,0 +1,3080 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Civ4GameText xmlns="http://www.firaxis.com">
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_TRAINING_EXCLUDES</Tag>
+    <English>Incompatible with %s1</English>
+    <French>Incompatible avec %s1</French>
+    <German>Unvereinbar mit %s1</German>
+    <Italian>Incompatibile con %s1</Italian>
+    <Spanish>Incompatible con %s1</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_TRAINING_REQUIRES_COUNT</Tag>
+    <English>Requires %d1 of these promotions: %s2</English>
+    <French>N&#233;cessite %d1 de ces promotions : %s2</French>
+    <German>Erfordert %d1 dieser Bef&#246;rderungen: %s2</German>
+    <Italian>Richiede %d1 di queste promozioni: %s2</Italian>
+    <Spanish>Requiere %d1 de estas promociones: %s2</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_PLOT_ATTACK_CITY</Tag>
+    <English>+1 [ICON_STRENGTH] in cities</English>
+    <French>+1 [ICON_STRENGTH] en ville</French>
+    <German>+1 [ICON_STRENGTH] in St&#228;dten</German>
+    <Italian>+1 [ICON_STRENGTH] nelle citt&#224;</Italian>
+    <Spanish>+1 [ICON_STRENGTH] en ciudades</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_PLOT_ATTACK_HILLS</Tag>
+    <English>+1 [ICON_STRENGTH] on hills</English>
+    <French>+1 [ICON_STRENGTH] sur les collines</French>
+    <German>+1 [ICON_STRENGTH] auf H&#252;geln</German>
+    <Italian>+1 [ICON_STRENGTH] sulle colline</Italian>
+    <Spanish>+1 [ICON_STRENGTH] en colinas</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_PLOT_ATTACK_DESERT</Tag>
+    <English>+1 [ICON_STRENGTH] in deserts</English>
+    <French>+1 [ICON_STRENGTH] dans le d&#233;sert</French>
+    <German>+1 [ICON_STRENGTH] in W&#252;sten</German>
+    <Italian>+1 [ICON_STRENGTH] nei deserti</Italian>
+    <Spanish>+1 [ICON_STRENGTH] en desiertos</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_PLOT_ATTACK_PLAINS</Tag>
+    <English>+1 [ICON_STRENGTH] on plains</English>
+    <French>+1 [ICON_STRENGTH] en plaine</French>
+    <German>+1 [ICON_STRENGTH] in Ebenen</German>
+    <Italian>+1 [ICON_STRENGTH] in pianura</Italian>
+    <Spanish>+1 [ICON_STRENGTH] en llanuras</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_PLOT_ATTACK_COLD</Tag>
+    <English>+1 [ICON_STRENGTH] in tundra and snow</English>
+    <French>+1 [ICON_STRENGTH] dans la toundra et la neige</French>
+    <German>+1 [ICON_STRENGTH] in Tundra und Schnee</German>
+    <Italian>+1 [ICON_STRENGTH] nella tundra e nella neve</Italian>
+    <Spanish>+1 [ICON_STRENGTH] en tundra y nieve</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_PLOT_ATTACK_MARSH</Tag>
+    <English>+1 [ICON_STRENGTH] in marshes</English>
+    <French>+1 [ICON_STRENGTH] dans les marais</French>
+    <German>+1 [ICON_STRENGTH] in S&#252;mpfen</German>
+    <Italian>+1 [ICON_STRENGTH] nelle paludi</Italian>
+    <Spanish>+1 [ICON_STRENGTH] en pantanos</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_PLOT_ATTACK_FOREST</Tag>
+    <English>+1 [ICON_STRENGTH] in forests</English>
+    <French>+1 [ICON_STRENGTH] en for&#234;t</French>
+    <German>+1 [ICON_STRENGTH] in W&#228;ldern</German>
+    <Italian>+1 [ICON_STRENGTH] nelle foreste</Italian>
+    <Spanish>+1 [ICON_STRENGTH] en bosques</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_PLOT_ATTACK_JUNGLE</Tag>
+    <English>+1 [ICON_STRENGTH] in jungles</English>
+    <French>+1 [ICON_STRENGTH] dans la jungle</French>
+    <German>+1 [ICON_STRENGTH] im Dschungel</German>
+    <Italian>+1 [ICON_STRENGTH] nella giungla</Italian>
+    <Spanish>+1 [ICON_STRENGTH] en selvas</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_PLOT_ATTACK_WOODS</Tag>
+    <English>+1 [ICON_STRENGTH] in forests and jungles</English>
+    <French>+1 [ICON_STRENGTH] en for&#234;t et dans la jungle</French>
+    <German>+1 [ICON_STRENGTH] in Wald und Dschungel</German>
+    <Italian>+1 [ICON_STRENGTH] in foreste e giungle</Italian>
+    <Spanish>+1 [ICON_STRENGTH] en bosques y selvas</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_SCOUT_TRAILS</Tag>
+    <English>Trail Reading</English>
+    <French>Lecture des pistes</French>
+    <German>F&#228;hrtenlesen</German>
+    <Italian>Lettura delle tracce</Italian>
+    <Spanish>Lectura de rastros</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_SCOUT_RIDGES</Tag>
+    <English>High Passes</English>
+    <French>Cols &#233;lev&#233;s</French>
+    <German>Passkundig</German>
+    <Italian>Valichi montani</Italian>
+    <Spanish>Pasos de monta&#241;a</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_SCOUT_CACHES</Tag>
+    <English>Supply Caches</English>
+    <French>Caches de vivres</French>
+    <German>Proviantverstecke</German>
+    <Italian>Scorte nascoste</Italian>
+    <Spanish>Dep&#243;sitos de v&#237;veres</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_SCOUT_HIDE</Tag>
+    <English>Hidden Camps</English>
+    <French>Camps dissimul&#233;s</French>
+    <German>Getarnte Rastpl&#228;tze</German>
+    <Italian>Accampamenti nascosti</Italian>
+    <Spanish>Campamentos ocultos</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_SCOUT_HIDE_HELP</Tag>
+    <English>+1 [ICON_COVER]
++1 [ICON_ARMOUR]</English>
+    <French>+1 [ICON_COVER]
++1 [ICON_ARMOUR]</French>
+    <German>+1 [ICON_COVER]
++1 [ICON_ARMOUR]</German>
+    <Italian>+1 [ICON_COVER]
++1 [ICON_ARMOUR]</Italian>
+    <Spanish>+1 [ICON_COVER]
++1 [ICON_ARMOUR]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_SCOUT_PATROL</Tag>
+    <English>Long Patrol</English>
+    <French>Patrouille lointaine</French>
+    <German>Fernsp&#228;her</German>
+    <Italian>Pattuglia a lungo raggio</Italian>
+    <Spanish>Patrulla de largo alcance</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_SCOUT_PATROL_HELP</Tag>
+    <English>+1 [ICON_COVER]</English>
+    <French>+1 [ICON_COVER]</French>
+    <German>+1 [ICON_COVER]</German>
+    <Italian>+1 [ICON_COVER]</Italian>
+    <Spanish>+1 [ICON_COVER]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_SCOUT_PACEMAKERS</Tag>
+    <English>Forced March</English>
+    <French>Marche forc&#233;e</French>
+    <German>Eilmarsch</German>
+    <Italian>Marcia forzata</Italian>
+    <Spanish>Marcha forzada</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_SCOUT_AMBUSH</Tag>
+    <English>Ambush Sense</English>
+    <French>Instinct du guet-apens</French>
+    <German>Gesp&#252;r f&#252;r Hinterhalte</German>
+    <Italian>Fiuto per le imboscate</Italian>
+    <Spanish>Instinto para las emboscadas</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_SCOUT_AMBUSH_HELP</Tag>
+    <English>+1 [ICON_STRENGTH]</English>
+    <French>+1 [ICON_STRENGTH]</French>
+    <German>+1 [ICON_STRENGTH]</German>
+    <Italian>+1 [ICON_STRENGTH]</Italian>
+    <Spanish>+1 [ICON_STRENGTH]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_EXPLORER_SURVEY</Tag>
+    <English>Land Survey</English>
+    <French>Reconnaissance du terrain</French>
+    <German>Gel&#228;ndekunde</German>
+    <Italian>Ricognizione del terreno</Italian>
+    <Spanish>Reconocimiento del terreno</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_EXPLORER_EXPEDITION</Tag>
+    <English>Expedition Pace</English>
+    <French>Rythme d&#8217;exp&#233;dition</French>
+    <German>Marschreserve</German>
+    <Italian>Ritmo di spedizione</Italian>
+    <Spanish>Ritmo de expedici&#243;n</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_EXPLORER_LANDMARKS</Tag>
+    <English>Safe Routes</English>
+    <French>Itin&#233;raires s&#251;rs</French>
+    <German>Sichere Wege</German>
+    <Italian>Itinerari sicuri</Italian>
+    <Spanish>Rutas seguras</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_EXPLORER_LANDMARKS_HELP</Tag>
+    <English>+1 [ICON_ARMOUR]</English>
+    <French>+1 [ICON_ARMOUR]</French>
+    <German>+1 [ICON_ARMOUR]</German>
+    <Italian>+1 [ICON_ARMOUR]</Italian>
+    <Spanish>+1 [ICON_ARMOUR]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_EXPLORER_WATCH</Tag>
+    <English>Camp Watch</English>
+    <French>Garde du camp</French>
+    <German>Lagerwache</German>
+    <Italian>Guardia al campo</Italian>
+    <Spanish>Guardia del campamento</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_EXPLORER_WATCH_HELP</Tag>
+    <English>+1 [ICON_COVER]</English>
+    <French>+1 [ICON_COVER]</French>
+    <German>+1 [ICON_COVER]</German>
+    <Italian>+1 [ICON_COVER]</Italian>
+    <Spanish>+1 [ICON_COVER]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_EXPLORER_RESUPPLY</Tag>
+    <English>Expedition Leader</English>
+    <French>Chef d&#8217;exp&#233;dition</French>
+    <German>Expeditionsf&#252;hrer</German>
+    <Italian>Capospedizione</Italian>
+    <Spanish>Jefe de expedici&#243;n</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_EXPLORER_RESUPPLY_HELP</Tag>
+    <English>+1 [ICON_COVER]</English>
+    <French>+1 [ICON_COVER]</French>
+    <German>+1 [ICON_COVER]</German>
+    <Italian>+1 [ICON_COVER]</Italian>
+    <Spanish>+1 [ICON_COVER]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_EXPLORER_ESCORT</Tag>
+    <English>Escort Drill</English>
+    <French>Exercice d&#8217;escorte</French>
+    <German>Geleitschutz</German>
+    <Italian>Addestramento di scorta</Italian>
+    <Spanish>Ejercicios de escolta</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_EXPLORER_ESCORT_HELP</Tag>
+    <English>+1 [ICON_STRENGTH]</English>
+    <French>+1 [ICON_STRENGTH]</French>
+    <German>+1 [ICON_STRENGTH]</German>
+    <Italian>+1 [ICON_STRENGTH]</Italian>
+    <Spanish>+1 [ICON_STRENGTH]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_EXPLORER_EXTRACTION</Tag>
+    <English>Fighting Evacuation</English>
+    <French>&#201;vacuation sous le feu</French>
+    <German>R&#252;ckendeckung</German>
+    <Italian>Evacuazione sotto il fuoco</Italian>
+    <Spanish>Evacuaci&#243;n bajo fuego</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_EXPLORER_EXTRACTION_HELP</Tag>
+    <English>+1 [ICON_PENETRATION]</English>
+    <French>+1 [ICON_PENETRATION]</French>
+    <German>+1 [ICON_PENETRATION]</German>
+    <Italian>+1 [ICON_PENETRATION]</Italian>
+    <Spanish>+1 [ICON_PENETRATION]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_ARCTIC_HUNTER_TRACKS</Tag>
+    <English>Snow Tracking</English>
+    <French>Pistage dans la neige</French>
+    <German>F&#228;hrten im Schnee</German>
+    <Italian>Tracce sulla neve</Italian>
+    <Spanish>Rastreo en la nieve</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_ARCTIC_HUNTER_SHELTER</Tag>
+    <English>Snow Shelters</English>
+    <French>Abris de neige</French>
+    <German>Schneelager</German>
+    <Italian>Ripari di neve</Italian>
+    <Spanish>Refugios de nieve</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_ARCTIC_HUNTER_HUNT</Tag>
+    <English>Hunting Stance</English>
+    <French>Posture de chasse</French>
+    <German>Jagd aus der Deckung</German>
+    <Italian>Postura di caccia</Italian>
+    <Spanish>Postura de caza</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_ARCTIC_HUNTER_HUNT_HELP</Tag>
+    <English>+1 [ICON_COVER]</English>
+    <French>+1 [ICON_COVER]</French>
+    <German>+1 [ICON_COVER]</German>
+    <Italian>+1 [ICON_COVER]</Italian>
+    <Spanish>+1 [ICON_COVER]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_ARCTIC_HUNTER_AMBUSH</Tag>
+    <English>Silent Approach</English>
+    <French>Approche silencieuse</French>
+    <German>Anpirschen</German>
+    <Italian>Avvicinamento silenzioso</Italian>
+    <Spanish>Avance silencioso</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_ARCTIC_HUNTER_AMBUSH_HELP</Tag>
+    <English>+1 [ICON_ACCURACY]</English>
+    <French>+1 [ICON_ACCURACY]</French>
+    <German>+1 [ICON_ACCURACY]</German>
+    <Italian>+1 [ICON_ACCURACY]</Italian>
+    <Spanish>+1 [ICON_ACCURACY]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_ARCTIC_HUNTER_TRAVERSE</Tag>
+    <English>Polar Veteran</English>
+    <French>V&#233;t&#233;ran polaire</French>
+    <German>Polarerprobt</German>
+    <Italian>Veterano polare</Italian>
+    <Spanish>Veterano polar</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_ARCTIC_HUNTER_TRAVERSE_HELP</Tag>
+    <English>+1 [ICON_ARMOUR]</English>
+    <French>+1 [ICON_ARMOUR]</French>
+    <German>+1 [ICON_ARMOUR]</German>
+    <Italian>+1 [ICON_ARMOUR]</Italian>
+    <Spanish>+1 [ICON_ARMOUR]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_ARCTIC_HUNTER_ICE_ROUTES</Tag>
+    <English>Ice Routes</English>
+    <French>Pistes de glace</French>
+    <German>Wege &#252;bers Eis</German>
+    <Italian>Percorsi sul ghiaccio</Italian>
+    <Spanish>Rutas de hielo</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_ARCTIC_HUNTER_KILL_SHOT</Tag>
+    <English>Vital Shot</English>
+    <French>Tir aux points vitaux</French>
+    <German>Gezielter Schuss</German>
+    <Italian>Tiro ai punti vitali</Italian>
+    <Spanish>Tiro a puntos vitales</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_ARCTIC_HUNTER_KILL_SHOT_HELP</Tag>
+    <English>+1 [ICON_PENETRATION]
++1 [ICON_STRENGTH]</English>
+    <French>+1 [ICON_PENETRATION]
++1 [ICON_STRENGTH]</French>
+    <German>+1 [ICON_PENETRATION]
++1 [ICON_STRENGTH]</German>
+    <Italian>+1 [ICON_PENETRATION]
++1 [ICON_STRENGTH]</Italian>
+    <Spanish>+1 [ICON_PENETRATION]
++1 [ICON_STRENGTH]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_AXEMAN_HOOK</Tag>
+    <English>Shield Hook</English>
+    <French>Crochetage du bouclier</French>
+    <German>Schild aufrei&#223;en</German>
+    <Italian>Aggancio dello scudo</Italian>
+    <Spanish>Enganche de escudos</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_AXEMAN_HOOK_HELP</Tag>
+    <English>+1 [ICON_PENETRATION]</English>
+    <French>+1 [ICON_PENETRATION]</French>
+    <German>+1 [ICON_PENETRATION]</German>
+    <Italian>+1 [ICON_PENETRATION]</Italian>
+    <Spanish>+1 [ICON_PENETRATION]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_AXEMAN_HEW</Tag>
+    <English>Overhead Hew</English>
+    <French>Coup de haut</French>
+    <German>Hieb von oben</German>
+    <Italian>Fendente dall&#8217;alto</Italian>
+    <Spanish>Tajo descendente</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_AXEMAN_HEW_HELP</Tag>
+    <English>+1 [ICON_STRENGTH]</English>
+    <French>+1 [ICON_STRENGTH]</French>
+    <German>+1 [ICON_STRENGTH]</German>
+    <Italian>+1 [ICON_STRENGTH]</Italian>
+    <Spanish>+1 [ICON_STRENGTH]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_AXEMAN_GUARD</Tag>
+    <English>Haft Guard</English>
+    <French>Garde au manche</French>
+    <German>Abwehr mit dem Axtstiel</German>
+    <Italian>Parata con il manico</Italian>
+    <Spanish>Parada con el astil</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_AXEMAN_GUARD_HELP</Tag>
+    <English>+1 [ICON_ARMOUR]</English>
+    <French>+1 [ICON_ARMOUR]</French>
+    <German>+1 [ICON_ARMOUR]</German>
+    <Italian>+1 [ICON_ARMOUR]</Italian>
+    <Spanish>+1 [ICON_ARMOUR]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_AXEMAN_RELIEF</Tag>
+    <English>Close Guard</English>
+    <French>Garde rapproch&#233;e</French>
+    <German>Enge Deckung</German>
+    <Italian>Guardia stretta</Italian>
+    <Spanish>Guardia cerrada</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_AXEMAN_RELIEF_HELP</Tag>
+    <English>+1 [ICON_COVER]</English>
+    <French>+1 [ICON_COVER]</French>
+    <German>+1 [ICON_COVER]</German>
+    <Italian>+1 [ICON_COVER]</Italian>
+    <Spanish>+1 [ICON_COVER]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_AXEMAN_GRIPS</Tag>
+    <English>Dress Wounds</English>
+    <French>Pansement des plaies</French>
+    <German>Wundversorgung</German>
+    <Italian>Medicazione delle ferite</Italian>
+    <Spanish>Cura de heridas</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_AXEMAN_VETERAN</Tag>
+    <English>Veteran Axeman</English>
+    <French>Combattant &#224; la hache aguerri</French>
+    <German>Erfahrener Axtk&#228;mpfer</German>
+    <Italian>Combattente con ascia veterano</Italian>
+    <Spanish>Guerrero con hacha veterano</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_AXEMAN_VETERAN_HELP</Tag>
+    <English>+1 [ICON_STRENGTH]
++1 [ICON_ARMOUR]</English>
+    <French>+1 [ICON_STRENGTH]
++1 [ICON_ARMOUR]</French>
+    <German>+1 [ICON_STRENGTH]
++1 [ICON_ARMOUR]</German>
+    <Italian>+1 [ICON_STRENGTH]
++1 [ICON_ARMOUR]</Italian>
+    <Spanish>+1 [ICON_STRENGTH]
++1 [ICON_ARMOUR]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_AXEMAN_FIELD_CARE</Tag>
+    <English>Field Care</English>
+    <French>Soins de campagne</French>
+    <German>Feldpflege</German>
+    <Italian>Cure sul campo</Italian>
+    <Spanish>Cuidados de campa&#241;a</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_ADENA_WOODLAND_WARRIOR_APPROACH</Tag>
+    <English>Stalking Approach</English>
+    <French>Approche &#224; couvert</French>
+    <German>Anschleichen</German>
+    <Italian>Avvicinamento furtivo</Italian>
+    <Spanish>Avance sigiloso</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_ADENA_WOODLAND_WARRIOR_APPROACH_HELP</Tag>
+    <English>+1 [ICON_COVER]</English>
+    <French>+1 [ICON_COVER]</French>
+    <German>+1 [ICON_COVER]</German>
+    <Italian>+1 [ICON_COVER]</Italian>
+    <Spanish>+1 [ICON_COVER]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_ADENA_WOODLAND_WARRIOR_RAID</Tag>
+    <English>Forest Raid</English>
+    <French>Raid forestier</French>
+    <German>&#220;berfall im Wald</German>
+    <Italian>Incursione nei boschi</Italian>
+    <Spanish>Incursi&#243;n en el bosque</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_ADENA_WOODLAND_WARRIOR_RAID_HELP</Tag>
+    <English>+1 [ICON_STRENGTH] in forests and jungles</English>
+    <French>+1 [ICON_STRENGTH] en for&#234;t et dans la jungle</French>
+    <German>+1 [ICON_STRENGTH] in Wald und Dschungel</German>
+    <Italian>+1 [ICON_STRENGTH] in foreste e giungle</Italian>
+    <Spanish>+1 [ICON_STRENGTH] en bosques y selvas</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_ADENA_WOODLAND_WARRIOR_PASSES</Tag>
+    <English>Ridge Paths</English>
+    <French>Sentiers de cr&#234;te</French>
+    <German>Auf H&#246;henpfaden</German>
+    <Italian>Sentieri di cresta</Italian>
+    <Spanish>Senderos de cresta</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_ADENA_WOODLAND_WARRIOR_FORAGE</Tag>
+    <English>Wild Forage</English>
+    <French>Cueillette sauvage</French>
+    <German>Leben aus dem Land</German>
+    <Italian>Raccolta selvatica</Italian>
+    <Spanish>Recolecci&#243;n silvestre</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_ADENA_WOODLAND_WARRIOR_WARPARTY</Tag>
+    <English>Woodland Veteran</English>
+    <French>V&#233;t&#233;ran des bois</French>
+    <German>Walderprobt</German>
+    <Italian>Veterano dei boschi</Italian>
+    <Spanish>Veterano del bosque</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_ADENA_WOODLAND_WARRIOR_WARPARTY_HELP</Tag>
+    <English>+1 [ICON_STRENGTH] in forests and jungles</English>
+    <French>+1 [ICON_STRENGTH] en for&#234;t et dans la jungle</French>
+    <German>+1 [ICON_STRENGTH] in Wald und Dschungel</German>
+    <Italian>+1 [ICON_STRENGTH] in foreste e giungle</Italian>
+    <Spanish>+1 [ICON_STRENGTH] en bosques y selvas</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_ADENA_WOODLAND_WARRIOR_AMBUSH</Tag>
+    <English>Woodland Ambush</English>
+    <French>Embuscade en for&#234;t</French>
+    <German>Waldhinterhalt</German>
+    <Italian>Imboscata nel bosco</Italian>
+    <Spanish>Emboscada en el bosque</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_ADENA_WOODLAND_WARRIOR_AMBUSH_HELP</Tag>
+    <English>+1 [ICON_STRENGTH] in forests and jungles
++1 [ICON_PENETRATION]</English>
+    <French>+1 [ICON_STRENGTH] en for&#234;t et dans la jungle
++1 [ICON_PENETRATION]</French>
+    <German>+1 [ICON_STRENGTH] in Wald und Dschungel
++1 [ICON_PENETRATION]</German>
+    <Italian>+1 [ICON_STRENGTH] in foreste e giungle
++1 [ICON_PENETRATION]</Italian>
+    <Spanish>+1 [ICON_STRENGTH] en bosques y selvas
++1 [ICON_PENETRATION]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_ADENA_WOODLAND_WARRIOR_BACKTRAILS</Tag>
+    <English>Hidden Trails</English>
+    <French>Sentiers cach&#233;s</French>
+    <German>Verborgene Pfade</German>
+    <Italian>Sentieri nascosti</Italian>
+    <Spanish>Senderos ocultos</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_LIGHT_SPEARMAN_SCREEN</Tag>
+    <English>Skirmish Screen</English>
+    <French>&#201;cran de tirailleurs</French>
+    <German>Pl&#228;nklerschirm</German>
+    <Italian>Schermo di schermagliatori</Italian>
+    <Spanish>Pantalla de hostigadores</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_LIGHT_SPEARMAN_SCREEN_HELP</Tag>
+    <English>+1 [ICON_COVER]</English>
+    <French>+1 [ICON_COVER]</French>
+    <German>+1 [ICON_COVER]</German>
+    <Italian>+1 [ICON_COVER]</Italian>
+    <Spanish>+1 [ICON_COVER]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_LIGHT_SPEARMAN_PROBE</Tag>
+    <English>Probing Thrusts</English>
+    <French>Coups de sonde</French>
+    <German>Schnelle St&#246;&#223;e</German>
+    <Italian>Affondi di saggio</Italian>
+    <Spanish>Estocadas de tanteo</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_LIGHT_SPEARMAN_PROBE_HELP</Tag>
+    <English>+1 [ICON_STRENGTH]</English>
+    <French>+1 [ICON_STRENGTH]</French>
+    <German>+1 [ICON_STRENGTH]</German>
+    <Italian>+1 [ICON_STRENGTH]</Italian>
+    <Spanish>+1 [ICON_STRENGTH]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_LIGHT_SPEARMAN_RUN</Tag>
+    <English>Counterguard</English>
+    <French>Garde de riposte</French>
+    <German>Abwehrhaltung</German>
+    <Italian>Guardia di risposta</Italian>
+    <Spanish>Guardia de respuesta</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_LIGHT_SPEARMAN_RUN_HELP</Tag>
+    <English>+1 [ICON_ARMOUR]</English>
+    <French>+1 [ICON_ARMOUR]</French>
+    <German>+1 [ICON_ARMOUR]</German>
+    <Italian>+1 [ICON_ARMOUR]</Italian>
+    <Spanish>+1 [ICON_ARMOUR]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_LIGHT_SPEARMAN_EYES</Tag>
+    <English>Countercharge</English>
+    <French>Contre-charge</French>
+    <German>Gegensto&#223;</German>
+    <Italian>Controcarica</Italian>
+    <Spanish>Contraataque</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_LIGHT_SPEARMAN_EYES_HELP</Tag>
+    <English>+1 [ICON_STRENGTH] against mounted units</English>
+    <French>+1 [ICON_STRENGTH] contre les unit&#233;s mont&#233;es</French>
+    <German>+1 [ICON_STRENGTH] gegen berittene Einheiten</German>
+    <Italian>+1 [ICON_STRENGTH] contro unit&#224; montate</Italian>
+    <Spanish>+1 [ICON_STRENGTH] contra unidades montadas</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_LIGHT_SPEARMAN_RELAYS</Tag>
+    <English>Veteran Skirmisher</English>
+    <French>Tirailleur aguerri</French>
+    <German>Erfahrener Pl&#228;nkler</German>
+    <Italian>Schermagliatore veterano</Italian>
+    <Spanish>Hostigador veterano</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_LIGHT_SPEARMAN_RELAYS_HELP</Tag>
+    <English>+1 [ICON_COVER]</English>
+    <French>+1 [ICON_COVER]</French>
+    <German>+1 [ICON_COVER]</German>
+    <Italian>+1 [ICON_COVER]</Italian>
+    <Spanish>+1 [ICON_COVER]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_LIGHT_SPEARMAN_CROSS_COUNTRY</Tag>
+    <English>Cross-Country Running</English>
+    <French>Course en terrain vari&#233;</French>
+    <German>Gel&#228;ndelauf</German>
+    <Italian>Corsa campestre</Italian>
+    <Spanish>Carrera campo a trav&#233;s</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_LIGHT_SPEARMAN_LOOKOUT</Tag>
+    <English>Advance Watch</English>
+    <French>Guet avanc&#233;</French>
+    <German>Auf Vorposten</German>
+    <Italian>Vedetta avanzata</Italian>
+    <Spanish>Vig&#237;a de avanzada</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_SPEARMAN_BRACE</Tag>
+    <English>Grounded Spears</English>
+    <French>Lances cal&#233;es</French>
+    <German>Speere gegen Reiter</German>
+    <Italian>Lance puntate a terra</Italian>
+    <Spanish>Lanzas afianzadas</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_SPEARMAN_BRACE_HELP</Tag>
+    <English>+2 [ICON_STRENGTH] against mounted units</English>
+    <French>+2 [ICON_STRENGTH] contre les unit&#233;s mont&#233;es</French>
+    <German>+2 [ICON_STRENGTH] gegen berittene Einheiten</German>
+    <Italian>+2 [ICON_STRENGTH] contro unit&#224; montate</Italian>
+    <Spanish>+2 [ICON_STRENGTH] contra unidades montadas</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_SPEARMAN_COUNTER</Tag>
+    <English>Counterthrust</English>
+    <French>Contre-pointe</French>
+    <German>Sto&#223; in die L&#252;cke</German>
+    <Italian>Contrattacco di punta</Italian>
+    <Spanish>Contraestocada</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_SPEARMAN_COUNTER_HELP</Tag>
+    <English>+1 [ICON_PENETRATION]</English>
+    <French>+1 [ICON_PENETRATION]</French>
+    <German>+1 [ICON_PENETRATION]</German>
+    <Italian>+1 [ICON_PENETRATION]</Italian>
+    <Spanish>+1 [ICON_PENETRATION]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_SPEARMAN_GAPS</Tag>
+    <English>Closed Gaps</English>
+    <French>Rangs resserr&#233;s</French>
+    <German>Schild an Schild</German>
+    <Italian>File serrate</Italian>
+    <Spanish>Filas cerradas</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_SPEARMAN_GAPS_HELP</Tag>
+    <English>+1 [ICON_COVER]</English>
+    <French>+1 [ICON_COVER]</French>
+    <German>+1 [ICON_COVER]</German>
+    <Italian>+1 [ICON_COVER]</Italian>
+    <Spanish>+1 [ICON_COVER]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_SPEARMAN_GATES</Tag>
+    <English>Gate Watch</English>
+    <French>Garde des portes</French>
+    <German>Wache am Stadttor</German>
+    <Italian>Guardia delle porte</Italian>
+    <Spanish>Guardia de las puertas</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_SPEARMAN_GATES_HELP</Tag>
+    <English>+1 [ICON_COVER] when defending a city</English>
+    <French>+1 [ICON_COVER] en d&#233;fense d&#8217;une ville</French>
+    <German>+1 [ICON_COVER] bei Stadtverteidigung</German>
+    <Italian>+1 [ICON_COVER] in difesa di una citt&#224;</Italian>
+    <Spanish>+1 [ICON_COVER] al defender una ciudad</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_SPEARMAN_CARE</Tag>
+    <English>Steadfast Defense</English>
+    <French>D&#233;fense tenace</French>
+    <German>Standhafte Abwehr</German>
+    <Italian>Difesa tenace</Italian>
+    <Spanish>Defensa firme</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_SPEARMAN_CARE_HELP</Tag>
+    <English>+1 [ICON_STRENGTH] against mounted units
++1 [ICON_COVER]</English>
+    <French>+1 [ICON_STRENGTH] contre les unit&#233;s mont&#233;es
++1 [ICON_COVER]</French>
+    <German>+1 [ICON_STRENGTH] gegen berittene Einheiten
++1 [ICON_COVER]</German>
+    <Italian>+1 [ICON_STRENGTH] contro unit&#224; montate
++1 [ICON_COVER]</Italian>
+    <Spanish>+1 [ICON_STRENGTH] contra unidades montadas
++1 [ICON_COVER]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_SPEARMAN_DRESSING</Tag>
+    <English>Wound Dressing</English>
+    <French>Pansement</French>
+    <German>Wundverband</German>
+    <Italian>Fasciatura</Italian>
+    <Spanish>Vendaje</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_SPEARMAN_CARE_FILES</Tag>
+    <English>Care for the Ranks</English>
+    <French>Soins dans les rangs</French>
+    <German>Verwundete bergen</German>
+    <Italian>Cura dei ranghi</Italian>
+    <Spanish>Auxilio en las filas</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_SWORDSMAN_LADDERS</Tag>
+    <English>Street Drill</English>
+    <French>Exercice en rue</French>
+    <German>H&#228;userkampf</German>
+    <Italian>Addestramento in strada</Italian>
+    <Spanish>Ejercicio en calles</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_SWORDSMAN_LADDERS_HELP</Tag>
+    <English>+1 [ICON_STRENGTH] in cities</English>
+    <French>+1 [ICON_STRENGTH] en ville</French>
+    <German>+1 [ICON_STRENGTH] in St&#228;dten</German>
+    <Italian>+1 [ICON_STRENGTH] nelle citt&#224;</Italian>
+    <Spanish>+1 [ICON_STRENGTH] en ciudades</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_SWORDSMAN_BREACH</Tag>
+    <English>Barricade Fighting</English>
+    <French>Combat aux barricades</French>
+    <German>Kampf an der Bresche</German>
+    <Italian>Combattimento alle barricate</Italian>
+    <Spanish>Combate en barricadas</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_SWORDSMAN_BREACH_HELP</Tag>
+    <English>+1 [ICON_STRENGTH] in cities
++1 [ICON_COVER]</English>
+    <French>+1 [ICON_STRENGTH] en ville
++1 [ICON_COVER]</French>
+    <German>+1 [ICON_STRENGTH] in St&#228;dten
++1 [ICON_COVER]</German>
+    <Italian>+1 [ICON_STRENGTH] nelle citt&#224;
++1 [ICON_COVER]</Italian>
+    <Spanish>+1 [ICON_STRENGTH] en ciudades
++1 [ICON_COVER]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_SWORDSMAN_POINT</Tag>
+    <English>Point Control</English>
+    <French>Travail de la pointe</French>
+    <German>Spitzenf&#252;hrung</German>
+    <Italian>Controllo della punta</Italian>
+    <Spanish>Control de la punta</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_SWORDSMAN_POINT_HELP</Tag>
+    <English>+1 [ICON_PENETRATION]</English>
+    <French>+1 [ICON_PENETRATION]</French>
+    <German>+1 [ICON_PENETRATION]</German>
+    <Italian>+1 [ICON_PENETRATION]</Italian>
+    <Spanish>+1 [ICON_PENETRATION]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_SWORDSMAN_RIPOSTE</Tag>
+    <English>Parry and Riposte</English>
+    <French>Parade et riposte</French>
+    <German>Parade und Gegensto&#223;</German>
+    <Italian>Parata e risposta</Italian>
+    <Spanish>Parada y r&#233;plica</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_SWORDSMAN_RIPOSTE_HELP</Tag>
+    <English>+1 [ICON_STRENGTH]</English>
+    <French>+1 [ICON_STRENGTH]</French>
+    <German>+1 [ICON_STRENGTH]</German>
+    <Italian>+1 [ICON_STRENGTH]</Italian>
+    <Spanish>+1 [ICON_STRENGTH]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_SWORDSMAN_RATIONS</Tag>
+    <English>March Rations</English>
+    <French>Rations de marche</French>
+    <German>Marschverpflegung</German>
+    <Italian>Razioni da marcia</Italian>
+    <Spanish>Raciones de marcha</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_SWORDSMAN_RESERVE</Tag>
+    <English>Veteran Swordsman</English>
+    <French>&#201;p&#233;iste aguerri</French>
+    <German>Erfahrener Schwertk&#228;mpfer</German>
+    <Italian>Spadaccino veterano</Italian>
+    <Spanish>Espadach&#237;n veterano</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_SWORDSMAN_RESERVE_HELP</Tag>
+    <English>+1 [ICON_STRENGTH]</English>
+    <French>+1 [ICON_STRENGTH]</French>
+    <German>+1 [ICON_STRENGTH]</German>
+    <Italian>+1 [ICON_STRENGTH]</Italian>
+    <Spanish>+1 [ICON_STRENGTH]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_SWORDSMAN_BIVOUAC</Tag>
+    <English>Assault Bivouac</English>
+    <French>Bivouac d&#8217;assaut</French>
+    <German>Lager vor der Stadt</German>
+    <Italian>Bivacco d&#8217;assalto</Italian>
+    <Spanish>Vivac de asalto</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_HEAVY_SWORDSMAN_VISORS</Tag>
+    <English>Guarded Advance</English>
+    <French>Avance &#224; couvert</French>
+    <German>Gedeckter Vormarsch</German>
+    <Italian>Avanzata protetta</Italian>
+    <Spanish>Avance protegido</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_HEAVY_SWORDSMAN_VISORS_HELP</Tag>
+    <English>+1 [ICON_COVER]</English>
+    <French>+1 [ICON_COVER]</French>
+    <German>+1 [ICON_COVER]</German>
+    <Italian>+1 [ICON_COVER]</Italian>
+    <Spanish>+1 [ICON_COVER]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_HEAVY_SWORDSMAN_OVERLAP</Tag>
+    <English>Braced Guard</English>
+    <French>Garde ferm&#233;e</French>
+    <German>Fester Stand</German>
+    <Italian>Guardia serrata</Italian>
+    <Spanish>Guardia firme</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_HEAVY_SWORDSMAN_OVERLAP_HELP</Tag>
+    <English>+1 [ICON_ARMOUR]
++1 [ICON_COVER]</English>
+    <French>+1 [ICON_ARMOUR]
++1 [ICON_COVER]</French>
+    <German>+1 [ICON_ARMOUR]
++1 [ICON_COVER]</German>
+    <Italian>+1 [ICON_ARMOUR]
++1 [ICON_COVER]</Italian>
+    <Spanish>+1 [ICON_ARMOUR]
++1 [ICON_COVER]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_HEAVY_SWORDSMAN_GRIP</Tag>
+    <English>Half-Sword Grip</English>
+    <French>Demi-&#233;p&#233;e</French>
+    <German>Halbschwert</German>
+    <Italian>Mezza spada</Italian>
+    <Spanish>Media espada</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_HEAVY_SWORDSMAN_GRIP_HELP</Tag>
+    <English>+1 [ICON_PENETRATION]</English>
+    <French>+1 [ICON_PENETRATION]</French>
+    <German>+1 [ICON_PENETRATION]</German>
+    <Italian>+1 [ICON_PENETRATION]</Italian>
+    <Spanish>+1 [ICON_PENETRATION]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_HEAVY_SWORDSMAN_PRESS</Tag>
+    <English>Close Press</English>
+    <French>Pression rapproch&#233;e</French>
+    <German>Nahkampfdrill</German>
+    <Italian>Pressione ravvicinata</Italian>
+    <Spanish>Presi&#243;n a corta distancia</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_HEAVY_SWORDSMAN_PRESS_HELP</Tag>
+    <English>+1 [ICON_STRENGTH]</English>
+    <French>+1 [ICON_STRENGTH]</French>
+    <German>+1 [ICON_STRENGTH]</German>
+    <Italian>+1 [ICON_STRENGTH]</Italian>
+    <Spanish>+1 [ICON_STRENGTH]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_HEAVY_SWORDSMAN_VANGUARD</Tag>
+    <English>Armoured Vanguard</English>
+    <French>Avant-garde cuirass&#233;e</French>
+    <German>Gepanzerte Vorhut</German>
+    <Italian>Avanguardia corazzata</Italian>
+    <Spanish>Vanguardia acorazada</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_HEAVY_SWORDSMAN_VANGUARD_HELP</Tag>
+    <English>+1 [ICON_ARMOUR]
++1 [ICON_STRENGTH] in cities</English>
+    <French>+1 [ICON_ARMOUR]
++1 [ICON_STRENGTH] en ville</French>
+    <German>+1 [ICON_ARMOUR]
++1 [ICON_STRENGTH] in St&#228;dten</German>
+    <Italian>+1 [ICON_ARMOUR]
++1 [ICON_STRENGTH] nelle citt&#224;</Italian>
+    <Spanish>+1 [ICON_ARMOUR]
++1 [ICON_STRENGTH] en ciudades</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_HEAVY_SWORDSMAN_BULWARK</Tag>
+    <English>Hold the Breach</English>
+    <French>Tenir la br&#232;che</French>
+    <German>Bresche halten</German>
+    <Italian>Tenere la breccia</Italian>
+    <Spanish>Sostener la brecha</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_HEAVY_SWORDSMAN_BULWARK_HELP</Tag>
+    <English>+2 [ICON_COVER] when defending a city</English>
+    <French>+2 [ICON_COVER] en d&#233;fense d&#8217;une ville</French>
+    <German>+2 [ICON_COVER] bei Stadtverteidigung</German>
+    <Italian>+2 [ICON_COVER] in difesa di una citt&#224;</Italian>
+    <Spanish>+2 [ICON_COVER] al defender una ciudad</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_HEAVY_SWORDSMAN_GRAPPLE</Tag>
+    <English>Grappling in Armour</English>
+    <French>Lutte en armure</French>
+    <German>Ringen in R&#252;stung</German>
+    <Italian>Lotta in armatura</Italian>
+    <Spanish>Lucha con armadura</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_HEAVY_SWORDSMAN_GRAPPLE_HELP</Tag>
+    <English>+2 [ICON_PENETRATION]
+-1 [ICON_COVER]</English>
+    <French>+2 [ICON_PENETRATION]
+-1 [ICON_COVER]</French>
+    <German>+2 [ICON_PENETRATION]
+-1 [ICON_COVER]</German>
+    <Italian>+2 [ICON_PENETRATION]
+-1 [ICON_COVER]</Italian>
+    <Spanish>+2 [ICON_PENETRATION]
+-1 [ICON_COVER]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_MACEMAN_BREAKER</Tag>
+    <English>Armour Breaker</English>
+    <French>Brise-armure</French>
+    <German>R&#252;stung knacken</German>
+    <Italian>Spaccacorazze</Italian>
+    <Spanish>Rompearmaduras</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_MACEMAN_BREAKER_HELP</Tag>
+    <English>+1 [ICON_PENETRATION]</English>
+    <French>+1 [ICON_PENETRATION]</French>
+    <German>+1 [ICON_PENETRATION]</German>
+    <Italian>+1 [ICON_PENETRATION]</Italian>
+    <Spanish>+1 [ICON_PENETRATION]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_MACEMAN_FOLLOW</Tag>
+    <English>Follow-Through</English>
+    <French>Prolongement du coup</French>
+    <German>Durchgezogener Hieb</German>
+    <Italian>Colpo passante</Italian>
+    <Spanish>Golpe de arrastre</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_MACEMAN_FOLLOW_HELP</Tag>
+    <English>+1 [ICON_STRENGTH]</English>
+    <French>+1 [ICON_STRENGTH]</French>
+    <German>+1 [ICON_STRENGTH]</German>
+    <Italian>+1 [ICON_STRENGTH]</Italian>
+    <Spanish>+1 [ICON_STRENGTH]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_MACEMAN_PUSH</Tag>
+    <English>Shock Files</English>
+    <French>Files de choc</French>
+    <German>Sto&#223;trupp</German>
+    <Italian>File d&#8217;urto</Italian>
+    <Spanish>Filas de choque</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_MACEMAN_PUSH_HELP</Tag>
+    <English>+1 [ICON_STRENGTH] in cities</English>
+    <French>+1 [ICON_STRENGTH] en ville</French>
+    <German>+1 [ICON_STRENGTH] in St&#228;dten</German>
+    <Italian>+1 [ICON_STRENGTH] nelle citt&#224;</Italian>
+    <Spanish>+1 [ICON_STRENGTH] en ciudades</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_MACEMAN_STORM</Tag>
+    <English>Strongpoint Drill</English>
+    <French>Combat aux points fortifi&#233;s</French>
+    <German>Sturm auf Engstellen</German>
+    <Italian>Combattimento ai capisaldi</Italian>
+    <Spanish>Combate en puntos fortificados</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_MACEMAN_STORM_HELP</Tag>
+    <English>+1 [ICON_STRENGTH] in cities</English>
+    <French>+1 [ICON_STRENGTH] en ville</French>
+    <German>+1 [ICON_STRENGTH] in St&#228;dten</German>
+    <Italian>+1 [ICON_STRENGTH] nelle citt&#224;</Italian>
+    <Spanish>+1 [ICON_STRENGTH] en ciudades</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_MACEMAN_RALLY</Tag>
+    <English>Iron Resolve</English>
+    <French>Volont&#233; de fer</French>
+    <German>Eiserner Wille</German>
+    <Italian>Volont&#224; di ferro</Italian>
+    <Spanish>Voluntad de hierro</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_MACEMAN_RALLY_HELP</Tag>
+    <English>+1 [ICON_PENETRATION]</English>
+    <French>+1 [ICON_PENETRATION]</French>
+    <German>+1 [ICON_PENETRATION]</German>
+    <Italian>+1 [ICON_PENETRATION]</Italian>
+    <Spanish>+1 [ICON_PENETRATION]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_MACEMAN_CRUSH</Tag>
+    <English>Crushing Blow</English>
+    <French>Coup &#233;crasant</French>
+    <German>Wuchtschlag</German>
+    <Italian>Colpo devastante</Italian>
+    <Spanish>Golpe demoledor</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_MACEMAN_CRUSH_HELP</Tag>
+    <English>+2 [ICON_STRENGTH]
+-1 [ICON_COVER]</English>
+    <French>+2 [ICON_STRENGTH]
+-1 [ICON_COVER]</French>
+    <German>+2 [ICON_STRENGTH]
+-1 [ICON_COVER]</German>
+    <Italian>+2 [ICON_STRENGTH]
+-1 [ICON_COVER]</Italian>
+    <Spanish>+2 [ICON_STRENGTH]
+-1 [ICON_COVER]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_MACEMAN_GATE</Tag>
+    <English>Gate Assault</English>
+    <French>Assaut de la porte</French>
+    <German>Torsturm</German>
+    <Italian>Assalto alla porta</Italian>
+    <Spanish>Asalto a la puerta</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_MACEMAN_GATE_HELP</Tag>
+    <English>+1 [ICON_STRENGTH] in cities
++1 [ICON_ARMOUR]</English>
+    <French>+1 [ICON_STRENGTH] en ville
++1 [ICON_ARMOUR]</French>
+    <German>+1 [ICON_STRENGTH] in St&#228;dten
++1 [ICON_ARMOUR]</German>
+    <Italian>+1 [ICON_STRENGTH] nelle citt&#224;
++1 [ICON_ARMOUR]</Italian>
+    <Spanish>+1 [ICON_STRENGTH] en ciudades
++1 [ICON_ARMOUR]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_PIKEMAN_HEDGE</Tag>
+    <English>Pike Hedge</English>
+    <French>Haie de piques</French>
+    <German>Pikenwall</German>
+    <Italian>Siepe di picche</Italian>
+    <Spanish>Erizo de picas</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_PIKEMAN_HEDGE_HELP</Tag>
+    <English>+2 [ICON_STRENGTH] against mounted units</English>
+    <French>+2 [ICON_STRENGTH] contre les unit&#233;s mont&#233;es</French>
+    <German>+2 [ICON_STRENGTH] gegen berittene Einheiten</German>
+    <Italian>+2 [ICON_STRENGTH] contro unit&#224; montate</Italian>
+    <Spanish>+2 [ICON_STRENGTH] contra unidades montadas</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_PIKEMAN_LOWER</Tag>
+    <English>Low Pike Guard</English>
+    <French>Garde basse</French>
+    <German>Piken senken</German>
+    <Italian>Guardia bassa di picche</Italian>
+    <Spanish>Guardia baja de picas</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_PIKEMAN_LOWER_HELP</Tag>
+    <English>+1 [ICON_PENETRATION]</English>
+    <French>+1 [ICON_PENETRATION]</French>
+    <German>+1 [ICON_PENETRATION]</German>
+    <Italian>+1 [ICON_PENETRATION]</Italian>
+    <Spanish>+1 [ICON_PENETRATION]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_PIKEMAN_TURN</Tag>
+    <English>Wheel in Ranks</English>
+    <French>Conversion en rangs</French>
+    <German>Schwenk im Gleichschritt</German>
+    <Italian>Rotazione in formazione</Italian>
+    <Spanish>Giro en formaci&#243;n</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_PIKEMAN_DISPERSE</Tag>
+    <English>Open Ranks</English>
+    <French>Rangs ouverts</French>
+    <German>Aufgelockerte Reihen</German>
+    <Italian>File aperte</Italian>
+    <Spanish>Filas abiertas</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_PIKEMAN_DISPERSE_HELP</Tag>
+    <English>+1 [ICON_COVER]</English>
+    <French>+1 [ICON_COVER]</French>
+    <German>+1 [ICON_COVER]</German>
+    <Italian>+1 [ICON_COVER]</Italian>
+    <Spanish>+1 [ICON_COVER]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_PIKEMAN_RALLY</Tag>
+    <English>Pike Veteran</English>
+    <French>Piquier aguerri</French>
+    <German>Erfahrener Pikenier</German>
+    <Italian>Picchiere veterano</Italian>
+    <Spanish>Piquero veterano</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_PIKEMAN_RALLY_HELP</Tag>
+    <English>+1 [ICON_ARMOUR]</English>
+    <French>+1 [ICON_ARMOUR]</French>
+    <German>+1 [ICON_ARMOUR]</German>
+    <Italian>+1 [ICON_ARMOUR]</Italian>
+    <Spanish>+1 [ICON_ARMOUR]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_PIKEMAN_CHECK</Tag>
+    <English>Check the Charge</English>
+    <French>Briser la charge</French>
+    <German>Reitersturm abfangen</German>
+    <Italian>Arrestare la carica</Italian>
+    <Spanish>Frenar la carga</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_PIKEMAN_CHECK_HELP</Tag>
+    <English>+1 [ICON_STRENGTH] against mounted units
++1 [ICON_ARMOUR]</English>
+    <French>+1 [ICON_STRENGTH] contre les unit&#233;s mont&#233;es
++1 [ICON_ARMOUR]</French>
+    <German>+1 [ICON_STRENGTH] gegen berittene Einheiten
++1 [ICON_ARMOUR]</German>
+    <Italian>+1 [ICON_STRENGTH] contro unit&#224; montate
++1 [ICON_ARMOUR]</Italian>
+    <Spanish>+1 [ICON_STRENGTH] contra unidades montadas
++1 [ICON_ARMOUR]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_PIKEMAN_REDEPLOY</Tag>
+    <English>Relief in Rotation</English>
+    <French>Rel&#232;ve par roulement</French>
+    <German>Gestaffelte Abl&#246;sung</German>
+    <Italian>Avvicendamento a turni</Italian>
+    <Spanish>Relevo escalonado</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_PIKEMAN_REDEPLOY_HELP</Tag>
+    <English>+1 [ICON_COVER]</English>
+    <French>+1 [ICON_COVER]</French>
+    <German>+1 [ICON_COVER]</German>
+    <Italian>+1 [ICON_COVER]</Italian>
+    <Spanish>+1 [ICON_COVER]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_ARCHER_LOOSE</Tag>
+    <English>Quick Loose</English>
+    <French>Tir rapide</French>
+    <German>Schnelle Schussfolge</German>
+    <Italian>Tiro rapido</Italian>
+    <Spanish>Disparo r&#225;pido</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_ARCHER_LOOSE_HELP</Tag>
+    <English>+1 [ICON_STRENGTH]</English>
+    <French>+1 [ICON_STRENGTH]</French>
+    <German>+1 [ICON_STRENGTH]</German>
+    <Italian>+1 [ICON_STRENGTH]</Italian>
+    <Spanish>+1 [ICON_STRENGTH]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_ARCHER_AIM</Tag>
+    <English>Aimed Volleys</English>
+    <French>Salves ajust&#233;es</French>
+    <German>Gezielte Salven</German>
+    <Italian>Raffiche mirate</Italian>
+    <Spanish>Descargas precisas</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_ARCHER_AIM_HELP</Tag>
+    <English>+1 [ICON_ACCURACY]</English>
+    <French>+1 [ICON_ACCURACY]</French>
+    <German>+1 [ICON_ACCURACY]</German>
+    <Italian>+1 [ICON_ACCURACY]</Italian>
+    <Spanish>+1 [ICON_ACCURACY]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_ARCHER_HIDE</Tag>
+    <English>Concealed Stands</English>
+    <French>Postes dissimul&#233;s</French>
+    <German>Verdeckte Stellung</German>
+    <Italian>Postazioni nascoste</Italian>
+    <Spanish>Puestos ocultos</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_ARCHER_HIDE_HELP</Tag>
+    <English>+1 [ICON_COVER]</English>
+    <French>+1 [ICON_COVER]</French>
+    <German>+1 [ICON_COVER]</German>
+    <Italian>+1 [ICON_COVER]</Italian>
+    <Spanish>+1 [ICON_COVER]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_ARCHER_WATCH</Tag>
+    <English>Wall Watch</English>
+    <French>Guet des remparts</French>
+    <German>Wache auf der Mauer</German>
+    <Italian>Guardia delle mura</Italian>
+    <Spanish>Guardia de muralla</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_ARCHER_WATCH_HELP</Tag>
+    <English>+1 [ICON_COVER] when defending a city</English>
+    <French>+1 [ICON_COVER] en d&#233;fense d&#8217;une ville</French>
+    <German>+1 [ICON_COVER] bei Stadtverteidigung</German>
+    <Italian>+1 [ICON_COVER] in difesa di una citt&#224;</Italian>
+    <Spanish>+1 [ICON_COVER] al defender una ciudad</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_ARCHER_SIGNALS</Tag>
+    <English>Veteran Bowman</English>
+    <French>Archer aguerri</French>
+    <German>Erfahrener Bogensch&#252;tze</German>
+    <Italian>Arciere veterano</Italian>
+    <Spanish>Arquero veterano</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_ARCHER_SIGNALS_HELP</Tag>
+    <English>+1 [ICON_ACCURACY]
++1 [ICON_COVER]</English>
+    <French>+1 [ICON_ACCURACY]
++1 [ICON_COVER]</French>
+    <German>+1 [ICON_ACCURACY]
++1 [ICON_COVER]</German>
+    <Italian>+1 [ICON_ACCURACY]
++1 [ICON_COVER]</Italian>
+    <Spanish>+1 [ICON_ACCURACY]
++1 [ICON_COVER]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_ARCHER_DRESSING</Tag>
+    <English>Dress Arrow Wounds</English>
+    <French>Soigner les blessures de fl&#232;che</French>
+    <German>Pfeilwunden versorgen</German>
+    <Italian>Curare le ferite da freccia</Italian>
+    <Spanish>Curar heridas de flecha</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_ARCHER_RELIEF</Tag>
+    <English>Relief Watch</English>
+    <French>Rel&#232;ve de garde</French>
+    <German>Wachabl&#246;sung</German>
+    <Italian>Cambio della guardia</Italian>
+    <Spanish>Relevo de guardia</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_LONGBOWMAN_FLIGHT</Tag>
+    <English>Flight Shooting</English>
+    <French>Tir de distance</French>
+    <German>Weitschuss</German>
+    <Italian>Tiro di gittata</Italian>
+    <Spanish>Tiro de alcance</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_LONGBOWMAN_FLIGHT_HELP</Tag>
+    <English>+1 [ICON_RANGED_REACH]</English>
+    <French>+1 [ICON_RANGED_REACH]</French>
+    <German>+1 [ICON_RANGED_REACH]</German>
+    <Italian>+1 [ICON_RANGED_REACH]</Italian>
+    <Spanish>+1 [ICON_RANGED_REACH]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_LONGBOWMAN_HEAVY</Tag>
+    <English>High Arc</English>
+    <French>Tir en cloche</French>
+    <German>Schuss im hohen Bogen</German>
+    <Italian>Tiro a parabola alta</Italian>
+    <Spanish>Tiro en arco alto</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_LONGBOWMAN_HEAVY_HELP</Tag>
+    <English>+2 [ICON_RANGED_REACH]
+-1 [ICON_STRENGTH]</English>
+    <French>+2 [ICON_RANGED_REACH]
+-1 [ICON_STRENGTH]</French>
+    <German>+2 [ICON_RANGED_REACH]
+-1 [ICON_STRENGTH]</German>
+    <Italian>+2 [ICON_RANGED_REACH]
+-1 [ICON_STRENGTH]</Italian>
+    <Spanish>+2 [ICON_RANGED_REACH]
+-1 [ICON_STRENGTH]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_LONGBOWMAN_STAKES</Tag>
+    <English>Sheltered Line</English>
+    <French>Ligne abrit&#233;e</French>
+    <German>Gedeckte Sch&#252;tzenlinie</German>
+    <Italian>Linea al riparo</Italian>
+    <Spanish>L&#237;nea a cubierto</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_LONGBOWMAN_STAKES_HELP</Tag>
+    <English>+1 [ICON_COVER]</English>
+    <French>+1 [ICON_COVER]</French>
+    <German>+1 [ICON_COVER]</German>
+    <Italian>+1 [ICON_COVER]</Italian>
+    <Spanish>+1 [ICON_COVER]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_LONGBOWMAN_WALL</Tag>
+    <English>Wall Positions</English>
+    <French>Postes de rempart</French>
+    <German>Sch&#252;tzen auf der Mauer</German>
+    <Italian>Postazioni sulle mura</Italian>
+    <Spanish>Posiciones en muralla</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_LONGBOWMAN_WALL_HELP</Tag>
+    <English>+1 [ICON_COVER] when defending a city</English>
+    <French>+1 [ICON_COVER] en d&#233;fense d&#8217;une ville</French>
+    <German>+1 [ICON_COVER] bei Stadtverteidigung</German>
+    <Italian>+1 [ICON_COVER] in difesa di una citt&#224;</Italian>
+    <Spanish>+1 [ICON_COVER] al defender una ciudad</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_LONGBOWMAN_VOLLEY</Tag>
+    <English>Master Bowman</English>
+    <French>Ma&#238;tre archer</French>
+    <German>Erfahrener Langbogensch&#252;tze</German>
+    <Italian>Maestro arciere</Italian>
+    <Spanish>Maestro arquero</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_LONGBOWMAN_VOLLEY_HELP</Tag>
+    <English>+1 [ICON_PENETRATION]
++1 [ICON_COVER]</English>
+    <French>+1 [ICON_PENETRATION]
++1 [ICON_COVER]</French>
+    <German>+1 [ICON_PENETRATION]
++1 [ICON_COVER]</German>
+    <Italian>+1 [ICON_PENETRATION]
++1 [ICON_COVER]</Italian>
+    <Spanish>+1 [ICON_PENETRATION]
++1 [ICON_COVER]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_LONGBOWMAN_DISTANT_VOLLEY</Tag>
+    <English>Distant Harassment</English>
+    <French>Harc&#232;lement lointain</French>
+    <German>St&#246;rfeuer auf Distanz</German>
+    <Italian>Tiro di disturbo a distanza</Italian>
+    <Spanish>Hostigamiento a distancia</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_LONGBOWMAN_DISTANT_VOLLEY_HELP</Tag>
+    <English>+1 [ICON_RANGED_REACH]
++1 [ICON_COVER]</English>
+    <French>+1 [ICON_RANGED_REACH]
++1 [ICON_COVER]</French>
+    <German>+1 [ICON_RANGED_REACH]
++1 [ICON_COVER]</German>
+    <Italian>+1 [ICON_RANGED_REACH]
++1 [ICON_COVER]</Italian>
+    <Spanish>+1 [ICON_RANGED_REACH]
++1 [ICON_COVER]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_LONGBOWMAN_WALL_FIRE</Tag>
+    <English>Close-Range Volley</English>
+    <French>Salve &#224; bout portant</French>
+    <German>Salve aus kurzer Distanz</German>
+    <Italian>Salva a bruciapelo</Italian>
+    <Spanish>Descarga a corta distancia</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_LONGBOWMAN_WALL_FIRE_HELP</Tag>
+    <English>+2 [ICON_STRENGTH]
+-1 [ICON_RANGED_REACH]</English>
+    <French>+2 [ICON_STRENGTH]
+-1 [ICON_RANGED_REACH]</French>
+    <German>+2 [ICON_STRENGTH]
+-1 [ICON_RANGED_REACH]</German>
+    <Italian>+2 [ICON_STRENGTH]
+-1 [ICON_RANGED_REACH]</Italian>
+    <Spanish>+2 [ICON_STRENGTH]
+-1 [ICON_RANGED_REACH]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_CROSSBOWMAN_SPAN</Tag>
+    <English>Spanning Drill</English>
+    <French>Exercice d&#8217;armement</French>
+    <German>Rasch spannen</German>
+    <Italian>Addestramento al caricamento</Italian>
+    <Spanish>Ejercicio de tensado</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_CROSSBOWMAN_SPAN_HELP</Tag>
+    <English>+1 [ICON_STRENGTH]</English>
+    <French>+1 [ICON_STRENGTH]</French>
+    <German>+1 [ICON_STRENGTH]</German>
+    <Italian>+1 [ICON_STRENGTH]</Italian>
+    <Spanish>+1 [ICON_STRENGTH]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_CROSSBOWMAN_ROTATE</Tag>
+    <English>Rotating Files</English>
+    <French>Files altern&#233;es</French>
+    <German>Schie&#223;en im Wechsel</German>
+    <Italian>File alternate</Italian>
+    <Spanish>Filas alternas</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_CROSSBOWMAN_ROTATE_HELP</Tag>
+    <English>+1 [ICON_ACCURACY]</English>
+    <French>+1 [ICON_ACCURACY]</French>
+    <German>+1 [ICON_ACCURACY]</German>
+    <Italian>+1 [ICON_ACCURACY]</Italian>
+    <Spanish>+1 [ICON_ACCURACY]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_CROSSBOWMAN_MANTLET</Tag>
+    <English>Mantlet Cover</English>
+    <French>Abri de mantelet</French>
+    <German>Hinter der Deckung</German>
+    <Italian>Riparo dietro mantelletti</Italian>
+    <Spanish>Cobertura de mantelete</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_CROSSBOWMAN_MANTLET_HELP</Tag>
+    <English>+1 [ICON_COVER]</English>
+    <French>+1 [ICON_COVER]</French>
+    <German>+1 [ICON_COVER]</German>
+    <Italian>+1 [ICON_COVER]</Italian>
+    <Spanish>+1 [ICON_COVER]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_CROSSBOWMAN_PARAPET</Tag>
+    <English>Parapet Posts</English>
+    <French>Postes de parapet</French>
+    <German>Schartenposten</German>
+    <Italian>Postazioni al parapetto</Italian>
+    <Spanish>Puestos en parapeto</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_CROSSBOWMAN_PARAPET_HELP</Tag>
+    <English>+1 [ICON_COVER] when defending a city</English>
+    <French>+1 [ICON_COVER] en d&#233;fense d&#8217;une ville</French>
+    <German>+1 [ICON_COVER] bei Stadtverteidigung</German>
+    <Italian>+1 [ICON_COVER] in difesa di una citt&#224;</Italian>
+    <Spanish>+1 [ICON_COVER] al defender una ciudad</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_CROSSBOWMAN_TOOLS</Tag>
+    <English>Bowstring Care</English>
+    <French>Entretien des cordes</French>
+    <German>Sehnenpflege</German>
+    <Italian>Cura delle corde</Italian>
+    <Spanish>Cuidado de las cuerdas</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_CROSSBOWMAN_BOLTS</Tag>
+    <English>Veteran Crossbowman</English>
+    <French>Arbal&#233;trier aguerri</French>
+    <German>Erfahrener Armbrustsch&#252;tze</German>
+    <Italian>Balestriere veterano</Italian>
+    <Spanish>Ballestero veterano</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_CROSSBOWMAN_BOLTS_HELP</Tag>
+    <English>+1 [ICON_STRENGTH]
++1 [ICON_COVER]</English>
+    <French>+1 [ICON_STRENGTH]
++1 [ICON_COVER]</French>
+    <German>+1 [ICON_STRENGTH]
++1 [ICON_COVER]</German>
+    <Italian>+1 [ICON_STRENGTH]
++1 [ICON_COVER]</Italian>
+    <Spanish>+1 [ICON_STRENGTH]
++1 [ICON_COVER]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_CROSSBOWMAN_REPAIR</Tag>
+    <English>Repairs under Fire</English>
+    <French>R&#233;parations sous le feu</French>
+    <German>Instandsetzung unter Beschuss</German>
+    <Italian>Riparazioni sotto il fuoco</Italian>
+    <Spanish>Reparaciones bajo fuego</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_MUSKETMAN_LOAD</Tag>
+    <English>Loading Drill</English>
+    <French>Exercice de chargement</French>
+    <German>Ladedrill</German>
+    <Italian>Addestramento al caricamento</Italian>
+    <Spanish>Ejercicio de carga</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_MUSKETMAN_LOAD_HELP</Tag>
+    <English>+1 [ICON_STRENGTH]</English>
+    <French>+1 [ICON_STRENGTH]</French>
+    <German>+1 [ICON_STRENGTH]</German>
+    <Italian>+1 [ICON_STRENGTH]</Italian>
+    <Spanish>+1 [ICON_STRENGTH]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_MUSKETMAN_VOLLEY</Tag>
+    <English>Volley Rotation</English>
+    <French>Rotation des salves</French>
+    <German>Gliedweises Feuer</German>
+    <Italian>Rotazione delle salve</Italian>
+    <Spanish>Rotaci&#243;n de descargas</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_MUSKETMAN_VOLLEY_HELP</Tag>
+    <English>+1 [ICON_RANGED_REACH]</English>
+    <French>+1 [ICON_RANGED_REACH]</French>
+    <German>+1 [ICON_RANGED_REACH]</German>
+    <Italian>+1 [ICON_RANGED_REACH]</Italian>
+    <Spanish>+1 [ICON_RANGED_REACH]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_MUSKETMAN_EARTH</Tag>
+    <English>Take Cover</English>
+    <French>Mise &#224; couvert</French>
+    <German>Deckung im Gel&#228;nde</German>
+    <Italian>Ricerca di riparo</Italian>
+    <Spanish>B&#250;squeda de cobertura</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_MUSKETMAN_EARTH_HELP</Tag>
+    <English>+1 [ICON_COVER]</English>
+    <French>+1 [ICON_COVER]</French>
+    <German>+1 [ICON_COVER]</German>
+    <Italian>+1 [ICON_COVER]</Italian>
+    <Spanish>+1 [ICON_COVER]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_MUSKETMAN_GARRISON</Tag>
+    <English>Passage Guard</English>
+    <French>Garde des passages</French>
+    <German>Scharte halten</German>
+    <Italian>Guardia dei passaggi</Italian>
+    <Spanish>Guardia de pasos</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_MUSKETMAN_GARRISON_HELP</Tag>
+    <English>+1 [ICON_COVER] when defending a city</English>
+    <French>+1 [ICON_COVER] en d&#233;fense d&#8217;une ville</French>
+    <German>+1 [ICON_COVER] bei Stadtverteidigung</German>
+    <Italian>+1 [ICON_COVER] in difesa di una citt&#224;</Italian>
+    <Spanish>+1 [ICON_COVER] al defender una ciudad</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_MUSKETMAN_HEAVY</Tag>
+    <English>Veteran Musketeer</English>
+    <French>Mousquetaire aguerri</French>
+    <German>Erfahrener Musketier</German>
+    <Italian>Moschettiere veterano</Italian>
+    <Spanish>Mosquetero veterano</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_MUSKETMAN_HEAVY_HELP</Tag>
+    <English>+1 [ICON_STRENGTH]
++1 [ICON_COVER]</English>
+    <French>+1 [ICON_STRENGTH]
++1 [ICON_COVER]</French>
+    <German>+1 [ICON_STRENGTH]
++1 [ICON_COVER]</German>
+    <Italian>+1 [ICON_STRENGTH]
++1 [ICON_COVER]</Italian>
+    <Spanish>+1 [ICON_STRENGTH]
++1 [ICON_COVER]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_MUSKETMAN_POINT_BLANK</Tag>
+    <English>Point-Blank Fire</English>
+    <French>Tir &#224; bout portant</French>
+    <German>Feuer aus n&#228;chster N&#228;he</German>
+    <Italian>Fuoco a bruciapelo</Italian>
+    <Spanish>Fuego a quemarropa</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_MUSKETMAN_POINT_BLANK_HELP</Tag>
+    <English>+2 [ICON_PENETRATION]
+-1 [ICON_RANGED_REACH]</English>
+    <French>+2 [ICON_PENETRATION]
+-1 [ICON_RANGED_REACH]</French>
+    <German>+2 [ICON_PENETRATION]
+-1 [ICON_RANGED_REACH]</German>
+    <Italian>+2 [ICON_PENETRATION]
+-1 [ICON_RANGED_REACH]</Italian>
+    <Spanish>+2 [ICON_PENETRATION]
+-1 [ICON_RANGED_REACH]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_MUSKETMAN_CROSSFIRE</Tag>
+    <English>Defensive Crossfire</English>
+    <French>Tirs crois&#233;s d&#233;fensifs</French>
+    <German>Kreuzfeuer aus der Deckung</German>
+    <Italian>Fuoco incrociato difensivo</Italian>
+    <Spanish>Fuego cruzado defensivo</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_MUSKETMAN_CROSSFIRE_HELP</Tag>
+    <English>+1 [ICON_COVER] when defending a city
++1 [ICON_PENETRATION]</English>
+    <French>+1 [ICON_COVER] en d&#233;fense d&#8217;une ville
++1 [ICON_PENETRATION]</French>
+    <German>+1 [ICON_COVER] bei Stadtverteidigung
++1 [ICON_PENETRATION]</German>
+    <Italian>+1 [ICON_COVER] in difesa di una citt&#224;
++1 [ICON_PENETRATION]</Italian>
+    <Spanish>+1 [ICON_COVER] al defender una ciudad
++1 [ICON_PENETRATION]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_CHARIOT_TURN</Tag>
+    <English>Tight Turns</English>
+    <French>Virages serr&#233;s</French>
+    <German>Scharfe Wendung</German>
+    <Italian>Curve strette</Italian>
+    <Spanish>Giros cerrados</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_CHARIOT_TURN_HELP</Tag>
+    <English>+1 [ICON_COVER]</English>
+    <French>+1 [ICON_COVER]</French>
+    <German>+1 [ICON_COVER]</German>
+    <Italian>+1 [ICON_COVER]</Italian>
+    <Spanish>+1 [ICON_COVER]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_CHARIOT_ESCAPE</Tag>
+    <English>Breakaway Drill</English>
+    <French>Exercice de d&#233;crochage</French>
+    <German>Aus dem Gefecht l&#246;sen</German>
+    <Italian>Addestramento al disimpegno</Italian>
+    <Spanish>Ejercicio de ruptura de contacto</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_CHARIOT_ESCAPE_HELP</Tag>
+    <English>+1 [ICON_COVER]
++1 [ICON_PENETRATION]</English>
+    <French>+1 [ICON_COVER]
++1 [ICON_PENETRATION]</French>
+    <German>+1 [ICON_COVER]
++1 [ICON_PENETRATION]</German>
+    <Italian>+1 [ICON_COVER]
++1 [ICON_PENETRATION]</Italian>
+    <Spanish>+1 [ICON_COVER]
++1 [ICON_PENETRATION]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_CHARIOT_SCYTHE</Tag>
+    <English>Chariot Guard</English>
+    <French>Garde du char</French>
+    <German>Deckung auf dem Wagen</German>
+    <Italian>Guardia del carro</Italian>
+    <Spanish>Guardia del carro</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_CHARIOT_SCYTHE_HELP</Tag>
+    <English>+1 [ICON_ARMOUR]</English>
+    <French>+1 [ICON_ARMOUR]</French>
+    <German>+1 [ICON_ARMOUR]</German>
+    <Italian>+1 [ICON_ARMOUR]</Italian>
+    <Spanish>+1 [ICON_ARMOUR]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_CHARIOT_DRIVERS</Tag>
+    <English>Crew Coordination</English>
+    <French>Coordination de l&#8217;&#233;quipage</French>
+    <German>Eingespielte Besatzung</German>
+    <Italian>Intesa dell&#8217;equipaggio</Italian>
+    <Spanish>Coordinaci&#243;n de la tripulaci&#243;n</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_CHARIOT_DRIVERS_HELP</Tag>
+    <English>+1 [ICON_STRENGTH]</English>
+    <French>+1 [ICON_STRENGTH]</French>
+    <German>+1 [ICON_STRENGTH]</German>
+    <Italian>+1 [ICON_STRENGTH]</Italian>
+    <Spanish>+1 [ICON_STRENGTH]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_CHARIOT_PACE</Tag>
+    <English>Veteran Charioteer</English>
+    <French>Conducteur de char aguerri</French>
+    <German>Erfahrener Wagenlenker</German>
+    <Italian>Auriga veterano</Italian>
+    <Spanish>Auriga veterano</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_CHARIOT_PACE_HELP</Tag>
+    <English>+1 [ICON_STRENGTH]
++1 [ICON_COVER]</English>
+    <French>+1 [ICON_STRENGTH]
++1 [ICON_COVER]</French>
+    <German>+1 [ICON_STRENGTH]
++1 [ICON_COVER]</German>
+    <Italian>+1 [ICON_STRENGTH]
++1 [ICON_COVER]</Italian>
+    <Spanish>+1 [ICON_STRENGTH]
++1 [ICON_COVER]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_CHARIOT_TRACKS</Tag>
+    <English>Track Selection</English>
+    <French>Choix des pistes</French>
+    <German>Die richtige Spur</German>
+    <Italian>Scelta delle piste</Italian>
+    <Spanish>Elecci&#243;n de la senda</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_CHARIOT_RELAY</Tag>
+    <English>Relay Driving</English>
+    <French>Conduite en relais</French>
+    <German>Fahrerwechsel</German>
+    <Italian>Guida a turni</Italian>
+    <Spanish>Relevo de aurigas</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_LIGHT_CAVALRY_SCOUTS</Tag>
+    <English>Loose Formation</English>
+    <French>Formation dispers&#233;e</French>
+    <German>Lockere Reiterordnung</German>
+    <Italian>Formazione dispersa</Italian>
+    <Spanish>Formaci&#243;n dispersa</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_LIGHT_CAVALRY_SCOUTS_HELP</Tag>
+    <English>+1 [ICON_COVER]</English>
+    <French>+1 [ICON_COVER]</French>
+    <German>+1 [ICON_COVER]</German>
+    <Italian>+1 [ICON_COVER]</Italian>
+    <Spanish>+1 [ICON_COVER]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_LIGHT_CAVALRY_LOOP</Tag>
+    <English>Wide Circuit</English>
+    <French>Large d&#233;tour</French>
+    <German>Weiter Bogen</German>
+    <Italian>Circuito ampio</Italian>
+    <Spanish>Rodeo amplio</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_LIGHT_CAVALRY_LOOP_HELP</Tag>
+    <English>+1 [ICON_FLANKING_REACH]</English>
+    <French>+1 [ICON_FLANKING_REACH]</French>
+    <German>+1 [ICON_FLANKING_REACH]</German>
+    <Italian>+1 [ICON_FLANKING_REACH]</Italian>
+    <Spanish>+1 [ICON_FLANKING_REACH]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_LIGHT_CAVALRY_RAID</Tag>
+    <English>Raiding Charge</English>
+    <French>Charge de raid</French>
+    <German>&#220;berfall im Galopp</German>
+    <Italian>Carica d&#8217;incursione</Italian>
+    <Spanish>Carga de incursi&#243;n</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_LIGHT_CAVALRY_RAID_HELP</Tag>
+    <English>+1 [ICON_STRENGTH]</English>
+    <French>+1 [ICON_STRENGTH]</French>
+    <German>+1 [ICON_STRENGTH]</German>
+    <Italian>+1 [ICON_STRENGTH]</Italian>
+    <Spanish>+1 [ICON_STRENGTH]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_LIGHT_CAVALRY_DISENGAGE</Tag>
+    <English>Overrun the Rearguard</English>
+    <French>Bousculer l&#8217;arri&#232;re-garde</French>
+    <German>Nachhut &#252;berrennen</German>
+    <Italian>Travolgere la retroguardia</Italian>
+    <Spanish>Arrollar a la retaguardia</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_LIGHT_CAVALRY_DISENGAGE_HELP</Tag>
+    <English>+1 [ICON_PENETRATION]
+-1 [ICON_COVER]</English>
+    <French>+1 [ICON_PENETRATION]
+-1 [ICON_COVER]</French>
+    <German>+1 [ICON_PENETRATION]
+-1 [ICON_COVER]</German>
+    <Italian>+1 [ICON_PENETRATION]
+-1 [ICON_COVER]</Italian>
+    <Spanish>+1 [ICON_PENETRATION]
+-1 [ICON_COVER]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_LIGHT_CAVALRY_REMOUNTS</Tag>
+    <English>Veteran Outrider</English>
+    <French>Cavalier d&#8217;avant-garde aguerri</French>
+    <German>Erfahrener Vorausreiter</German>
+    <Italian>Cavaliere d&#8217;avanguardia veterano</Italian>
+    <Spanish>Explorador montado veterano</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_LIGHT_CAVALRY_REMOUNTS_HELP</Tag>
+    <English>+1 [ICON_COVER]</English>
+    <French>+1 [ICON_COVER]</French>
+    <German>+1 [ICON_COVER]</German>
+    <Italian>+1 [ICON_COVER]</Italian>
+    <Spanish>+1 [ICON_COVER]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_LIGHT_CAVALRY_LOOKOUT</Tag>
+    <English>Outriders</English>
+    <French>Cavaliers d&#8217;avant-garde</French>
+    <German>Vorausreiter</German>
+    <Italian>Cavalieri d&#8217;avanguardia</Italian>
+    <Spanish>Exploradores montados</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_LIGHT_CAVALRY_FORAGE</Tag>
+    <English>Forage on the Move</English>
+    <French>Fourrage en marche</French>
+    <German>Futtersuche unterwegs</German>
+    <Italian>Foraggiamento in marcia</Italian>
+    <Spanish>Forrajeo en marcha</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_HORSE_ARCHER_PARTHIAN</Tag>
+    <English>Turning Shot</English>
+    <French>Tir retourn&#233;</French>
+    <German>Schuss aus der Wendung</German>
+    <Italian>Tiro in torsione</Italian>
+    <Spanish>Disparo en giro</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_HORSE_ARCHER_PARTHIAN_HELP</Tag>
+    <English>+1 [ICON_ACCURACY]</English>
+    <French>+1 [ICON_ACCURACY]</French>
+    <German>+1 [ICON_ACCURACY]</German>
+    <Italian>+1 [ICON_ACCURACY]</Italian>
+    <Spanish>+1 [ICON_ACCURACY]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_HORSE_ARCHER_STING</Tag>
+    <English>Close Harassment</English>
+    <French>Harc&#232;lement rapproch&#233;</French>
+    <German>Nadelstiche</German>
+    <Italian>Molestia ravvicinata</Italian>
+    <Spanish>Hostigamiento cercano</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_HORSE_ARCHER_STING_HELP</Tag>
+    <English>+1 [ICON_STRENGTH]</English>
+    <French>+1 [ICON_STRENGTH]</French>
+    <German>+1 [ICON_STRENGTH]</German>
+    <Italian>+1 [ICON_STRENGTH]</Italian>
+    <Spanish>+1 [ICON_STRENGTH]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_HORSE_ARCHER_SPREAD</Tag>
+    <English>Scattered Riders</English>
+    <French>Cavaliers dispers&#233;s</French>
+    <German>Aufgelockerte Reiter</German>
+    <Italian>Cavalieri dispersi</Italian>
+    <Spanish>Jinetes dispersos</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_HORSE_ARCHER_SPREAD_HELP</Tag>
+    <English>+1 [ICON_COVER]</English>
+    <French>+1 [ICON_COVER]</French>
+    <German>+1 [ICON_COVER]</German>
+    <Italian>+1 [ICON_COVER]</Italian>
+    <Spanish>+1 [ICON_COVER]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_HORSE_ARCHER_LURE</Tag>
+    <English>Feigned Retreat</English>
+    <French>Retraite feinte</French>
+    <German>Scheinr&#252;ckzug</German>
+    <Italian>Finta ritirata</Italian>
+    <Spanish>Retirada fingida</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_HORSE_ARCHER_LURE_HELP</Tag>
+    <English>+1 [ICON_ACCURACY] on open ground</English>
+    <French>+1 [ICON_ACCURACY] en terrain d&#233;gag&#233;</French>
+    <German>+1 [ICON_ACCURACY] auf offenem Gel&#228;nde</German>
+    <Italian>+1 [ICON_ACCURACY] in terreno aperto</Italian>
+    <Spanish>+1 [ICON_ACCURACY] en terreno abierto</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_HORSE_ARCHER_CIRCLING</Tag>
+    <English>Veteran Horse Archer</English>
+    <French>Archer mont&#233; aguerri</French>
+    <German>Erfahrener Reiterbogensch&#252;tze</German>
+    <Italian>Arciere a cavallo veterano</Italian>
+    <Spanish>Arquero a caballo veterano</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_HORSE_ARCHER_CIRCLING_HELP</Tag>
+    <English>+1 [ICON_STRENGTH]
++1 [ICON_COVER]</English>
+    <French>+1 [ICON_STRENGTH]
++1 [ICON_COVER]</French>
+    <German>+1 [ICON_STRENGTH]
++1 [ICON_COVER]</German>
+    <Italian>+1 [ICON_STRENGTH]
++1 [ICON_COVER]</Italian>
+    <Spanish>+1 [ICON_STRENGTH]
++1 [ICON_COVER]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_HORSE_ARCHER_CLOSE_SHOT</Tag>
+    <English>Close Saddle Shot</English>
+    <French>Tir rapproch&#233; en selle</French>
+    <German>Schuss aus dem Nahbereich</German>
+    <Italian>Tiro ravvicinato in sella</Italian>
+    <Spanish>Tiro cercano desde la silla</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_HORSE_ARCHER_CLOSE_SHOT_HELP</Tag>
+    <English>+1 [ICON_STRENGTH]
++1 [ICON_PENETRATION]</English>
+    <French>+1 [ICON_STRENGTH]
++1 [ICON_PENETRATION]</French>
+    <German>+1 [ICON_STRENGTH]
++1 [ICON_PENETRATION]</German>
+    <Italian>+1 [ICON_STRENGTH]
++1 [ICON_PENETRATION]</Italian>
+    <Spanish>+1 [ICON_STRENGTH]
++1 [ICON_PENETRATION]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_HORSE_ARCHER_LOOSE_ORDER</Tag>
+    <English>Dispersed Retreat</English>
+    <French>Repli dispers&#233;</French>
+    <German>R&#252;ckzug in lockerer Ordnung</German>
+    <Italian>Ritirata dispersa</Italian>
+    <Spanish>Retirada dispersa</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_HORSE_ARCHER_LOOSE_ORDER_HELP</Tag>
+    <English>+1 [ICON_COVER]
++1 [ICON_ACCURACY] on open ground</English>
+    <French>+1 [ICON_COVER]
++1 [ICON_ACCURACY] en terrain d&#233;gag&#233;</French>
+    <German>+1 [ICON_COVER]
++1 [ICON_ACCURACY] auf offenem Gel&#228;nde</German>
+    <Italian>+1 [ICON_COVER]
++1 [ICON_ACCURACY] in terreno aperto</Italian>
+    <Spanish>+1 [ICON_COVER]
++1 [ICON_ACCURACY] en terreno abierto</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_MONGOL_KESHIK_SADDLE</Tag>
+    <English>Steppe Horsemanship</English>
+    <French>&#201;quitation des steppes</French>
+    <German>Steppenreitkunst</German>
+    <Italian>Equitazione della steppa</Italian>
+    <Spanish>Equitaci&#243;n de la estepa</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_MONGOL_KESHIK_SADDLE_HELP</Tag>
+    <English>+1 [ICON_ACCURACY] on open ground</English>
+    <French>+1 [ICON_ACCURACY] en terrain d&#233;gag&#233;</French>
+    <German>+1 [ICON_ACCURACY] auf offenem Gel&#228;nde</German>
+    <Italian>+1 [ICON_ACCURACY] in terreno aperto</Italian>
+    <Spanish>+1 [ICON_ACCURACY] en terreno abierto</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_MONGOL_KESHIK_CIRCLE</Tag>
+    <English>Encircling Fire</English>
+    <French>Tir d&#8217;encerclement</French>
+    <German>Beschuss aus dem Kreis</German>
+    <Italian>Tiro d&#8217;accerchiamento</Italian>
+    <Spanish>Fuego envolvente</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_MONGOL_KESHIK_CIRCLE_HELP</Tag>
+    <English>+1 [ICON_STRENGTH]</English>
+    <French>+1 [ICON_STRENGTH]</French>
+    <German>+1 [ICON_STRENGTH]</German>
+    <Italian>+1 [ICON_STRENGTH]</Italian>
+    <Spanish>+1 [ICON_STRENGTH]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_MONGOL_KESHIK_RELAYS</Tag>
+    <English>Relay Mounts</English>
+    <French>Chevaux de relais</French>
+    <German>Pferdewechsel</German>
+    <Italian>Cavalli di ricambio</Italian>
+    <Spanish>Caballos de relevo</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_MONGOL_KESHIK_SCATTER</Tag>
+    <English>Dispersed Riders</English>
+    <French>Cavaliers dispers&#233;s</French>
+    <German>Ausgeschw&#228;rmte Reiter</German>
+    <Italian>Cavalieri dispersi</Italian>
+    <Spanish>Jinetes dispersos</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_MONGOL_KESHIK_STORM</Tag>
+    <English>Steppe Veteran</English>
+    <French>V&#233;t&#233;ran des steppes</French>
+    <German>Steppenerprobt</German>
+    <Italian>Veterano delle steppe</Italian>
+    <Spanish>Veterano de la estepa</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_MONGOL_KESHIK_STORM_HELP</Tag>
+    <English>+1 [ICON_ACCURACY] on open ground</English>
+    <French>+1 [ICON_ACCURACY] en terrain d&#233;gag&#233;</French>
+    <German>+1 [ICON_ACCURACY] auf offenem Gel&#228;nde</German>
+    <Italian>+1 [ICON_ACCURACY] in terreno aperto</Italian>
+    <Spanish>+1 [ICON_ACCURACY] en terreno abierto</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_MONGOL_KESHIK_DISTANCE</Tag>
+    <English>Arrow Storm</English>
+    <French>Temp&#234;te de fl&#232;ches</French>
+    <German>Pfeilhagel</German>
+    <Italian>Tempesta di frecce</Italian>
+    <Spanish>Tormenta de flechas</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_MONGOL_KESHIK_DISTANCE_HELP</Tag>
+    <English>+1 [ICON_RANGED_REACH]
++1 [ICON_STRENGTH]</English>
+    <French>+1 [ICON_RANGED_REACH]
++1 [ICON_STRENGTH]</French>
+    <German>+1 [ICON_RANGED_REACH]
++1 [ICON_STRENGTH]</German>
+    <Italian>+1 [ICON_RANGED_REACH]
++1 [ICON_STRENGTH]</Italian>
+    <Spanish>+1 [ICON_RANGED_REACH]
++1 [ICON_STRENGTH]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_MONGOL_KESHIK_REMOUNT</Tag>
+    <English>Saddle Endurance</English>
+    <French>Endurance en selle</French>
+    <German>Ausdauer im Sattel</German>
+    <Italian>Resistenza in sella</Italian>
+    <Spanish>Resistencia en la silla</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_MONGOL_KESHIK_REMOUNT_HELP</Tag>
+    <English>+1 [ICON_COVER]</English>
+    <French>+1 [ICON_COVER]</French>
+    <German>+1 [ICON_COVER]</German>
+    <Italian>+1 [ICON_COVER]</Italian>
+    <Spanish>+1 [ICON_COVER]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_KNIGHT_LANCES</Tag>
+    <English>Couched Lances</English>
+    <French>Lances couch&#233;es</French>
+    <German>Eingelegte Lanzen</German>
+    <Italian>Lance in resta</Italian>
+    <Spanish>Lanzas en ristre</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_KNIGHT_LANCES_HELP</Tag>
+    <English>+1 [ICON_STRENGTH]</English>
+    <French>+1 [ICON_STRENGTH]</French>
+    <German>+1 [ICON_STRENGTH]</German>
+    <Italian>+1 [ICON_STRENGTH]</Italian>
+    <Spanish>+1 [ICON_STRENGTH]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_KNIGHT_WEDGE</Tag>
+    <English>Wedge Charge</English>
+    <French>Charge en coin</French>
+    <German>Angriff im Keil</German>
+    <Italian>Carica a cuneo</Italian>
+    <Spanish>Carga en cu&#241;a</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_KNIGHT_WEDGE_HELP</Tag>
+    <English>+2 [ICON_PENETRATION]
+-1 [ICON_COVER]</English>
+    <French>+2 [ICON_PENETRATION]
+-1 [ICON_COVER]</French>
+    <German>+2 [ICON_PENETRATION]
+-1 [ICON_COVER]</German>
+    <Italian>+2 [ICON_PENETRATION]
+-1 [ICON_COVER]</Italian>
+    <Spanish>+2 [ICON_PENETRATION]
+-1 [ICON_COVER]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_KNIGHT_WHEEL</Tag>
+    <English>Squadron Wheel</English>
+    <French>Conversion d&#8217;escadron</French>
+    <German>Schwenk im Verband</German>
+    <Italian>Rotazione di squadrone</Italian>
+    <Spanish>Giro de escuadr&#243;n</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_KNIGHT_WHEEL_HELP</Tag>
+    <English>+1 [ICON_FLANKING_REACH]</English>
+    <French>+1 [ICON_FLANKING_REACH]</French>
+    <German>+1 [ICON_FLANKING_REACH]</German>
+    <Italian>+1 [ICON_FLANKING_REACH]</Italian>
+    <Spanish>+1 [ICON_FLANKING_REACH]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_KNIGHT_REFORM</Tag>
+    <English>Rally and Reform</English>
+    <French>Ralliement et regroupement</French>
+    <German>Sammeln nach dem Angriff</German>
+    <Italian>Raccolta e riordino</Italian>
+    <Spanish>Reagrupamiento y formaci&#243;n</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_KNIGHT_REFORM_HELP</Tag>
+    <English>+1 [ICON_COVER]</English>
+    <French>+1 [ICON_COVER]</French>
+    <German>+1 [ICON_COVER]</German>
+    <Italian>+1 [ICON_COVER]</Italian>
+    <Spanish>+1 [ICON_COVER]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_KNIGHT_VETERANS</Tag>
+    <English>Veteran Retinue</English>
+    <French>Suite de v&#233;t&#233;rans</French>
+    <German>Erfahrenes Gefolge</German>
+    <Italian>Seguito di veterani</Italian>
+    <Spanish>S&#233;quito veterano</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_KNIGHT_BANNER</Tag>
+    <English>Veteran Knight</English>
+    <French>Chevalier aguerri</French>
+    <German>Erfahrener Ritter</German>
+    <Italian>Cavaliere veterano</Italian>
+    <Spanish>Caballero veterano</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_KNIGHT_BANNER_HELP</Tag>
+    <English>+1 [ICON_STRENGTH]
++1 [ICON_COVER]</English>
+    <French>+1 [ICON_STRENGTH]
++1 [ICON_COVER]</French>
+    <German>+1 [ICON_STRENGTH]
++1 [ICON_COVER]</German>
+    <Italian>+1 [ICON_STRENGTH]
++1 [ICON_COVER]</Italian>
+    <Spanish>+1 [ICON_STRENGTH]
++1 [ICON_COVER]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_KNIGHT_SQUIRES</Tag>
+    <English>Squires&#8217; Care</English>
+    <French>Soins des &#233;cuyers</French>
+    <German>Pflege durch Knappen</German>
+    <Italian>Cure degli scudieri</Italian>
+    <Spanish>Cuidados de los escuderos</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_WAR_ELEPHANT_HANDLER</Tag>
+    <English>Steady Handling</English>
+    <French>Conduite ma&#238;tris&#233;e</French>
+    <German>Ruhige F&#252;hrung</German>
+    <Italian>Conduzione controllata</Italian>
+    <Spanish>Manejo firme</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_WAR_ELEPHANT_HANDLER_HELP</Tag>
+    <English>+1 [ICON_COVER]</English>
+    <French>+1 [ICON_COVER]</French>
+    <German>+1 [ICON_COVER]</German>
+    <Italian>+1 [ICON_COVER]</Italian>
+    <Spanish>+1 [ICON_COVER]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_WAR_ELEPHANT_GUARD</Tag>
+    <English>Steady under Fire</English>
+    <French>Sang-froid sous le feu</French>
+    <German>Standfest unter Beschuss</German>
+    <Italian>Calma sotto il fuoco</Italian>
+    <Spanish>Temple bajo fuego</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_WAR_ELEPHANT_GUARD_HELP</Tag>
+    <English>+1 [ICON_ARMOUR]</English>
+    <French>+1 [ICON_ARMOUR]</French>
+    <German>+1 [ICON_ARMOUR]</German>
+    <Italian>+1 [ICON_ARMOUR]</Italian>
+    <Spanish>+1 [ICON_ARMOUR]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_WAR_ELEPHANT_DRIVE</Tag>
+    <English>Herd Charge</English>
+    <French>Charge du troupeau</French>
+    <German>Angriff im Lauf</German>
+    <Italian>Carica del branco</Italian>
+    <Spanish>Carga de manada</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_WAR_ELEPHANT_DRIVE_HELP</Tag>
+    <English>+1 [ICON_STRENGTH]</English>
+    <French>+1 [ICON_STRENGTH]</French>
+    <German>+1 [ICON_STRENGTH]</German>
+    <Italian>+1 [ICON_STRENGTH]</Italian>
+    <Spanish>+1 [ICON_STRENGTH]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_WAR_ELEPHANT_TUSK</Tag>
+    <English>Tusk Fighting</English>
+    <French>Combat aux d&#233;fenses</French>
+    <German>Kampf mit Sto&#223;z&#228;hnen</German>
+    <Italian>Combattimento con le zanne</Italian>
+    <Spanish>Combate con colmillos</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_WAR_ELEPHANT_TUSK_HELP</Tag>
+    <English>+2 [ICON_PENETRATION]
+-1 [ICON_COVER]</English>
+    <French>+2 [ICON_PENETRATION]
+-1 [ICON_COVER]</French>
+    <German>+2 [ICON_PENETRATION]
+-1 [ICON_COVER]</German>
+    <Italian>+2 [ICON_PENETRATION]
+-1 [ICON_COVER]</Italian>
+    <Spanish>+2 [ICON_PENETRATION]
+-1 [ICON_COVER]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_WAR_ELEPHANT_TEND</Tag>
+    <English>Veteran Elephant Crew</English>
+    <French>&#201;quipage d&#8217;&#233;l&#233;phant aguerri</French>
+    <German>Erfahrene Elefantenf&#252;hrer</German>
+    <Italian>Equipaggio d&#8217;elefante veterano</Italian>
+    <Spanish>Dotaci&#243;n de elefante veterana</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_WAR_ELEPHANT_TEND_HELP</Tag>
+    <English>+1 [ICON_STRENGTH]</English>
+    <French>+1 [ICON_STRENGTH]</French>
+    <German>+1 [ICON_STRENGTH]</German>
+    <Italian>+1 [ICON_STRENGTH]</Italian>
+    <Spanish>+1 [ICON_STRENGTH]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_WAR_ELEPHANT_TENDING</Tag>
+    <English>Elephant Care</English>
+    <French>Soins aux &#233;l&#233;phants</French>
+    <German>Elefantenpflege</German>
+    <Italian>Cura degli elefanti</Italian>
+    <Spanish>Cuidado de elefantes</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_WAR_ELEPHANT_HANDLERS</Tag>
+    <English>Field Handlers</English>
+    <French>Cornacs de campagne</French>
+    <German>Tierpflege im Feld</German>
+    <Italian>Cornac sul campo</Italian>
+    <Spanish>Mahouts de campa&#241;a</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_KHMER_BALLISTA_ELEPHANT_HARNESS</Tag>
+    <English>Steady Harness</English>
+    <French>Harnais stabilis&#233;</French>
+    <German>Ruhige Schussplattform</German>
+    <Italian>Finimenti stabili</Italian>
+    <Spanish>Arn&#233;s estabilizado</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_KHMER_BALLISTA_ELEPHANT_HARNESS_HELP</Tag>
+    <English>+1 [ICON_ACCURACY]</English>
+    <French>+1 [ICON_ACCURACY]</French>
+    <German>+1 [ICON_ACCURACY]</German>
+    <Italian>+1 [ICON_ACCURACY]</Italian>
+    <Spanish>+1 [ICON_ACCURACY]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_KHMER_BALLISTA_ELEPHANT_ELEVATION</Tag>
+    <English>Elevated Fire</English>
+    <French>Tir sur&#233;lev&#233;</French>
+    <German>Schuss aus der H&#246;he</German>
+    <Italian>Tiro da posizione elevata</Italian>
+    <Spanish>Tiro elevado</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_KHMER_BALLISTA_ELEPHANT_ELEVATION_HELP</Tag>
+    <English>+1 [ICON_RANGED_REACH]</English>
+    <French>+1 [ICON_RANGED_REACH]</French>
+    <German>+1 [ICON_RANGED_REACH]</German>
+    <Italian>+1 [ICON_RANGED_REACH]</Italian>
+    <Spanish>+1 [ICON_RANGED_REACH]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_KHMER_BALLISTA_ELEPHANT_PAD</Tag>
+    <English>Crew Protection</English>
+    <French>Protection de l&#8217;&#233;quipage</French>
+    <German>Deckung auf dem Elefanten</German>
+    <Italian>Protezione dell&#8217;equipaggio</Italian>
+    <Spanish>Protecci&#243;n de la dotaci&#243;n</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_KHMER_BALLISTA_ELEPHANT_PAD_HELP</Tag>
+    <English>+1 [ICON_ARMOUR]</English>
+    <French>+1 [ICON_ARMOUR]</French>
+    <German>+1 [ICON_ARMOUR]</German>
+    <Italian>+1 [ICON_ARMOUR]</Italian>
+    <Spanish>+1 [ICON_ARMOUR]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_KHMER_BALLISTA_ELEPHANT_SCREEN</Tag>
+    <English>Howdah Screen</English>
+    <French>&#201;cran du howdah</French>
+    <German>Gedeckte Besatzung</German>
+    <Italian>Schermo dell&#8217;howdah</Italian>
+    <Spanish>Pantalla del howdah</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_KHMER_BALLISTA_ELEPHANT_SCREEN_HELP</Tag>
+    <English>+1 [ICON_COVER]</English>
+    <French>+1 [ICON_COVER]</French>
+    <German>+1 [ICON_COVER]</German>
+    <Italian>+1 [ICON_COVER]</Italian>
+    <Spanish>+1 [ICON_COVER]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_KHMER_BALLISTA_ELEPHANT_BOLTS</Tag>
+    <English>Veteran Ballista Crew</English>
+    <French>&#201;quipage de baliste aguerri</French>
+    <German>Erfahrene Ballistenbesatzung</German>
+    <Italian>Equipaggio di balista veterano</Italian>
+    <Spanish>Dotaci&#243;n de ballesta veterana</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_KHMER_BALLISTA_ELEPHANT_BOLTS_HELP</Tag>
+    <English>+1 [ICON_STRENGTH]
++1 [ICON_COVER]</English>
+    <French>+1 [ICON_STRENGTH]
++1 [ICON_COVER]</French>
+    <German>+1 [ICON_STRENGTH]
++1 [ICON_COVER]</German>
+    <Italian>+1 [ICON_STRENGTH]
++1 [ICON_COVER]</Italian>
+    <Spanish>+1 [ICON_STRENGTH]
++1 [ICON_COVER]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_KHMER_BALLISTA_ELEPHANT_TARGET</Tag>
+    <English>Armour Pick</English>
+    <French>Vis&#233;e des points faibles</French>
+    <German>Schwachstellen anvisieren</German>
+    <Italian>Mira ai punti deboli</Italian>
+    <Spanish>Apuntar a puntos d&#233;biles</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_KHMER_BALLISTA_ELEPHANT_TARGET_HELP</Tag>
+    <English>+1 [ICON_PENETRATION]
++1 [ICON_ACCURACY]</English>
+    <French>+1 [ICON_PENETRATION]
++1 [ICON_ACCURACY]</French>
+    <German>+1 [ICON_PENETRATION]
++1 [ICON_ACCURACY]</German>
+    <Italian>+1 [ICON_PENETRATION]
++1 [ICON_ACCURACY]</Italian>
+    <Spanish>+1 [ICON_PENETRATION]
++1 [ICON_ACCURACY]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_KHMER_BALLISTA_ELEPHANT_CARE</Tag>
+    <English>Crew and Mount Care</English>
+    <French>Soins aux hommes et &#224; la monture</French>
+    <German>Pflege von Tier und Besatzung</German>
+    <Italian>Cura di equipaggio e cavalcatura</Italian>
+    <Spanish>Cuidados de la montura y la dotaci&#243;n</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_CATAPULT_LOAD</Tag>
+    <English>Loading Teams</English>
+    <French>&#201;quipes de chargement</French>
+    <German>Rasch nachladen</German>
+    <Italian>Squadre di caricamento</Italian>
+    <Spanish>Equipos de carga</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_CATAPULT_LOAD_HELP</Tag>
+    <English>+1 [ICON_STRENGTH]</English>
+    <French>+1 [ICON_STRENGTH]</French>
+    <German>+1 [ICON_STRENGTH]</German>
+    <Italian>+1 [ICON_STRENGTH]</Italian>
+    <Spanish>+1 [ICON_STRENGTH]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_CATAPULT_AMMO</Tag>
+    <English>Heavy Cast</English>
+    <French>Jet puissant</French>
+    <German>Wuchtwurf</German>
+    <Italian>Lancio potente</Italian>
+    <Spanish>Tiro contundente</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_CATAPULT_AMMO_HELP</Tag>
+    <English>+1 [ICON_STRENGTH]
++1 [ICON_PENETRATION]</English>
+    <French>+1 [ICON_STRENGTH]
++1 [ICON_PENETRATION]</French>
+    <German>+1 [ICON_STRENGTH]
++1 [ICON_PENETRATION]</German>
+    <Italian>+1 [ICON_STRENGTH]
++1 [ICON_PENETRATION]</Italian>
+    <Spanish>+1 [ICON_STRENGTH]
++1 [ICON_PENETRATION]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_CATAPULT_SCREENS</Tag>
+    <English>Aim for the Ramparts</English>
+    <French>Vis&#233;e des remparts</French>
+    <German>Schuss auf die Zinnen</German>
+    <Italian>Mira ai bastioni</Italian>
+    <Spanish>Punter&#237;a a las almenas</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_CATAPULT_SCREENS_HELP</Tag>
+    <English>+1 [ICON_STRENGTH] in cities</English>
+    <French>+1 [ICON_STRENGTH] en ville</French>
+    <German>+1 [ICON_STRENGTH] in St&#228;dten</German>
+    <Italian>+1 [ICON_STRENGTH] nelle citt&#224;</Italian>
+    <Spanish>+1 [ICON_STRENGTH] en ciudades</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_CATAPULT_SPARES</Tag>
+    <English>Breach Spotting</English>
+    <French>Rep&#233;rage des br&#232;ches</French>
+    <German>Breschen ausmachen</German>
+    <Italian>Individuazione delle brecce</Italian>
+    <Spanish>Localizaci&#243;n de brechas</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_CATAPULT_SPARES_HELP</Tag>
+    <English>+1 [ICON_STRENGTH] in cities
++1 [ICON_COVER]</English>
+    <French>+1 [ICON_STRENGTH] en ville
++1 [ICON_COVER]</French>
+    <German>+1 [ICON_STRENGTH] in St&#228;dten
++1 [ICON_COVER]</German>
+    <Italian>+1 [ICON_STRENGTH] nelle citt&#224;
++1 [ICON_COVER]</Italian>
+    <Spanish>+1 [ICON_STRENGTH] en ciudades
++1 [ICON_COVER]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_CATAPULT_HAUL</Tag>
+    <English>Veteran Catapult Crew</English>
+    <French>Servants de catapulte aguerris</French>
+    <German>Erfahrene Katapultbesatzung</German>
+    <Italian>Serventi di catapulta veterani</Italian>
+    <Spanish>Dotaci&#243;n de catapulta veterana</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_CATAPULT_HAUL_HELP</Tag>
+    <English>+1 [ICON_STRENGTH]</English>
+    <French>+1 [ICON_STRENGTH]</French>
+    <German>+1 [ICON_STRENGTH]</German>
+    <Italian>+1 [ICON_STRENGTH]</Italian>
+    <Spanish>+1 [ICON_STRENGTH]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_CATAPULT_SERVICE</Tag>
+    <English>Daily Maintenance</English>
+    <French>Entretien quotidien</French>
+    <German>T&#228;gliche Wartung</German>
+    <Italian>Manutenzione quotidiana</Italian>
+    <Spanish>Mantenimiento diario</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_CATAPULT_RECOVER</Tag>
+    <English>Recover Damaged Engines</English>
+    <French>R&#233;cup&#233;ration des engins endommag&#233;s</French>
+    <German>Besch&#228;digte Ger&#228;te bergen</German>
+    <Italian>Recupero delle macchine danneggiate</Italian>
+    <Spanish>Recuperaci&#243;n de m&#225;quinas da&#241;adas</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_KOREAN_HWACHA_AIM</Tag>
+    <English>Ignition Timing</English>
+    <French>Synchronisation de l&#8217;allumage</French>
+    <German>Z&#252;ndung abstimmen</German>
+    <Italian>Coordinamento dell&#8217;innesco</Italian>
+    <Spanish>Sincronizaci&#243;n del encendido</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_KOREAN_HWACHA_AIM_HELP</Tag>
+    <English>+1 [ICON_ACCURACY]</English>
+    <French>+1 [ICON_ACCURACY]</French>
+    <German>+1 [ICON_ACCURACY]</German>
+    <Italian>+1 [ICON_ACCURACY]</Italian>
+    <Spanish>+1 [ICON_ACCURACY]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_KOREAN_HWACHA_RACK</Tag>
+    <English>Rapid Rack Loading</English>
+    <French>Chargement rapide des r&#226;teliers</French>
+    <German>Rasch nachladen</German>
+    <Italian>Caricamento rapido delle rastrelliere</Italian>
+    <Spanish>Carga r&#225;pida de bastidores</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_KOREAN_HWACHA_RACK_HELP</Tag>
+    <English>+1 [ICON_STRENGTH]</English>
+    <French>+1 [ICON_STRENGTH]</French>
+    <German>+1 [ICON_STRENGTH]</German>
+    <Italian>+1 [ICON_STRENGTH]</Italian>
+    <Spanish>+1 [ICON_STRENGTH]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_KOREAN_HWACHA_SCREEN</Tag>
+    <English>Covered Firing Position</English>
+    <French>Position de tir couverte</French>
+    <German>Gedeckte Feuerstellung</German>
+    <Italian>Postazione di tiro coperta</Italian>
+    <Spanish>Posici&#243;n de tiro cubierta</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_KOREAN_HWACHA_SCREEN_HELP</Tag>
+    <English>+1 [ICON_COVER]</English>
+    <French>+1 [ICON_COVER]</French>
+    <German>+1 [ICON_COVER]</German>
+    <Italian>+1 [ICON_COVER]</Italian>
+    <Spanish>+1 [ICON_COVER]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_KOREAN_HWACHA_FIELD</Tag>
+    <English>Field Repairs</English>
+    <French>R&#233;parations de campagne</French>
+    <German>Reparatur im Feld</German>
+    <Italian>Riparazioni sul campo</Italian>
+    <Spanish>Reparaciones de campa&#241;a</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_KOREAN_HWACHA_VOLLEY</Tag>
+    <English>Veteran Rocket Crew</English>
+    <French>Servants de roquettes aguerris</French>
+    <German>Erfahrene Raketenbesatzung</German>
+    <Italian>Serventi di razzi veterani</Italian>
+    <Spanish>Dotaci&#243;n de cohetes veterana</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_KOREAN_HWACHA_VOLLEY_HELP</Tag>
+    <English>+1 [ICON_ACCURACY]
++1 [ICON_COVER]</English>
+    <French>+1 [ICON_ACCURACY]
++1 [ICON_COVER]</French>
+    <German>+1 [ICON_ACCURACY]
++1 [ICON_COVER]</German>
+    <Italian>+1 [ICON_ACCURACY]
++1 [ICON_COVER]</Italian>
+    <Spanish>+1 [ICON_ACCURACY]
++1 [ICON_COVER]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_KOREAN_HWACHA_FUSE_TIMING</Tag>
+    <English>Timed Release</English>
+    <French>D&#233;part au bon moment</French>
+    <German>Abschuss im richtigen Moment</German>
+    <Italian>Lancio al momento giusto</Italian>
+    <Spanish>Lanzamiento en el momento justo</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_KOREAN_HWACHA_FUSE_TIMING_HELP</Tag>
+    <English>+1 [ICON_RANGED_REACH]
++1 [ICON_STRENGTH]</English>
+    <French>+1 [ICON_RANGED_REACH]
++1 [ICON_STRENGTH]</French>
+    <German>+1 [ICON_RANGED_REACH]
++1 [ICON_STRENGTH]</German>
+    <Italian>+1 [ICON_RANGED_REACH]
++1 [ICON_STRENGTH]</Italian>
+    <Spanish>+1 [ICON_RANGED_REACH]
++1 [ICON_STRENGTH]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_KOREAN_HWACHA_PACK_UP</Tag>
+    <English>Rapid Redeployment</English>
+    <French>Red&#233;ploiement rapide</French>
+    <German>Rascher Stellungswechsel</German>
+    <Italian>Riposizionamento rapido</Italian>
+    <Spanish>Redespliegue r&#225;pido</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_KOREAN_HWACHA_PACK_UP_HELP</Tag>
+    <English>+1 [ICON_COVER]</English>
+    <French>+1 [ICON_COVER]</French>
+    <German>+1 [ICON_COVER]</German>
+    <Italian>+1 [ICON_COVER]</Italian>
+    <Spanish>+1 [ICON_COVER]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_TREBUCHET_SLED</Tag>
+    <English>Sled Teams</English>
+    <French>&#201;quipes de tra&#238;neau</French>
+    <German>Marsch mit Zugmannschaft</German>
+    <Italian>Squadre con slitte</Italian>
+    <Spanish>Equipos de trineo</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_TREBUCHET_ENGINEERS</Tag>
+    <English>Sheltered Setup</English>
+    <French>Montage &#224; couvert</French>
+    <German>Aufbau in Deckung</German>
+    <Italian>Montaggio al riparo</Italian>
+    <Spanish>Montaje a cubierto</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_TREBUCHET_ENGINEERS_HELP</Tag>
+    <English>+1 [ICON_COVER]</English>
+    <French>+1 [ICON_COVER]</French>
+    <German>+1 [ICON_COVER]</German>
+    <Italian>+1 [ICON_COVER]</Italian>
+    <Spanish>+1 [ICON_COVER]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_TREBUCHET_STONE</Tag>
+    <English>Power Cast</English>
+    <French>Jet de force</French>
+    <German>Wurf mit Wucht</German>
+    <Italian>Lancio di potenza</Italian>
+    <Spanish>Lanzamiento potente</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_TREBUCHET_STONE_HELP</Tag>
+    <English>+1 [ICON_STRENGTH]</English>
+    <French>+1 [ICON_STRENGTH]</French>
+    <German>+1 [ICON_STRENGTH]</German>
+    <Italian>+1 [ICON_STRENGTH]</Italian>
+    <Spanish>+1 [ICON_STRENGTH]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_TREBUCHET_WEIGHTS</Tag>
+    <English>Field Targeting</English>
+    <French>Vis&#233;e en rase campagne</French>
+    <German>Ziel im Feld</German>
+    <Italian>Puntamento in campo aperto</Italian>
+    <Spanish>Punter&#237;a en campo abierto</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_TREBUCHET_WEIGHTS_HELP</Tag>
+    <English>+1 [ICON_RANGED_REACH]
++1 [ICON_PENETRATION]</English>
+    <French>+1 [ICON_RANGED_REACH]
++1 [ICON_PENETRATION]</French>
+    <German>+1 [ICON_RANGED_REACH]
++1 [ICON_PENETRATION]</German>
+    <Italian>+1 [ICON_RANGED_REACH]
++1 [ICON_PENETRATION]</Italian>
+    <Spanish>+1 [ICON_RANGED_REACH]
++1 [ICON_PENETRATION]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_TREBUCHET_RIGGING</Tag>
+    <English>Engine Maintenance</English>
+    <French>Entretien de l&#8217;engin</French>
+    <German>Wartung am Ger&#228;t</German>
+    <Italian>Manutenzione della macchina</Italian>
+    <Spanish>Mantenimiento de la m&#225;quina</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_TREBUCHET_PAVISE</Tag>
+    <English>Veteran Trebuchet Crew</English>
+    <French>Servants de tr&#233;buchet aguerris</French>
+    <German>Erfahrene Tribokbesatzung</German>
+    <Italian>Serventi di trabucco veterani</Italian>
+    <Spanish>Dotaci&#243;n de trabuquete veterana</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_TREBUCHET_PAVISE_HELP</Tag>
+    <English>+1 [ICON_STRENGTH]
++1 [ICON_COVER]</English>
+    <French>+1 [ICON_STRENGTH]
++1 [ICON_COVER]</French>
+    <German>+1 [ICON_STRENGTH]
++1 [ICON_COVER]</German>
+    <Italian>+1 [ICON_STRENGTH]
++1 [ICON_COVER]</Italian>
+    <Spanish>+1 [ICON_STRENGTH]
++1 [ICON_COVER]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_TREBUCHET_ENGINE_REPAIR</Tag>
+    <English>Field Repairs</English>
+    <French>R&#233;parations de campagne</French>
+    <German>Reparatur im Feld</German>
+    <Italian>Riparazioni sul campo</Italian>
+    <Spanish>Reparaciones de campa&#241;a</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_CANNON_SHOT</Tag>
+    <English>Hard Targets</English>
+    <French>Cibles dures</French>
+    <German>Schuss auf harte Ziele</German>
+    <Italian>Bersagli duri</Italian>
+    <Spanish>Blancos resistentes</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_CANNON_SHOT_HELP</Tag>
+    <English>+1 [ICON_PENETRATION]</English>
+    <French>+1 [ICON_PENETRATION]</French>
+    <German>+1 [ICON_PENETRATION]</German>
+    <Italian>+1 [ICON_PENETRATION]</Italian>
+    <Spanish>+1 [ICON_PENETRATION]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_CANNON_LOAD</Tag>
+    <English>Gun Drill</English>
+    <French>Exercice de pi&#232;ce</French>
+    <German>Gesch&#252;tzdrill</German>
+    <Italian>Addestramento al pezzo</Italian>
+    <Spanish>Ejercicio de pieza</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_CANNON_LOAD_HELP</Tag>
+    <English>+1 [ICON_STRENGTH]</English>
+    <French>+1 [ICON_STRENGTH]</French>
+    <German>+1 [ICON_STRENGTH]</German>
+    <Italian>+1 [ICON_STRENGTH]</Italian>
+    <Spanish>+1 [ICON_STRENGTH]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_CANNON_EARTH</Tag>
+    <English>Sheltered Gun Position</English>
+    <French>Position de tir abrit&#233;e</French>
+    <German>Gedeckte Gesch&#252;tzstellung</German>
+    <Italian>Postazione protetta</Italian>
+    <Spanish>Posici&#243;n de tiro protegida</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_CANNON_EARTH_HELP</Tag>
+    <English>+1 [ICON_COVER]</English>
+    <French>+1 [ICON_COVER]</French>
+    <German>+1 [ICON_COVER]</German>
+    <Italian>+1 [ICON_COVER]</Italian>
+    <Spanish>+1 [ICON_COVER]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_CANNON_LIMBER</Tag>
+    <English>Limber Teams</English>
+    <French>&#201;quipes d&#8217;avant-train</French>
+    <German>Rasch aufprotzen</German>
+    <Italian>Squadre da traino</Italian>
+    <Spanish>Equipos de cure&#241;a</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_CANNON_SPARES</Tag>
+    <English>Veteran Gun Crew</English>
+    <French>Servants de canon aguerris</French>
+    <German>Erfahrene Gesch&#252;tzbesatzung</German>
+    <Italian>Serventi di cannone veterani</Italian>
+    <Spanish>Dotaci&#243;n de ca&#241;&#243;n veterana</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_CANNON_SPARES_HELP</Tag>
+    <English>+1 [ICON_STRENGTH]
++1 [ICON_COVER]</English>
+    <French>+1 [ICON_STRENGTH]
++1 [ICON_COVER]</French>
+    <German>+1 [ICON_STRENGTH]
++1 [ICON_COVER]</German>
+    <Italian>+1 [ICON_STRENGTH]
++1 [ICON_COVER]</Italian>
+    <Spanish>+1 [ICON_STRENGTH]
++1 [ICON_COVER]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_CANNON_CLOSE_BATTERY</Tag>
+    <English>Close Battery</English>
+    <French>Batterie de proximit&#233;</French>
+    <German>Feuer auf kurze Distanz</German>
+    <Italian>Batteria ravvicinata</Italian>
+    <Spanish>Bater&#237;a a corta distancia</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_CANNON_CLOSE_BATTERY_HELP</Tag>
+    <English>+1 [ICON_STRENGTH]
++1 [ICON_PENETRATION]</English>
+    <French>+1 [ICON_STRENGTH]
++1 [ICON_PENETRATION]</French>
+    <German>+1 [ICON_STRENGTH]
++1 [ICON_PENETRATION]</German>
+    <Italian>+1 [ICON_STRENGTH]
++1 [ICON_PENETRATION]</Italian>
+    <Spanish>+1 [ICON_STRENGTH]
++1 [ICON_PENETRATION]</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_CANNON_BATTERY_CARE</Tag>
+    <English>Keep the Gun Crewed</English>
+    <French>Maintenir la pi&#232;ce en service</French>
+    <German>Gesch&#252;tz einsatzbereit halten</German>
+    <Italian>Tenere il pezzo in servizio</Italian>
+    <Spanish>Mantener la pieza en servicio</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_GALLEY_COAST</Tag>
+    <English>Coastal Evasion</English>
+    <French>Esquive c&#244;ti&#232;re</French>
+    <German>Ausweichen in K&#252;stenn&#228;he</German>
+    <Italian>Evasione costiera</Italian>
+    <Spanish>Evasi&#243;n costera</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_GALLEY_STROKE</Tag>
+    <English>Quick Turn</English>
+    <French>Virage rapide</French>
+    <German>Schnelles Wendeman&#246;ver</German>
+    <Italian>Virata rapida</Italian>
+    <Spanish>Viraje r&#225;pido</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_GALLEY_STOW</Tag>
+    <English>Deck Guard</English>
+    <French>Garde du pont</French>
+    <German>Wache an Deck</German>
+    <Italian>Guardia di coperta</Italian>
+    <Spanish>Guardia de cubierta</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_GALLEY_PATCH</Tag>
+    <English>Repel Boarders</English>
+    <French>Repousser l&#8217;abordage</French>
+    <German>Enterangriff abwehren</German>
+    <Italian>Respingere l&#8217;abbordaggio</Italian>
+    <Spanish>Repeler el abordaje</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_GALLEY_RUN</Tag>
+    <English>Veteran Galley Crew</English>
+    <French>&#201;quipage de gal&#232;re aguerri</French>
+    <German>Erfahrene Galeerenbesatzung</German>
+    <Italian>Equipaggio di galea veterano</Italian>
+    <Spanish>Tripulaci&#243;n de galera veterana</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_GALLEY_COASTAL_PILOTS</Tag>
+    <English>Coastal Pilots</English>
+    <French>Pilotes c&#244;tiers</French>
+    <German>K&#252;stenlotsen</German>
+    <Italian>Piloti costieri</Italian>
+    <Spanish>Pr&#225;cticos costeros</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_GALLEY_CARGO</Tag>
+    <English>Cargo Stowage</English>
+    <French>Arrimage de la cargaison</French>
+    <German>Ladung stauen</German>
+    <Italian>Stivaggio del carico</Italian>
+    <Spanish>Estiba de la carga</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_TRIREME_STROKE</Tag>
+    <English>Prow Timing</English>
+    <French>Synchronisation de l&#8217;&#233;peronnage</French>
+    <German>Den Rammsto&#223; abpassen</German>
+    <Italian>Tempo dello speronamento</Italian>
+    <Spanish>Comp&#225;s de la embestida</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_TRIREME_REVERSE</Tag>
+    <English>Strike First</English>
+    <French>Frapper le premier</French>
+    <German>Den ersten Sto&#223; setzen</German>
+    <Italian>Colpire per primi</Italian>
+    <Spanish>Golpear primero</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_TRIREME_WATCH</Tag>
+    <English>Prow Watch</English>
+    <French>Guet de proue</French>
+    <German>Ausguck am Bug</German>
+    <Italian>Vedetta di prua</Italian>
+    <Spanish>Vig&#237;a de proa</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_TRIREME_REPAIR</Tag>
+    <English>Carpenter&#8217;s Watch</English>
+    <French>Quart des charpentiers</French>
+    <German>Schiffszimmerleute auf Wache</German>
+    <Italian>Turno dei carpentieri</Italian>
+    <Spanish>Guardia de carpinteros</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_TRIREME_SKIRMISH</Tag>
+    <English>Veteran Trireme Crew</English>
+    <French>&#201;quipage de tri&#232;re aguerri</French>
+    <German>Erfahrene Triremenbesatzung</German>
+    <Italian>Equipaggio di trireme veterano</Italian>
+    <Spanish>Tripulaci&#243;n de trirreme veterana</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_TRIREME_BREAKAWAY</Tag>
+    <English>Reverse Stroke</English>
+    <French>Nage arri&#232;re</French>
+    <German>R&#252;ckw&#228;rts rudern</German>
+    <Italian>Voga all&#8217;indietro</Italian>
+    <Spanish>Remada inversa</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_TRIREME_RHYTHM</Tag>
+    <English>Battle Stroke</English>
+    <French>Cadence de combat</French>
+    <German>Gefechtstakt am Ruder</German>
+    <Italian>Voga da battaglia</Italian>
+    <Spanish>Remada de combate</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_COG_LASH</Tag>
+    <English>Cargo Lashings</English>
+    <French>Saisines de cargaison</French>
+    <German>Ladung festzurren</German>
+    <Italian>Legature del carico</Italian>
+    <Spanish>Trincas de carga</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_COG_COMPACT</Tag>
+    <English>Hold Stowage</English>
+    <French>Arrimage en cale</French>
+    <German>Stauraum ausnutzen</German>
+    <Italian>Stivaggio in stiva</Italian>
+    <Spanish>Estiba en bodega</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_COG_ESCORT</Tag>
+    <English>Convoy Watch</English>
+    <French>Guet de convoi</French>
+    <German>Geleitschutz</German>
+    <Italian>Vedetta di convoglio</Italian>
+    <Spanish>Vig&#237;a de convoy</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_COG_DECK</Tag>
+    <English>Deck Guard</English>
+    <French>Garde du pont</French>
+    <German>Deckwache</German>
+    <Italian>Guardia di coperta</Italian>
+    <Spanish>Guardia de cubierta</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_COG_SAILS</Tag>
+    <English>Veteran Cog Crew</English>
+    <French>&#201;quipage de cogue aguerri</French>
+    <German>Erfahrene Koggenbesatzung</German>
+    <Italian>Equipaggio di cocca veterano</Italian>
+    <Spanish>Tripulaci&#243;n de coca veterana</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_COG_PUMP</Tag>
+    <English>Keep the Pumps Going</English>
+    <French>Tenir les pompes en marche</French>
+    <German>Lenzen auf Fahrt</German>
+    <Italian>Tenere attive le pompe</Italian>
+    <Spanish>Mantener el achique</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_COG_BOARDERS</Tag>
+    <English>Hold the Deck</English>
+    <French>Tenir le pont</French>
+    <German>Deck behaupten</German>
+    <Italian>Tenere il ponte</Italian>
+    <Spanish>Mantener la cubierta</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_CARAVEL_SAILS</Tag>
+    <English>Slip Pursuit</English>
+    <French>Semer les poursuivants</French>
+    <German>Verfolger absch&#252;tteln</German>
+    <Italian>Seminare gli inseguitori</Italian>
+    <Spanish>Eludir la persecuci&#243;n</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_CARAVEL_LOOKOUT</Tag>
+    <English>Tack under Fire</English>
+    <French>Virer sous le feu</French>
+    <German>Wenden unter Beschuss</German>
+    <Italian>Virare sotto il fuoco</Italian>
+    <Spanish>Virar bajo fuego</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_CARAVEL_GEAR</Tag>
+    <English>Boarding Watch</English>
+    <French>Veille anti-abordage</French>
+    <German>Bereit zum Entern</German>
+    <Italian>Turno d&#8217;abbordaggio</Italian>
+    <Spanish>Guardia de abordaje</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_CARAVEL_HOLD</Tag>
+    <English>Armed Watch</English>
+    <French>Garde arm&#233;e</French>
+    <German>Bewaffnete Wache</German>
+    <Italian>Guardia armata</Italian>
+    <Spanish>Guardia armada</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_CARAVEL_SEA</Tag>
+    <English>Blue-Water Seamanship</English>
+    <French>Navigation hauturi&#232;re aguerrie</French>
+    <German>Auf Hochsee bew&#228;hrt</German>
+    <Italian>Marineria d&#8217;altura</Italian>
+    <Spanish>Pericia de altura</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_CARAVEL_MASTHEAD</Tag>
+    <English>Masthead Watch</English>
+    <French>Guet en t&#234;te de m&#226;t</French>
+    <German>Ausguck im Mastkorb</German>
+    <Italian>Vedetta in testa d&#8217;albero</Italian>
+    <Spanish>Vig&#237;a en el palo mayor</Spanish>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_PROMOTION_CARAVEL_STOW</Tag>
+    <English>Expedition Stowage</English>
+    <French>Arrimage d&#8217;exp&#233;dition</French>
+    <German>Proviant verstauen</German>
+    <Italian>Stivaggio da spedizione</Italian>
+    <Spanish>Estiba de expedici&#243;n</Spanish>
+  </TEXT>
+</Civ4GameText>

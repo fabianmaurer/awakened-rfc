@@ -18,6 +18,9 @@ from land_battle_prototype import (
 
 DLL = ASSETS.parents[1] / "CvGameCoreDLL"
 FRONT, RANGED, SIEGE, WING = range(4)
+# Match CvLandBattle.cpp.
+MORALE_DAMAGE_MULTIPLIER = 1.70
+BARBARIAN_ENTRY_MORALE_PERCENT = 90
 MELEE, BOW, MOUNTED_BOW, GUN, VEHICLE, ENGINE = (
     "MELEE_WEAPON", "BOW_WEAPON", "MOUNTED_BOW_WEAPON", "GUN_WEAPON", "VEHICLE_WEAPON", "SIEGE_WEAPON",
 )
@@ -216,12 +219,13 @@ def make_units(specs, catalog, side, first_id, opening, fortified_wings):
             raise ValueError("Count, HP, mastery and fortify turns must be integers")
         if count < 1 or not 1 <= hp <= 100 or not 0 <= mastery <= 3 or turns < 0:
             raise ValueError("Use positive count, 1–100 HP, 0–3 mastery and nonnegative fortify turns")
-        stats = catalog.stats(spec["unit"], tuple(sorted(set(spec.get("promotions", ())))), mastery,
-                              spec.get("civilization"))
+        civilization = spec.get("civilization")
+        stats = catalog.stats(spec["unit"], tuple(sorted(set(spec.get("promotions", ())))), mastery, civilization)
+        morale = max(1, hp * BARBARIAN_ENTRY_MORALE_PERCENT // 100) if civilization == "CIVILIZATION_BARBARIAN" else hp
         fortified = bool(fortified_wings and side == 1 and opening and turns and stats.can_fortify
                          and stats.combat == "UNITCOMBAT_ARCHER")
         units.extend(Unit(stats, hp, first_id + len(units), turns, int(turns >= 3) + int(turns >= 5),
-                          fortified, hp) for _ in range(count))
+                          fortified, morale) for _ in range(count))
     return units
 
 
@@ -563,7 +567,40 @@ def plan_shock(slots, ground, fired, rng):
     return strikes, primary
 
 
-def apply_phase(slots, strikes, label, verbose):
+def plan_pursuit(slots, ground, winner):
+    strikes, expected = [], Counter()
+    attacking = winner == 0
+    for source in slots[winner]:
+        unit = source.unit
+        ranged = unit.stats.role == RANGED
+        if not unit.ready or unit.pinned or (not ranged and not unit.stats.melee_cavalry):
+            continue
+        if not ranged and attacking and ground.city:
+            continue
+        rating = reach(unit, ground)
+        aim, best = None, 0
+        for target in slots[1 - winner]:
+            remaining = target.unit.hp - expected[target]
+            if remaining <= 0:
+                continue
+            lane_gap = abs(source.lane - target.lane)
+            if ranged:
+                if not fire_reaches(unit, ground, rating, source.row, target.row, lane_gap, 1):
+                    continue
+            elif 1 + lane_gap + target.row > rating:
+                continue
+            protection = cover(target, attacking, ground) if ranged else 0
+            hit = floor(damage(source, target, ground, attacking, ranged, protection, 0.5) + 0.5)
+            effective = min(hit, remaining)
+            if effective > best:
+                aim, best = target, effective
+        if aim is not None:
+            expected[aim] += best
+            strikes.append((source, aim, best))
+    return strikes
+
+
+def apply_phase(slots, strikes, label, verbose, pursuit=False):
     incoming, hits = Counter(), Counter()
     for source, target, amount in strikes:
         incoming[target] += amount
@@ -578,7 +615,7 @@ def apply_phase(slots, strikes, label, verbose):
             for source in slots[1 - side]:
                 hit = hits[source, target] * factors[target]
                 returned = hits[target, source] * factors.get(source, 1.0)
-                morale[target] += 1.35 * max(0, hit - 0.5 * returned)
+                morale[target] += MORALE_DAMAGE_MULTIPLIER * max(0, hit - 0.5 * returned)
                 if hit > strongest:
                     strongest, credit = hit, source
             if incoming[target] >= target.unit.hp and credit:
@@ -586,14 +623,15 @@ def apply_phase(slots, strikes, label, verbose):
     losses = [0, 0]
     for side, own in enumerate(slots):
         for slot in own:
-            if not slot.unit.ready:
+            if slot.unit.hp <= 0 or (not pursuit and not slot.unit.ready):
                 continue
             delta = recovery[slot] - morale[slot]
             for neighbor in own:
                 if abs(slot.row - neighbor.row) + abs(slot.lane - neighbor.lane) == 1:
                     delta += 0.15 * (recovery[neighbor] - morale[neighbor])
             loss = min(slot.unit.hp, incoming[slot])
-            slot.unit.morale = max(0, min(100, floor(slot.unit.morale + delta + 0.5)))
+            if not pursuit:
+                slot.unit.morale = max(0, min(100, floor(slot.unit.morale + delta + 0.5)))
             slot.unit.hp -= loss
             losses[side] += loss
             if verbose and loss:
@@ -643,6 +681,7 @@ def simulate(scenario, catalog, rng, verbose=False, fortified_wings=True):
     armies = [[], []]
     recent = [deque([0, 0], maxlen=2) for _ in SIDES]
     quiet = rounds = 0
+    stalemate = False
     status = [None, None]
     opening = not scenario.get("immediate_contact", False)
     reinforcements = scenario.get("reinforcements", {})
@@ -713,6 +752,7 @@ def simulate(scenario, catalog, rng, verbose=False, fortified_wings=True):
         quiet = 0 if any(losses) else quiet + 1
         if not any(status) and (quiet >= 2 or rounds >= 100):
             status[0] = "withdrawal"
+            stalemate = True
         if not any(status):
             for army in armies:
                 for unit in army:
@@ -720,11 +760,9 @@ def simulate(scenario, catalog, rng, verbose=False, fortified_wings=True):
                         unit.morale = min(100, unit.morale + 5)
 
     winner = None if all(status) else 0 if status[1] else 1
-    for reason, army in zip(status, armies):
-        if reason == "rout":
-            for unit in army:
-                if unit.hp > 0 and rng.randrange(100) < (25 if not unit.ready else 5):
-                    unit.hp = 0
+    if winner is not None and not stalemate and status[1 - winner] in ("withdrawal", "rout"):
+        strikes = plan_pursuit(slots, ground, winner)
+        apply_phase(slots, strikes, "Pursuit", verbose, pursuit=True)
     return BattleResult(winner, rounds, tuple(sum(unit.hp > 0 for unit in a) for a in armies),
                         tuple(sum(unit.hp for unit in a) for a in armies), tuple(status))
 
